@@ -11,6 +11,8 @@ import { InventoryModule } from './modules/inventory/inventory.module';
 import { PurchaseOrdersModule } from './modules/purchase-orders/purchase-orders.module';
 import { ForecastsModule } from './modules/forecasts/forecasts.module';
 import { HealthModule } from './modules/health/health.module';
+import { SuppliersModule } from './modules/suppliers/suppliers.module';
+import { OrdersModule } from './modules/orders/orders.module';
 
 // Common Modules
 import { DatabaseModule } from './common/database/database.module';
@@ -72,6 +74,8 @@ import { MockDatabaseModule } from './common/database/mock-database.module';
     PurchaseOrdersModule,
     ForecastsModule,
     HealthModule,
+    SuppliersModule,
+    OrdersModule,
   ],
   controllers: [],
   providers: [],

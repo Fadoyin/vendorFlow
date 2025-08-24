@@ -218,6 +218,9 @@ export class OrdersService {
         }
       }
 
+      // Create update object for database
+      const updateData: any = { ...updateOrderDto };
+
       // Recalculate totals if items are updated
       if (updateOrderDto.items) {
         const items = updateOrderDto.items.map(item => ({
@@ -232,21 +235,21 @@ export class OrdersService {
           (updateOrderDto.shippingCost || 0) - 
           (updateOrderDto.discountAmount || 0);
 
-        updateOrderDto.items = items;
-        updateOrderDto.subtotal = subtotal;
-        updateOrderDto.totalAmount = totalAmount;
+        updateData.items = items;
+        updateData.subtotal = subtotal;
+        updateData.totalAmount = totalAmount;
       }
 
       // Convert string IDs to ObjectIds
       if (updateOrderDto.vendorId) {
-        updateOrderDto.vendorId = new Types.ObjectId(updateOrderDto.vendorId);
+        updateData.vendorId = new Types.ObjectId(updateOrderDto.vendorId);
       }
       if (updateOrderDto.supplierId) {
-        updateOrderDto.supplierId = new Types.ObjectId(updateOrderDto.supplierId);
+        updateData.supplierId = new Types.ObjectId(updateOrderDto.supplierId);
       }
 
       const updatedOrder = await this.orderModel
-        .findByIdAndUpdate(id, updateOrderDto, { new: true, runValidators: true })
+        .findByIdAndUpdate(id, updateData, { new: true, runValidators: true })
         .populate('vendorId', 'companyName vendorCode')
         .populate('supplierId', 'supplierName supplierCode')
         .populate('createdBy', 'firstName lastName email')
