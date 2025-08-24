@@ -2,9 +2,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsString, IsOptional, IsEnum, IsBoolean, MinLength, Matches } from 'class-validator';
 
 export enum UserRole {
-  ADMIN = 'Admin',
-  MANAGER = 'Manager',
-  STAFF = 'Staff',
+  ADMIN = 'admin',
+  MANAGER = 'manager',
+  STAFF = 'staff',
+  VENDOR = 'vendor',
 }
 
 export enum UserPermission {

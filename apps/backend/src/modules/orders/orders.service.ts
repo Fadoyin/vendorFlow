@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Order, OrderStatus, OrderItem } from '../../common/schemas/order.schema';
+import { Order, OrderStatus, OrderItem } from '@/common/schemas/order.schema';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 
@@ -15,13 +15,13 @@ export class OrdersService {
 
   async create(createOrderDto: CreateOrderDto, userId: string): Promise<Order> {
     try {
-      // Check if order number already exists
+      // Check if order ID already exists
       const existingOrder = await this.orderModel.findOne({
-        orderNumber: createOrderDto.orderNumber,
+        orderId: createOrderDto.orderId,
       });
 
       if (existingOrder) {
-        throw new BadRequestException(`Order with number ${createOrderDto.orderNumber} already exists`);
+        throw new BadRequestException(`Order with ID ${createOrderDto.orderId} already exists`);
       }
 
       // Calculate totals
@@ -65,7 +65,7 @@ export class OrdersService {
       const createdOrder = new this.orderModel(orderData);
       const savedOrder = await createdOrder.save();
 
-      this.logger.log(`Order created successfully: ${savedOrder.orderNumber}`);
+      this.logger.log(`Order created successfully: ${savedOrder.orderId}`);
       return savedOrder;
     } catch (error) {
       this.logger.error(`Error creating order: ${error.message}`);
@@ -95,7 +95,7 @@ export class OrdersService {
       
       if (search) {
         filter.$or = [
-          { orderNumber: { $regex: search, $options: 'i' } },
+          { orderId: { $regex: search, $options: 'i' } },
           { 'items.itemName': { $regex: search, $options: 'i' } },
           { notes: { $regex: search, $options: 'i' } },
         ];
@@ -172,7 +172,7 @@ export class OrdersService {
         throw new NotFoundException(`Order with ID ${id} not found`);
       }
 
-      this.logger.log(`Retrieved order: ${order.orderNumber}`);
+      this.logger.log(`Retrieved order: ${order.orderId}`);
       return order;
     } catch (error) {
       this.logger.error(`Error retrieving order ${id}: ${error.message}`);
@@ -180,22 +180,22 @@ export class OrdersService {
     }
   }
 
-  async findByOrderNumber(orderNumber: string): Promise<Order> {
+  async findByOrderId(orderId: string): Promise<Order> {
     try {
       const order = await this.orderModel
-        .findOne({ orderNumber })
+        .findOne({ orderId })
         .populate('vendorId', 'companyName vendorCode')
         .populate('supplierId', 'supplierName supplierCode')
         .populate('createdBy', 'firstName lastName email')
         .exec();
       
       if (!order) {
-        throw new NotFoundException(`Order with number ${orderNumber} not found`);
+        throw new NotFoundException(`Order with ID ${orderId} not found`);
       }
 
       return order;
     } catch (error) {
-      this.logger.error(`Error retrieving order by number ${orderNumber}: ${error.message}`);
+      this.logger.error(`Error retrieving order by ID ${orderId}: ${error.message}`);
       throw error;
     }
   }
@@ -206,15 +206,15 @@ export class OrdersService {
         throw new BadRequestException('Invalid order ID format');
       }
 
-      // Check if order number is being updated and if it already exists
-      if (updateOrderDto.orderNumber) {
+      // Check if order ID is being updated and if it already exists
+      if (updateOrderDto.orderId) {
         const existingOrder = await this.orderModel.findOne({
-          orderNumber: updateOrderDto.orderNumber,
+          orderId: updateOrderDto.orderId,
           _id: { $ne: id },
         });
 
         if (existingOrder) {
-          throw new BadRequestException(`Order with number ${updateOrderDto.orderNumber} already exists`);
+          throw new BadRequestException(`Order with ID ${updateOrderDto.orderId} already exists`);
         }
       }
 
@@ -259,7 +259,7 @@ export class OrdersService {
         throw new NotFoundException(`Order with ID ${id} not found`);
       }
 
-      this.logger.log(`Order updated successfully: ${updatedOrder.orderNumber}`);
+      this.logger.log(`Order updated successfully: ${updatedOrder.orderId}`);
       return updatedOrder;
     } catch (error) {
       this.logger.error(`Error updating order ${id}: ${error.message}`);
@@ -329,7 +329,7 @@ export class OrdersService {
         .populate('createdBy', 'firstName lastName email')
         .exec();
 
-      this.logger.log(`Order status updated: ${updatedOrder.orderNumber} -> ${newStatus}`);
+      this.logger.log(`Order status updated: ${updatedOrder.orderId} -> ${newStatus}`);
       return updatedOrder;
     } catch (error) {
       this.logger.error(`Error updating order status ${id}: ${error.message}`);
@@ -355,7 +355,7 @@ export class OrdersService {
       }
 
       await this.orderModel.findByIdAndDelete(id).exec();
-      this.logger.log(`Order deleted: ${order.orderNumber}`);
+      this.logger.log(`Order deleted: ${order.orderId}`);
     } catch (error) {
       this.logger.error(`Error deleting order ${id}: ${error.message}`);
       throw error;

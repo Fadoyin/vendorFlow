@@ -27,6 +27,7 @@ import { Supplier } from '../../common/schemas/supplier.schema';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { UserRole } from '../users/schemas/user.schema';
 
 @ApiTags('suppliers')
 @Controller('suppliers')
@@ -36,7 +37,7 @@ export class SuppliersController {
   constructor(private readonly suppliersService: SuppliersService) {}
 
   @Post()
-  @Roles('admin', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @ApiOperation({ summary: 'Create a new supplier' })
   @ApiBody({ type: CreateSupplierDto })
   @ApiResponse({
@@ -61,7 +62,7 @@ export class SuppliersController {
   }
 
   @Get()
-  @Roles('admin', 'manager', 'staff')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
   @ApiOperation({ summary: 'Get all suppliers with pagination and filtering' })
   @ApiQuery({ name: 'page', required: false, description: 'Page number (default: 1)' })
   @ApiQuery({ name: 'limit', required: false, description: 'Items per page (default: 10)' })
@@ -89,7 +90,7 @@ export class SuppliersController {
   }
 
   @Get('stats')
-  @Roles('admin', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @ApiOperation({ summary: 'Get supplier statistics and analytics' })
   @ApiResponse({
     status: 200,
@@ -108,7 +109,7 @@ export class SuppliersController {
   }
 
   @Get('search')
-  @Roles('admin', 'manager', 'staff')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
   @ApiOperation({ summary: 'Search suppliers by term' })
   @ApiQuery({ name: 'q', required: true, description: 'Search term' })
   @ApiResponse({
@@ -132,7 +133,7 @@ export class SuppliersController {
   }
 
   @Get('category/:category')
-  @Roles('admin', 'manager', 'staff')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
   @ApiOperation({ summary: 'Get suppliers by category' })
   @ApiParam({ name: 'category', description: 'Supplier category' })
   @ApiResponse({
@@ -153,7 +154,7 @@ export class SuppliersController {
   }
 
   @Get(':id')
-  @Roles('admin', 'manager', 'staff')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
   @ApiOperation({ summary: 'Get supplier by ID' })
   @ApiParam({ name: 'id', description: 'Supplier ID' })
   @ApiResponse({
@@ -182,7 +183,7 @@ export class SuppliersController {
   }
 
   @Get('code/:supplierCode')
-  @Roles('admin', 'manager', 'staff')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
   @ApiOperation({ summary: 'Get supplier by supplier code' })
   @ApiParam({ name: 'supplierCode', description: 'Supplier code' })
   @ApiResponse({
@@ -207,7 +208,7 @@ export class SuppliersController {
   }
 
   @Patch(':id')
-  @Roles('admin', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @ApiOperation({ summary: 'Update supplier by ID' })
   @ApiParam({ name: 'id', description: 'Supplier ID' })
   @ApiBody({ type: UpdateSupplierDto })
@@ -240,7 +241,7 @@ export class SuppliersController {
   }
 
   @Patch(':id/rating')
-  @Roles('admin', 'manager', 'staff')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
   @ApiOperation({ summary: 'Update supplier rating' })
   @ApiParam({ name: 'id', description: 'Supplier ID' })
   @ApiBody({
@@ -288,7 +289,7 @@ export class SuppliersController {
   }
 
   @Delete(':id')
-  @Roles('admin')
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Delete supplier by ID' })
   @ApiParam({ name: 'id', description: 'Supplier ID' })
   @ApiResponse({

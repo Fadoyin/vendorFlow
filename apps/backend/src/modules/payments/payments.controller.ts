@@ -22,6 +22,7 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { SubscriptionStatus, SubscriptionPlan } from './schemas/subscription.schema';
 import { PaymentStatus, PaymentMethod, PaymentType } from './schemas/payment-transaction.schema';
+import { UserRole } from '../users/schemas/user.schema';
 
 @ApiTags('Payments')
 @Controller('payments')
@@ -33,7 +34,7 @@ export class PaymentsController {
   // ==================== SUBSCRIPTION ENDPOINTS ====================
 
   @Post('subscriptions')
-  @Roles('admin', 'vendor', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Create a new subscription' })
   @ApiResponse({ status: 201, description: 'Subscription created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request - Invalid subscription data' })
@@ -44,7 +45,7 @@ export class PaymentsController {
   }
 
   @Get('subscriptions')
-  @Roles('admin', 'vendor', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Get all subscriptions with pagination and filtering' })
   @ApiQuery({ name: 'page', required: false, description: 'Page number (default: 1)' })
   @ApiQuery({ name: 'limit', required: false, description: 'Items per page (default: 10)' })
@@ -74,7 +75,7 @@ export class PaymentsController {
   }
 
   @Get('subscriptions/stats')
-  @Roles('admin', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @ApiOperation({ summary: 'Get subscription statistics and analytics' })
   @ApiResponse({ status: 200, description: 'Subscription statistics retrieved successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
@@ -84,7 +85,7 @@ export class PaymentsController {
   }
 
   @Get('subscriptions/:id')
-  @Roles('admin', 'vendor', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Get a specific subscription by ID' })
   @ApiResponse({ status: 200, description: 'Subscription retrieved successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
@@ -95,7 +96,7 @@ export class PaymentsController {
   }
 
   @Patch('subscriptions/:id')
-  @Roles('admin', 'vendor', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Update an existing subscription' })
   @ApiResponse({ status: 200, description: 'Subscription updated successfully' })
   @ApiResponse({ status: 400, description: 'Bad request - Invalid update data' })
@@ -110,7 +111,7 @@ export class PaymentsController {
   }
 
   @Delete('subscriptions/:id')
-  @Roles('admin')
+  @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a subscription' })
   @ApiResponse({ status: 204, description: 'Subscription deleted successfully' })
@@ -124,7 +125,7 @@ export class PaymentsController {
   // ==================== PAYMENT TRANSACTION ENDPOINTS ====================
 
   @Post('transactions')
-  @Roles('admin', 'vendor', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Create a new payment transaction' })
   @ApiResponse({ status: 201, description: 'Payment transaction created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request - Invalid transaction data' })
@@ -135,7 +136,7 @@ export class PaymentsController {
   }
 
   @Get('transactions')
-  @Roles('admin', 'vendor', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Get all payment transactions with pagination and filtering' })
   @ApiQuery({ name: 'page', required: false, description: 'Page number (default: 1)' })
   @ApiQuery({ name: 'limit', required: false, description: 'Items per page (default: 10)' })
@@ -165,7 +166,7 @@ export class PaymentsController {
   }
 
   @Get('transactions/stats')
-  @Roles('admin', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @ApiOperation({ summary: 'Get payment transaction statistics and analytics' })
   @ApiResponse({ status: 200, description: 'Payment statistics retrieved successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
@@ -175,7 +176,7 @@ export class PaymentsController {
   }
 
   @Get('transactions/:id')
-  @Roles('admin', 'vendor', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Get a specific payment transaction by ID' })
   @ApiResponse({ status: 200, description: 'Payment transaction retrieved successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
@@ -186,7 +187,7 @@ export class PaymentsController {
   }
 
   @Patch('transactions/:id')
-  @Roles('admin', 'vendor', 'manager')
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Update an existing payment transaction' })
   @ApiResponse({ status: 200, description: 'Payment transaction updated successfully' })
   @ApiResponse({ status: 400, description: 'Bad request - Invalid update data' })
@@ -201,7 +202,7 @@ export class PaymentsController {
   }
 
   @Delete('transactions/:id')
-  @Roles('admin')
+  @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a payment transaction' })
   @ApiResponse({ status: 204, description: 'Payment transaction deleted successfully' })

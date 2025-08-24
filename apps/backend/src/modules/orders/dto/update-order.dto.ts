@@ -1,7 +1,7 @@
 import { IsString, IsEnum, IsOptional, IsArray, IsNumber, IsDateString, IsBoolean, ValidateNested, Min, IsMongoId } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { OrderStatus, OrderPriority } from '../../common/schemas/order.schema';
+import { OrderStatus, OrderPriority } from '@/common/schemas/order.schema';
 
 export class UpdateOrderItemDto {
   @ApiPropertyOptional({ description: 'Item ID' })
@@ -43,10 +43,10 @@ export class UpdateOrderItemDto {
 }
 
 export class UpdateOrderDto {
-  @ApiPropertyOptional({ description: 'Unique order number' })
+  @ApiPropertyOptional({ description: 'Unique order ID' })
   @IsOptional()
   @IsString()
-  orderNumber?: string;
+  orderId?: string;
 
   @ApiPropertyOptional({ description: 'Vendor ID' })
   @IsOptional()

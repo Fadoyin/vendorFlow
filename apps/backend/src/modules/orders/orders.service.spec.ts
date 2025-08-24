@@ -10,7 +10,7 @@ describe('OrdersService', () => {
 
   const mockOrder = {
     _id: '507f1f77bcf86cd799439011',
-    orderNumber: 'ORD-2024-001',
+    orderId: 'ORD-2024-001',
     vendorId: '507f1f77bcf86cd799439012',
     supplierId: '507f1f77bcf86cd799439013',
     createdBy: '507f1f77bcf86cd799439014',
@@ -38,7 +38,7 @@ describe('OrdersService', () => {
   };
 
   const mockCreateOrderDto: CreateOrderDto = {
-    orderNumber: 'ORD-2024-001',
+    orderId: 'ORD-2024-001',
     vendorId: '507f1f77bcf86cd799439012',
     supplierId: '507f1f77bcf86cd799439013',
     orderDate: '2024-01-01T00:00:00.000Z',
@@ -187,11 +187,11 @@ describe('OrdersService', () => {
     });
   });
 
-  describe('findByOrderNumber', () => {
-    it('should return an order by order number', async () => {
-      const result = await service.findByOrderNumber('ORD-2024-001');
-      
-      expect(mockOrderModel.findOne).toHaveBeenCalledWith({ orderNumber: 'ORD-2024-001' });
+      describe('findByOrderId', () => {
+      it('should return an order by order ID', async () => {
+        const result = await service.findByOrderId('ORD-2024-001');
+        
+        expect(mockOrderModel.findOne).toHaveBeenCalledWith({ orderId: 'ORD-2024-001' });
       expect(result).toEqual(mockOrder);
     });
   });
