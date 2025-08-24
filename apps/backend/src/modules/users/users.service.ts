@@ -1,17 +1,17 @@
 import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { User, UserDocument } from './schemas/user.schema';
+import { User, UserRole } from '../../common/schemas/user.schema';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ConfigService } from '@nestjs/config';
-import { AwsService } from '../aws/aws.service';
+import { AwsService } from '../../common/aws/aws.service';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectModel(User.name) private userModel: Model<UserDocument>,
+    @InjectModel(User.name) private userModel: Model<User>,
     private configService: ConfigService,
     private awsService: AwsService,
   ) {}
@@ -117,7 +117,7 @@ export class UsersService {
     }
 
     // Check if user can be deleted (not last admin)
-    if (user.role === 'Admin') {
+    if (user.role === UserRole.ADMIN) {
       const adminCount = await this.userModel.countDocuments({
         tenantId,
         role: 'Admin',
@@ -188,7 +188,7 @@ export class UsersService {
       profilePicture: url,
     });
 
-    return url;
+    return url.url;
   }
 
   async changePassword(id: string, oldPassword: string, newPassword: string, tenantId: string): Promise<void> {

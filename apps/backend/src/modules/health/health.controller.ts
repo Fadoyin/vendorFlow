@@ -16,13 +16,14 @@ export class HealthController {
   @ApiOperation({ summary: 'Check system health' })
   @ApiResponse({ status: 200, description: 'System is healthy' })
   @ApiResponse({ status: 503, description: 'System is unhealthy' })
-  async check(): Promise<HealthIndicatorResult> {
-    return this.health.check([
+  async check(): Promise<any> {
+    const result = await this.health.check([
       () => this.healthService.isHealthy('database'),
-      () => this.healthService.isHealthy('redis'),
-      () => this.healthService.isHealthy('aws'),
-      () => this.healthService.isHealthy('ml-service'),
-    ]);
+              () => this.healthService.isHealthy('redis'),
+        () => this.healthService.isHealthy('aws'),
+        () => this.healthService.isHealthy('ml-service'),
+      ]);
+      return result;
   }
 
   @Get('ready')

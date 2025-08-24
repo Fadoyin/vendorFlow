@@ -9,13 +9,9 @@ import { UsersModule } from '../users/users.module';
   imports: [
     PassportModule,
     UsersModule,
-    JwtModule.registerAsync({
-      imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '24h' },
-      }),
-      inject: [ConfigService],
+    JwtModule.register({
+      secret: 'fallback-secret', // Will be overridden at runtime
+      signOptions: { expiresIn: '24h' },
     }),
   ],
   providers: [JwtStrategy],

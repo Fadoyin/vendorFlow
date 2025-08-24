@@ -9,7 +9,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // Security middleware
-  app.use(helmet());
+  app.use(helmet.default());
   app.use(compression());
 
   // CORS configuration

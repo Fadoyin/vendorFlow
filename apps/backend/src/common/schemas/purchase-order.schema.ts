@@ -278,8 +278,10 @@ PurchaseOrderSchema.virtual('totalReceivedItems').get(function() {
 
 // Virtual for completion percentage
 PurchaseOrderSchema.virtual('completionPercentage').get(function() {
-  if (this.totalItems === 0) return 0;
-  return Math.round((this.totalReceivedItems / this.totalItems) * 100);
+  if (this.items.length === 0) return 0;
+  const totalItems = this.items.reduce((sum, item) => sum + item.quantity, 0);
+  const totalReceivedItems = this.items.reduce((sum, item) => sum + (item.receivedQuantity || 0), 0);
+  return Math.round((totalReceivedItems / totalItems) * 100);
 });
 
 // Ensure virtual fields are serialized

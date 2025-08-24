@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuthStore, useUser, useIsAuthenticated } from '@/lib/store/auth-store';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { useAuthStore, useUser, useIsAuthenticated } from '../../lib/store/auth-store';
+import { Button } from '../../components/ui/button';
+import { Card, CardContent } from '../../components/ui/card';
 import {
   LayoutDashboard,
   Users,

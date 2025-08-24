@@ -1,8 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: {
-    appDir: true,
-  },
   images: {
     domains: ['localhost', 'vendor-management-assets.s3.amazonaws.com'],
   },
@@ -17,11 +14,11 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: `${process.env.NEXT_PUBLIC_API_URL}/api/:path*`,
+        destination: `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/api/:path*`,
       },
       {
         source: '/ml/:path*',
-        destination: `${process.env.NEXT_PUBLIC_ML_URL}/api/v1/:path*`,
+        destination: `${process.env.NEXT_PUBLIC_ML_URL || 'http://localhost:8000'}/api/v1/:path*`,
       },
     ];
   },

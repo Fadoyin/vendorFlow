@@ -154,7 +154,7 @@ export default function DashboardPage() {
             <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">
               Inventory Overview
             </h3>
-            <InventoryOverview data={dashboardData.inventoryOverview} />
+            <InventoryOverview items={dashboardData.inventoryOverview} />
           </div>
         </div>
       </div>
@@ -165,7 +165,7 @@ export default function DashboardPage() {
           <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">
             Forecast Summary
           </h3>
-          <ForecastSummary data={dashboardData.forecasts} />
+                      <ForecastSummary forecasts={dashboardData.forecasts} />
         </div>
       </div>
 

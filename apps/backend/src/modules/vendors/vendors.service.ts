@@ -166,7 +166,7 @@ export class VendorsService {
 
       // Handle date fields
       if (updateVendorDto.establishedDate) {
-        updateData.establishedDate = new Date(updateVendorDto.establishedDate);
+        updateData.establishedDate = updateVendorDto.establishedDate;
       }
 
       const updatedVendor = await this.vendorModel
@@ -271,7 +271,7 @@ export class VendorsService {
     try {
       const vendor = await this.findOne(id, tenantId);
       
-      const document = vendor.documents.find(doc => doc._id.toString() === documentId);
+      const document = vendor.documents.find(doc => doc.name === documentId);
       if (!document) {
         throw new NotFoundException(`Document with ID ${documentId} not found`);
       }

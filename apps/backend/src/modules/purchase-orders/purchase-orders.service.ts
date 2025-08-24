@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { PurchaseOrder, PurchaseOrderDocument } from './schemas/purchase-order.schema';
 import { CreatePurchaseOrderDto } from './dto/create-purchase-order.dto';
 import { UpdatePurchaseOrderDto } from './dto/update-purchase-order.dto';
@@ -53,21 +53,36 @@ export class PurchaseOrdersService {
     // Generate PO number
     const poNumber = await this.generatePONumber(tenantId);
 
-    // Create purchase order
+    // Create purchase order with proper field mapping
     const purchaseOrder = new this.purchaseOrderModel({
-      ...createPurchaseOrderDto,
       tenantId,
       poNumber,
-      status: PurchaseOrderStatus.DRAFT,
-      createdBy: userId,
+      vendorId: createPurchaseOrderDto.vendorId,
+      description: createPurchaseOrderDto.specialInstructions || createPurchaseOrderDto.notes || 'Purchase Order',
+      items: createPurchaseOrderDto.items.map(item => ({
+        itemId: item.itemId,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        discountPercentage: item.discountPercentage || 0,
+        taxPercentage: item.taxPercentage || 0,
+        expectedDeliveryDate: item.expectedDeliveryDate ? new Date(item.expectedDeliveryDate) : undefined,
+        notes: item.specialInstructions,
+      })),
       totalAmount: this.calculateTotalAmount(createPurchaseOrderDto.items),
-      approvals: this.initializeApprovals(createPurchaseOrderDto.approvals, userId),
+      status: PurchaseOrderStatus.DRAFT,
+      orderDate: createPurchaseOrderDto.orderDate ? new Date(createPurchaseOrderDto.orderDate) : new Date(),
+      expectedDeliveryDate: createPurchaseOrderDto.expectedDeliveryDate ? new Date(createPurchaseOrderDto.expectedDeliveryDate) : undefined,
+      paymentTerms: createPurchaseOrderDto.paymentTerms,
+      paymentDueDate: createPurchaseOrderDto.paymentDueDate ? new Date(createPurchaseOrderDto.paymentDueDate) : undefined,
+      createdBy: userId,
+      notes: createPurchaseOrderDto.notes,
+      approvals: this.initializeApprovals(createPurchaseOrderDto.approvals || [], userId),
     });
 
     return purchaseOrder.save();
   }
 
-  async findAll(tenantId: string, query: any = {}): Promise<PurchaseOrder[]> {
+  async findAll(tenantId: string, query: any = {}): Promise<{ purchaseOrders: PurchaseOrder[]; total: number }> {
     const { page = 1, limit = 10, status, vendorId, dateFrom, dateTo, search } = query;
     
     const filter: any = { tenantId };
@@ -88,16 +103,21 @@ export class PurchaseOrdersService {
 
     const skip = (page - 1) * limit;
     
-    return this.purchaseOrderModel
-      .find(filter)
-      .populate('vendorId', 'name email phone')
-      .populate('items.itemId', 'name sku')
-      .populate('createdBy', 'firstName lastName email')
-      .populate('approvals.approvedBy', 'firstName lastName email')
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .exec();
+    const [purchaseOrders, total] = await Promise.all([
+      this.purchaseOrderModel
+        .find(filter)
+        .populate('vendorId', 'name email phone')
+        .populate('items.itemId', 'name sku')
+        .populate('createdBy', 'firstName lastName email')
+        .populate('approvals.approvedBy', 'firstName lastName email')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .exec(),
+      this.purchaseOrderModel.countDocuments(filter)
+    ]);
+
+    return { purchaseOrders, total };
   }
 
   async findOne(id: string, tenantId: string): Promise<PurchaseOrder> {
@@ -144,7 +164,7 @@ export class PurchaseOrdersService {
 
     // Recalculate total if items changed
     if (updatePurchaseOrderDto.items) {
-      updatePurchaseOrderDto.totalAmount = this.calculateTotalAmount(updatePurchaseOrderDto.items);
+      // Note: totalAmount will be calculated by the schema virtual
     }
 
     const updatedPO = await this.purchaseOrderModel
@@ -179,12 +199,12 @@ export class PurchaseOrdersService {
     // Update status and submit date
     purchaseOrder.status = PurchaseOrderStatus.SUBMITTED;
     purchaseOrder.submittedAt = new Date();
-    purchaseOrder.submittedBy = userId;
+    purchaseOrder.submittedBy = new Types.ObjectId(userId); // Use userId instead of tenantId
 
     return purchaseOrder.save();
   }
 
-  async approve(id: string, tenantId: string, userId: string, comments?: string): Promise<PurchaseOrder> {
+  async approve(id: string, approvalId: string, comments: string, tenantId: string): Promise<PurchaseOrder> {
     const purchaseOrder = await this.purchaseOrderModel.findOne({ _id: id, tenantId });
     if (!purchaseOrder) {
       throw new NotFoundException('Purchase order not found');
@@ -195,7 +215,7 @@ export class PurchaseOrdersService {
     }
 
     // Update approval status
-    const approval = purchaseOrder.approvals.find(a => a.approvedBy.toString() === userId);
+    const approval = purchaseOrder.approvals.find(a => a.approvedBy.toString() === approvalId);
     if (approval) {
       approval.status = ApprovalStatus.APPROVED;
       approval.approvedAt = new Date();
@@ -250,7 +270,7 @@ export class PurchaseOrdersService {
 
     purchaseOrder.status = PurchaseOrderStatus.SENT_TO_VENDOR;
     purchaseOrder.sentToVendorAt = new Date();
-    purchaseOrder.sentBy = userId;
+    purchaseOrder.sentBy = new Types.ObjectId(userId);
 
     // TODO: Send email/notification to vendor
     // This would integrate with SES or similar service
@@ -275,7 +295,7 @@ export class PurchaseOrdersService {
       if (poItem) {
         poItem.receivedQuantity = (poItem.receivedQuantity || 0) + receivedItem.quantity;
         poItem.receivedAt = new Date();
-        poItem.receivedBy = userId;
+        poItem.receivedBy = new Types.ObjectId(userId);
       }
     }
 
@@ -306,7 +326,7 @@ export class PurchaseOrdersService {
 
     purchaseOrder.status = PurchaseOrderStatus.CLOSED;
     purchaseOrder.closedAt = new Date();
-    purchaseOrder.closedBy = userId;
+    purchaseOrder.closedBy = new Types.ObjectId(userId);
 
     return purchaseOrder.save();
   }
@@ -323,7 +343,7 @@ export class PurchaseOrdersService {
 
     purchaseOrder.status = PurchaseOrderStatus.CANCELLED;
     purchaseOrder.cancelledAt = new Date();
-    purchaseOrder.cancelledBy = userId;
+    purchaseOrder.cancelledBy = new Types.ObjectId(userId);
     purchaseOrder.cancellationReason = reason;
 
     return purchaseOrder.save();
@@ -342,7 +362,7 @@ export class PurchaseOrdersService {
     await this.purchaseOrderModel.findByIdAndDelete(id).exec();
   }
 
-  async getStats(tenantId: string): Promise<any> {
+  async getPurchaseOrderStats(tenantId: string): Promise<any> {
     const stats = await this.purchaseOrderModel.aggregate([
       { $match: { tenantId } },
       {
@@ -396,7 +416,7 @@ export class PurchaseOrdersService {
     }
 
     return approvals.map(approval => ({
-      ...approval,
+      approvedBy: approval.approverId,
       status: ApprovalStatus.PENDING,
       requestedAt: new Date(),
       requestedBy: userId,

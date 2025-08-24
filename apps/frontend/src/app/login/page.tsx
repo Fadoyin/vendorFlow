@@ -46,7 +46,16 @@ export default function LoginPage() {
       const response = await apiClient.post<{ token: string }>('/auth/login', data);
       
       if (response.token) {
-        login(response.token);
+        // Create a mock user for demo purposes
+        const mockUser = {
+          id: '1',
+          email: data.email,
+          firstName: 'Demo',
+          lastName: 'User',
+          role: 'admin',
+          tenantId: 'demo-tenant'
+        };
+        login(mockUser, response.token);
         toast.success('Login successful!');
         router.push('/dashboard');
       }

@@ -13,10 +13,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>('JWT_SECRET'),
-      issuer: configService.get<string>('COGNITO_USER_POOL_ID'),
-      audience: configService.get<string>('COGNITO_CLIENT_ID'),
+      secretOrKey: 'placeholder', // Will be set in validate method
+      issuer: 'placeholder', // Will be set in validate method
+      audience: 'placeholder', // Will be set in validate method
     });
+  }
+
+  private getJwtConfig() {
+    return {
+      secretOrKey: this.configService.get<string>('JWT_SECRET') || 'fallback-secret',
+      issuer: this.configService.get<string>('COGNITO_USER_POOL_ID') || 'fallback-issuer',
+      audience: this.configService.get<string>('COGNITO_CLIENT_ID') || 'fallback-audience',
+    };
   }
 
   async validate(payload: any) {

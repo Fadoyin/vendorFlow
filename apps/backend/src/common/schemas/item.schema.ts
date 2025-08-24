@@ -183,7 +183,7 @@ export class Item extends BaseDocument {
   brand: string;
 
   @Prop({ type: String, trim: true })
-  model: string;
+  itemModel: string;
 
   @Prop({ type: String, trim: true })
   manufacturer: string;

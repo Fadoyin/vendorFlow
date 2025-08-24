@@ -21,7 +21,7 @@ import {
 import { PurchaseOrdersService } from './purchase-orders.service';
 import { CreatePurchaseOrderDto } from './dto/create-purchase-order.dto';
 import { UpdatePurchaseOrderDto } from './dto/update-purchase-order.dto';
-import { PurchaseOrder } from '../../common/schemas/purchase-order.schema';
+import { PurchaseOrder } from './schemas/purchase-order.schema';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { TenantGuard } from '../auth/guards/tenant.guard';
 
@@ -70,7 +70,7 @@ export class PurchaseOrdersController {
     @Param('poNumber') poNumber: string,
     @Request() req: any,
   ): Promise<PurchaseOrder> {
-    return this.purchaseOrdersService.findByPoNumber(poNumber, req.user.tenantId);
+    return this.purchaseOrdersService.findByPONumber(poNumber, req.user.tenantId);
   }
 
   @Get(':id')
@@ -95,7 +95,6 @@ export class PurchaseOrdersController {
       id,
       updatePurchaseOrderDto,
       req.user.tenantId,
-      req.user.userId,
     );
   }
 
@@ -118,7 +117,7 @@ export class PurchaseOrdersController {
     @Body() approvalData: { status: string; comments?: string },
     @Request() req: any,
   ): Promise<PurchaseOrder> {
-    return this.purchaseOrdersService.approve(id, approvalId, approvalData, req.user.tenantId, req.user.userId);
+    return this.purchaseOrdersService.approve(id, approvalId, approvalData.status, req.user.tenantId);
   }
 
   @Post(':id/send-to-vendor')
@@ -145,7 +144,7 @@ export class PurchaseOrdersController {
     }[],
     @Request() req: any,
   ): Promise<PurchaseOrder> {
-    return this.purchaseOrdersService.receiveItems(id, receiptData, req.user.tenantId, req.user.userId);
+    return this.purchaseOrdersService.receiveItems(id, req.user.tenantId, req.user.userId, receiptData);
   }
 
   @Post(':id/close')
@@ -165,6 +164,6 @@ export class PurchaseOrdersController {
     @Param('id') id: string,
     @Request() req: any,
   ): Promise<void> {
-    return this.purchaseOrdersService.remove(id, req.user.tenantId, req.user.userId);
+    return this.purchaseOrdersService.remove(id, req.user.tenantId);
   }
 }

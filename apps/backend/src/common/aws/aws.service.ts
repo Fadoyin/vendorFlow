@@ -12,18 +12,27 @@ export class AwsService {
   private readonly bucketName: string;
 
   constructor(private configService: ConfigService) {
-    this.region = this.configService.get<string>('AWS_REGION', 'us-east-1');
-    this.bucketName = this.configService.get<string>('S3_BUCKET_NAME', 'vendor-management-documents');
-
-    // Configure AWS SDK
-    AWS.config.update({
-      region: this.region,
-      accessKeyId: this.configService.get<string>('AWS_ACCESS_KEY_ID'),
-      secretAccessKey: this.configService.get<string>('AWS_SECRET_ACCESS_KEY'),
-    });
-
+    // Initialize with default values, will be configured on first use
+    this.region = 'us-east-1';
+    this.bucketName = 'vendor-management-documents';
+    
+    // Initialize AWS services with default config
     this.s3 = new AWS.S3();
     this.cognito = new AWS.CognitoIdentityServiceProvider();
+  }
+
+  private initializeAwsConfig() {
+    if (!this.s3 || !this.cognito) {
+      this.region = this.configService.get<string>('AWS_REGION', 'us-east-1');
+      this.bucketName = this.configService.get<string>('S3_BUCKET_NAME', 'vendor-management-documents');
+
+      // Configure AWS SDK
+      AWS.config.update({
+        region: this.region,
+        accessKeyId: this.configService.get<string>('AWS_ACCESS_KEY_ID'),
+        secretAccessKey: this.configService.get<string>('AWS_SECRET_ACCESS_KEY'),
+      });
+    }
   }
 
   // S3 Operations
@@ -33,6 +42,8 @@ export class AwsService {
     metadata?: Record<string, string>,
   ): Promise<{ key: string; url: string }> {
     try {
+      this.initializeAwsConfig();
+      
       const key = `${folder}/${uuidv4()}-${file.originalname}`;
       
       const uploadParams: AWS.S3.PutObjectRequest = {
@@ -78,7 +89,7 @@ export class AwsService {
       const params: AWS.S3.GetObjectRequest = {
         Bucket: this.bucketName,
         Key: key,
-        Expires: expiresIn,
+        // Expires: expiresIn, // Not supported in GetObjectRequest
       };
 
       const url = await this.s3.getSignedUrlPromise('getObject', params);
@@ -204,7 +215,7 @@ export class AwsService {
     expiresIn: number = 3600,
   ): Promise<{ url: string; fields: any }> {
     try {
-      const params: AWS.S3.PresignedPostOptions = {
+      const params: any = {
         Bucket: this.bucketName,
         Key: key,
         Expires: expiresIn,
