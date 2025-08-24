@@ -57,13 +57,14 @@ describe('SuppliersService', () => {
             }),
           }),
         }),
+        countDocuments: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue(1),
+        }),
       }),
       findById: jest.fn().mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockSupplier),
       }),
-      findOne: jest.fn().mockReturnValue({
-        exec: jest.fn().mockResolvedValue(null), // Default to null for create test
-      }),
+      findOne: jest.fn(),
       findByIdAndUpdate: jest.fn().mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockSupplier),
       }),
@@ -103,9 +104,16 @@ describe('SuppliersService', () => {
 
   describe('create', () => {
     it('should create a new supplier', async () => {
-      // Mock findOne to return null (no existing supplier)
-      mockSupplierModel.findOne = jest.fn().mockReturnValue({
+      // Create a fresh mock for this test
+      const mockFindOne = jest.fn().mockReturnValue({
         exec: jest.fn().mockResolvedValue(null),
+      });
+      
+      // Replace the entire findOne method
+      Object.defineProperty(mockSupplierModel, 'findOne', {
+        value: mockFindOne,
+        writable: true,
+        configurable: true,
       });
 
       const result = await service.create(mockCreateSupplierDto);
@@ -114,9 +122,16 @@ describe('SuppliersService', () => {
     });
 
     it('should throw error if supplier code already exists', async () => {
-      // Mock findOne to return existing supplier
-      mockSupplierModel.findOne = jest.fn().mockReturnValue({
+      // Create a fresh mock for this test
+      const mockFindOne = jest.fn().mockReturnValue({
         exec: jest.fn().mockResolvedValue(mockSupplier),
+      });
+      
+      // Replace the entire findOne method
+      Object.defineProperty(mockSupplierModel, 'findOne', {
+        value: mockFindOne,
+        writable: true,
+        configurable: true,
       });
 
       await expect(service.create(mockCreateSupplierDto)).rejects.toThrow(
