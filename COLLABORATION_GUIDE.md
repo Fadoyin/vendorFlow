@@ -3,7 +3,7 @@
 
 **Project:** Vendor Management Platform  
 **Team:** Hassan (Backend) + Anjum (Frontend)  
-**Goal:** Complete the platform in 7-8 days working in parallel
+**Goal:** Complete the platform in 1 week (7 days) working in parallel
 
 ---
 
@@ -25,7 +25,7 @@
 
 ## 📅 **DEVELOPMENT TIMELINE**
 
-### **Week 1: Foundation & Core Features**
+### **Week 1: Foundation & Core Features (7 DAYS)**
 ```
 Day 1-2: Setup & Foundation
 ├── Hassan: Backend modules (Suppliers, Orders)
@@ -39,18 +39,14 @@ Day 5-6: Feature Development
 ├── Hassan: Forecasting & business logic
 └── Anjum: Vendor dashboard & inventory
 
-Day 7-8: Integration & Testing
+Day 7: Integration & Testing
 ├── Hassan: API testing & optimization
 └── Anjum: API integration & testing
 ```
 
-### **Week 2: Integration & Deployment**
+### **Final Day: Deployment & Launch**
 ```
-Day 9-10: Integration
-├── Hassan: Backend optimization & security
-└── Anjum: Frontend optimization & accessibility
-
-Day 11-12: Testing & Deployment
+Day 7: Final Integration
 ├── Hassan: Production deployment
 └── Anjum: E2E testing & deployment
 ```
