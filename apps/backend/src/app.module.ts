@@ -9,11 +9,13 @@ import { UsersModule } from './modules/users/users.module';
 import { VendorsModule } from './modules/vendors/vendors.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { PurchaseOrdersModule } from './modules/purchase-orders/purchase-orders.module';
-import { ForecastsModule } from './modules/forecasts/forecasts.module';
+import { ForecastingModule } from './modules/forecasting/forecasting.module';
 import { HealthModule } from './modules/health/health.module';
 import { SuppliersModule } from './modules/suppliers/suppliers.module';
 import { OrdersModule } from './modules/orders/orders.module';
 import { PaymentsModule } from './modules/payments/payments.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
 
 // Common Modules
 import { DatabaseModule } from './common/database/database.module';
@@ -73,11 +75,13 @@ import { MockDatabaseModule } from './common/database/mock-database.module';
     VendorsModule,
     InventoryModule,
     PurchaseOrdersModule,
-    ForecastsModule,
+    ForecastingModule,
     HealthModule,
     SuppliersModule,
     OrdersModule,
     PaymentsModule,
+    NotificationsModule,
+    AnalyticsModule,
   ],
   controllers: [],
   providers: [],
