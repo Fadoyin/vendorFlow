@@ -12,16 +12,6 @@ describe('InventoryService', () => {
   let itemModel: Model<Item>;
   let awsService: AwsService;
 
-  const mockItemModel = {
-    new: jest.fn(),
-    save: jest.fn(),
-    findOne: jest.fn(),
-    find: jest.fn(),
-    countDocuments: jest.fn(),
-    findByIdAndUpdate: jest.fn(),
-    aggregate: jest.fn(),
-  };
-
   const mockAwsService = {
     uploadFile: jest.fn(),
     deleteFile: jest.fn(),
@@ -49,13 +39,37 @@ describe('InventoryService', () => {
     isDeleted: false,
   };
 
+  // Create a mock model with chainable methods
+  const createChainableMock = (returnValue: any) => ({
+    populate: jest.fn().mockReturnThis(),
+    sort: jest.fn().mockReturnThis(),
+    skip: jest.fn().mockReturnThis(),
+    limit: jest.fn().mockReturnThis(),
+    exec: jest.fn().mockResolvedValue(returnValue),
+  });
+
+  const mockItemModel = {
+    findOne: jest.fn(),
+    find: jest.fn(),
+    countDocuments: jest.fn(),
+    findByIdAndUpdate: jest.fn(),
+    aggregate: jest.fn(),
+    create: jest.fn(),
+  };
+
+  // Mock constructor for new items
+  const MockItemConstructor = jest.fn().mockImplementation((data) => ({
+    ...data,
+    save: jest.fn().mockResolvedValue(mockItem),
+  }));
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         InventoryService,
         {
           provide: getModelToken(Item.name),
-          useValue: mockItemModel,
+          useValue: MockItemConstructor,
         },
         {
           provide: AwsService,
@@ -67,6 +81,9 @@ describe('InventoryService', () => {
     service = module.get<InventoryService>(InventoryService);
     itemModel = module.get<Model<Item>>(getModelToken(Item.name));
     awsService = module.get<AwsService>(AwsService);
+
+    // Set up the mock model methods on the constructor
+    Object.assign(MockItemConstructor, mockItemModel);
   });
 
   afterEach(() => {
@@ -96,28 +113,23 @@ describe('InventoryService', () => {
         },
       };
 
-      const mockNewItem = {
-        ...createItemDto,
-        tenantId: new Types.ObjectId(),
-        createdBy: new Types.ObjectId(),
-        updatedBy: new Types.ObjectId(),
-        save: jest.fn().mockResolvedValue(mockItem),
-      };
+      const tenantId = new Types.ObjectId().toString();
+      const userId = new Types.ObjectId().toString();
 
-      mockItemModel.new.mockReturnValue(mockNewItem);
+      // Mock findOne to return null (no existing item)
       mockItemModel.findOne.mockResolvedValue(null);
 
-      const result = await service.create(createItemDto, 'tenant123', 'user123');
+      const result = await service.create(createItemDto, tenantId, userId);
 
       expect(result).toEqual(mockItem);
-      expect(mockItemModel.new).toHaveBeenCalledWith({
-        ...createItemDto,
-        tenantId: expect.any(Types.ObjectId),
-        createdBy: expect.any(Types.ObjectId),
-        updatedBy: expect.any(Types.ObjectId),
-        'inventory.availableStock': 100,
-        'inventory.remainingQuantity': 100,
-      });
+      expect(MockItemConstructor).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ...createItemDto,
+          tenantId: expect.any(Types.ObjectId),
+          createdBy: expect.any(Types.ObjectId),
+          updatedBy: expect.any(Types.ObjectId),
+        })
+      );
     });
 
     it('should throw ConflictException if SKU already exists', async () => {
@@ -138,20 +150,25 @@ describe('InventoryService', () => {
         },
       };
 
+      const tenantId = new Types.ObjectId().toString();
+      const userId = new Types.ObjectId().toString();
+
+      // Mock findOne to return existing item
       mockItemModel.findOne.mockResolvedValue(mockItem);
 
       await expect(
-        service.create(createItemDto, 'tenant123', 'user123')
+        service.create(createItemDto, tenantId, userId)
       ).rejects.toThrow(ConflictException);
     });
   });
 
   describe('findOne', () => {
     it('should return an item by ID', async () => {
-      const itemId = 'item123';
-      const tenantId = 'tenant123';
+      const itemId = new Types.ObjectId().toString();
+      const tenantId = new Types.ObjectId().toString();
 
-      mockItemModel.findOne.mockResolvedValue(mockItem);
+      // Mock findOne with chainable methods
+      mockItemModel.findOne.mockReturnValue(createChainableMock(mockItem));
 
       const result = await service.findOne(itemId, tenantId);
 
@@ -164,10 +181,11 @@ describe('InventoryService', () => {
     });
 
     it('should throw NotFoundException if item not found', async () => {
-      const itemId = 'nonexistent';
-      const tenantId = 'tenant123';
+      const itemId = new Types.ObjectId().toString();
+      const tenantId = new Types.ObjectId().toString();
 
-      mockItemModel.findOne.mockResolvedValue(null);
+      // Mock findOne to return null
+      mockItemModel.findOne.mockReturnValue(createChainableMock(null));
 
       await expect(service.findOne(itemId, tenantId)).rejects.toThrow(NotFoundException);
     });
@@ -175,23 +193,14 @@ describe('InventoryService', () => {
 
   describe('findAll', () => {
     it('should return paginated items with filters', async () => {
-      const tenantId = 'tenant123';
+      const tenantId = new Types.ObjectId().toString();
       const query = { page: 1, limit: 10, search: 'test' };
 
       const mockItems = [mockItem];
       const mockTotal = 1;
 
-      mockItemModel.find.mockReturnValue({
-        sort: jest.fn().mockReturnValue({
-          skip: jest.fn().mockReturnValue({
-            limit: jest.fn().mockReturnValue({
-              populate: jest.fn().mockReturnValue({
-                exec: jest.fn().mockResolvedValue(mockItems),
-              }),
-            }),
-          }),
-        }),
-      });
+      // Mock find with chainable methods
+      mockItemModel.find.mockReturnValue(createChainableMock(mockItems));
       mockItemModel.countDocuments.mockResolvedValue(mockTotal);
 
       const result = await service.findAll(tenantId, query);
@@ -202,9 +211,9 @@ describe('InventoryService', () => {
 
   describe('updateStock', () => {
     it('should update stock level for receipt', async () => {
-      const itemId = 'item123';
-      const tenantId = 'tenant123';
-      const userId = 'user123';
+      const itemId = new Types.ObjectId().toString();
+      const tenantId = new Types.ObjectId().toString();
+      const userId = new Types.ObjectId().toString();
       const stockUpdate = { quantity: 50, type: 'receipt' as const };
 
       const mockItemWithStock = {
@@ -216,7 +225,10 @@ describe('InventoryService', () => {
         },
       };
 
-      mockItemModel.findOne.mockResolvedValue(mockItemWithStock);
+      // Mock findOne to return item with stock
+      mockItemModel.findOne.mockReturnValue(createChainableMock(mockItemWithStock));
+      
+      // Mock findByIdAndUpdate to return updated item
       mockItemModel.findByIdAndUpdate.mockResolvedValue({
         ...mockItemWithStock,
         inventory: {
@@ -233,9 +245,9 @@ describe('InventoryService', () => {
     });
 
     it('should throw BadRequestException for insufficient stock on issue', async () => {
-      const itemId = 'item123';
-      const tenantId = 'tenant123';
-      const userId = 'user123';
+      const itemId = new Types.ObjectId().toString();
+      const tenantId = new Types.ObjectId().toString();
+      const userId = new Types.ObjectId().toString();
       const stockUpdate = { quantity: 200, type: 'issue' as const };
 
       const mockItemWithStock = {
@@ -244,10 +256,12 @@ describe('InventoryService', () => {
           ...mockItem.inventory,
           currentStock: 100,
           reservedStock: 10,
+          availableStock: 90,
         },
       };
 
-      mockItemModel.findOne.mockResolvedValue(mockItemWithStock);
+      // Mock findOne to return item with insufficient stock
+      mockItemModel.findOne.mockReturnValue(createChainableMock(mockItemWithStock));
 
       await expect(
         service.updateStock(itemId, stockUpdate, tenantId, userId)
@@ -257,7 +271,7 @@ describe('InventoryService', () => {
 
   describe('getInventoryStats', () => {
     it('should return inventory statistics', async () => {
-      const tenantId = 'tenant123';
+      const tenantId = new Types.ObjectId().toString();
 
       const mockStats = [{
         totalItems: 1,

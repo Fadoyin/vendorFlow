@@ -1,9 +1,9 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+// Removed Card imports since we're using custom styled divs
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Clock, User, Building2, Package, FileText } from 'lucide-react';
+import { Clock, User, Building2, Package, FileText, TrendingUp } from 'lucide-react';
 
 interface Activity {
   id: string;
@@ -63,64 +63,55 @@ export function RecentActivity({ activities }: RecentActivityProps) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Clock className="h-5 w-5" />
-          Recent Activity
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {activities.map((activity) => (
-            <div key={activity.id} className="flex items-start gap-3">
-              <div className="flex-shrink-0">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src="" alt={activity.user} />
-                  <AvatarFallback className="text-xs">
-                    {activity.user.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+    <div className="space-y-4">
+      {activities.map((activity) => (
+        <div key={activity.id} className="group p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl border border-gray-200 hover:shadow-md transition-all duration-200 hover:scale-[1.02]">
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0">
+              <Avatar className="h-10 w-10 ring-2 ring-white shadow-sm">
+                <AvatarImage src="" alt={activity.user} />
+                <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+                  {activity.user.charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+            </div>
+            
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="text-sm font-semibold text-gray-900">
+                  {activity.user}
+                </span>
+                <span className="text-sm text-gray-600 font-medium">
+                  {activity.action}
+                </span>
+                {activity.status && (
+                  <Badge className={`text-xs px-2 py-1 font-medium ${getStatusColor(activity.status)}`}>
+                    {activity.status}
+                  </Badge>
+                )}
               </div>
               
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-sm font-medium text-gray-900">
-                    {activity.user}
-                  </span>
-                  <span className="text-sm text-gray-500">
-                    {activity.action}
-                  </span>
-                  {activity.status && (
-                    <Badge className={`text-xs ${getStatusColor(activity.status)}`}>
-                      {activity.status}
-                    </Badge>
-                  )}
-                </div>
-                
-                <p className="text-sm text-gray-600 mb-1">
-                  {activity.description}
-                </p>
-                
-                <div className="flex items-center gap-2 text-xs text-gray-400">
+              <p className="text-sm text-gray-700 mb-3 leading-relaxed">
+                {activity.description}
+              </p>
+              
+              <div className="flex items-center gap-2 text-xs text-gray-500">
+                <div className="p-1.5 bg-white rounded-full shadow-sm">
                   {getActivityIcon(activity.type)}
-                  <span>{formatTimeAgo(activity.timestamp)}</span>
                 </div>
+                <span className="font-medium">{formatTimeAgo(activity.timestamp)}</span>
               </div>
             </div>
-          ))}
-        </div>
-        
-        {activities.length === 0 && (
-          <div className="text-center py-8 text-gray-500">
-            <Clock className="h-12 w-12 mx-auto mb-2 text-gray-300" />
-            <p>No recent activity</p>
           </div>
-        )}
-      </CardContent>
-    </Card>
+        </div>
+      ))}
+      
+      {activities.length === 0 && (
+        <div className="text-center py-8 text-gray-500">
+          <Clock className="h-12 w-12 mx-auto mb-2 text-gray-300" />
+          <p>No recent activity</p>
+        </div>
+      )}
+    </div>
   );
 }
-
-// Import for TrendingUp icon
-import { TrendingUp } from 'lucide-react';

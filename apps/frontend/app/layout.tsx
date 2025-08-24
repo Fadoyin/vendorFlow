@@ -1,68 +1,25 @@
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import './globals.css';
-import { Sidebar } from '@/components/layout/Sidebar';
-import { Header } from '@/components/layout/Header';
-import { Toaster } from 'react-hot-toast';
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'Vendor Management Platform',
-  description: 'Cloud-based SaaS platform for vendor management, inventory tracking, and ML forecasting',
-  keywords: ['vendor management', 'inventory', 'forecasting', 'supply chain'],
-  authors: [{ name: 'Your Company' }],
-  viewport: 'width=device-width, initial-scale=1',
+  title: "Vendor Management Platform",
+  description: "Cloud-based SaaS platform for vendor management and inventory tracking",
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html lang="en" className="h-full">
-      <body className={`${inter.className} h-full bg-gray-50`}>
-        <div className="flex h-full">
-          {/* Sidebar */}
-          <Sidebar />
-          
-          {/* Main content */}
-          <div className="flex-1 flex flex-col overflow-hidden">
-            <Header />
-            
-            {/* Page content */}
-            <main className="flex-1 overflow-y-auto bg-gray-50 px-4 py-6 sm:px-6 lg:px-8">
-              {children}
-            </main>
-          </div>
-        </div>
-        
-        {/* Toast notifications */}
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            duration: 4000,
-            style: {
-              background: '#363636',
-              color: '#fff',
-            },
-            success: {
-              duration: 3000,
-              iconTheme: {
-                primary: '#10b981',
-                secondary: '#fff',
-              },
-            },
-            error: {
-              duration: 5000,
-              iconTheme: {
-                primary: '#ef4444',
-                secondary: '#fff',
-              },
-            },
-          }}
-        />
+    <html lang="en">
+      <body className={inter.className}>
+        <main className="min-h-screen">
+          {children}
+        </main>
       </body>
     </html>
   );

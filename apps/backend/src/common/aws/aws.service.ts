@@ -6,10 +6,10 @@ import { v4 as uuidv4 } from 'uuid';
 @Injectable()
 export class AwsService {
   private readonly logger = new Logger(AwsService.name);
-  private readonly s3: AWS.S3;
-  private readonly cognito: AWS.CognitoIdentityServiceProvider;
-  private readonly region: string;
-  private readonly bucketName: string;
+  private s3: AWS.S3;
+  private cognito: AWS.CognitoIdentityServiceProvider;
+  private region: string;
+  private bucketName: string;
 
   constructor(private configService: ConfigService) {
     // Initialize with default values, will be configured on first use
