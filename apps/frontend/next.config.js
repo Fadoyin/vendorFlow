@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Explicitly set the app directory to avoid conflicts
+  experimental: {
+    appDir: true,
+  },
+  // Disable src directory to avoid conflicts
+  distDir: '.next',
   images: {
     domains: ['localhost', 'vendor-management-assets.s3.amazonaws.com'],
   },
