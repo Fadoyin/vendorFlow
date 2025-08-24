@@ -13,6 +13,7 @@ import { ForecastsModule } from './modules/forecasts/forecasts.module';
 import { HealthModule } from './modules/health/health.module';
 import { SuppliersModule } from './modules/suppliers/suppliers.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 
 // Common Modules
 import { DatabaseModule } from './common/database/database.module';
@@ -76,6 +77,7 @@ import { MockDatabaseModule } from './common/database/mock-database.module';
     HealthModule,
     SuppliersModule,
     OrdersModule,
+    PaymentsModule,
   ],
   controllers: [],
   providers: [],

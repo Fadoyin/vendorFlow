@@ -20,11 +20,11 @@ export enum OrderPriority {
 
 @Schema({ timestamps: true })
 export class OrderItem {
-  @Prop({ type: Types.ObjectId, ref: 'Item', required: true })
-  itemId: Types.ObjectId;
+  @Prop({ required: true, type: Types.ObjectId, ref: 'Inventory' })
+  inventoryId: Types.ObjectId;
 
   @Prop({ required: true })
-  itemName: string;
+  stockName: string;
 
   @Prop({ required: true })
   sku: string;
@@ -39,43 +39,34 @@ export class OrderItem {
   totalPrice: number;
 
   @Prop()
-  description?: string;
-
-  @Prop()
   notes?: string;
 }
 
 @Schema({ timestamps: true })
 export class Order extends Document {
   @Prop({ required: true, unique: true })
-  orderNumber: string;
+  orderId: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'Vendor', required: true })
+  @Prop({ required: true, type: Types.ObjectId, ref: 'Vendor' })
   vendorId: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'Supplier', required: true })
+  @Prop({ required: true, type: Types.ObjectId, ref: 'Supplier' })
   supplierId: Types.ObjectId;
-
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
-  createdBy: Types.ObjectId;
-
-  @Prop({ type: Types.ObjectId, ref: 'User' })
-  approvedBy?: Types.ObjectId;
 
   @Prop({ required: true, enum: OrderStatus, default: OrderStatus.PLACED })
   status: OrderStatus;
 
-  @Prop({ enum: OrderPriority, default: OrderPriority.MEDIUM })
+  @Prop({ required: true, enum: OrderPriority, default: OrderPriority.MEDIUM })
   priority: OrderPriority;
 
   @Prop({ required: true })
   orderDate: Date;
 
   @Prop()
-  expectedDeliveryDate?: Date;
+  expectedArrivalDate?: Date;
 
   @Prop()
-  actualDeliveryDate?: Date;
+  actualArrivalDate?: Date;
 
   @Prop({ type: [OrderItem], required: true })
   items: OrderItem[];
@@ -83,20 +74,20 @@ export class Order extends Document {
   @Prop({ required: true, min: 0 })
   subtotal: number;
 
-  @Prop({ min: 0, default: 0 })
-  taxAmount: number;
+  @Prop({ default: 0, min: 0 })
+  tax: number;
 
-  @Prop({ min: 0, default: 0 })
-  shippingCost: number;
+  @Prop({ default: 0, min: 0 })
+  shipping: number;
 
-  @Prop({ min: 0, default: 0 })
-  discountAmount: number;
+  @Prop({ default: 0, min: 0 })
+  discount: number;
 
   @Prop({ required: true, min: 0 })
   totalAmount: number;
 
   @Prop()
-  currency: string;
+  currency?: string;
 
   @Prop()
   paymentTerms?: string;
@@ -108,46 +99,28 @@ export class Order extends Document {
   billingAddress?: string;
 
   @Prop()
-  notes?: string;
-
-  @Prop()
-  internalNotes?: string;
-
-  @Prop()
-  supplierNotes?: string;
-
-  @Prop()
   trackingNumber?: string;
 
   @Prop()
   carrier?: string;
 
   @Prop()
-  shippingMethod?: string;
+  notes?: string;
 
   @Prop()
-  estimatedShippingDays?: number;
+  internalNotes?: string;
+
+  @Prop({ type: [String] })
+  attachments?: string[];
 
   @Prop()
-  actualShippingDays?: number;
-
-  @Prop()
-  qualityRating?: number;
-
-  @Prop()
-  deliveryRating?: number;
-
-  @Prop()
-  overallRating?: number;
-
-  @Prop()
-  isUrgent: boolean;
-
-  @Prop()
-  requiresApproval: boolean;
+  approvedBy?: Types.ObjectId;
 
   @Prop()
   approvedAt?: Date;
+
+  @Prop()
+  rejectedBy?: Types.ObjectId;
 
   @Prop()
   rejectedAt?: Date;
@@ -156,22 +129,16 @@ export class Order extends Document {
   rejectionReason?: string;
 
   @Prop()
+  cancelledBy?: Types.ObjectId;
+
+  @Prop()
   cancelledAt?: Date;
 
   @Prop()
   cancellationReason?: string;
 
-  @Prop()
-  dispatchedAt?: Date;
-
-  @Prop()
-  enrouteAt?: Date;
-
-  @Prop()
-  arrivedAt?: Date;
-
-  @Prop()
-  lastStatusUpdate?: Date;
+  @Prop({ default: true })
+  isActive: boolean;
 
   @Prop()
   statusHistory?: Array<{
@@ -180,37 +147,15 @@ export class Order extends Document {
     updatedBy: Types.ObjectId;
     notes?: string;
   }>;
-
-  @Prop()
-  attachments?: string[];
-
-  @Prop()
-  tags?: string[];
-
-  @Prop({ default: true })
-  isActive: boolean;
 }
 
 export const OrderSchema = SchemaFactory.createForClass(Order);
 
 // Indexes for better query performance
-OrderSchema.index({ orderNumber: 1 });
+OrderSchema.index({ orderId: 1 });
 OrderSchema.index({ vendorId: 1 });
 OrderSchema.index({ supplierId: 1 });
 OrderSchema.index({ status: 1 });
-OrderSchema.index({ orderDate: -1 });
-OrderSchema.index({ expectedDeliveryDate: 1 });
-OrderSchema.index({ createdBy: 1 });
+OrderSchema.index({ orderDate: 1 });
+OrderSchema.index({ expectedArrivalDate: 1 });
 OrderSchema.index({ priority: 1 });
-OrderSchema.index({ isUrgent: 1 });
-OrderSchema.index({ totalAmount: -1 });
-OrderSchema.index({ 'items.itemId': 1 });
-OrderSchema.index({ trackingNumber: 1 });
-OrderSchema.index({ isActive: 1 });
-
-// Compound indexes for common queries
-OrderSchema.index({ vendorId: 1, status: 1 });
-OrderSchema.index({ supplierId: 1, status: 1 });
-OrderSchema.index({ status: 1, orderDate: -1 });
-OrderSchema.index({ vendorId: 1, orderDate: -1 });
-OrderSchema.index({ supplierId: 1, orderDate: -1 });
