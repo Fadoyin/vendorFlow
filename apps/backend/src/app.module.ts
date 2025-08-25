@@ -21,6 +21,11 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { DatabaseModule } from './common/database/database.module';
 import { AwsModule } from './common/aws/aws.module';
 import { RedisModule } from './common/redis/redis.module';
+import { UploadModule } from './common/upload/upload.module';
+import { EmailModule } from './common/email/email.module';
+import { CronModule } from './common/cron/cron.module';
+import { WebsocketModule } from './common/websocket/websocket.module';
+import { LoggingModule } from './common/logging/logging.module';
 
 // Mock Database for development without MongoDB
 import { MockDatabaseModule } from './common/database/mock-database.module';
@@ -70,6 +75,11 @@ import { MockDatabaseModule } from './common/database/mock-database.module';
     DatabaseModule,
     AwsModule,
     RedisModule,
+    UploadModule,
+    EmailModule,
+    CronModule,
+    WebsocketModule,
+    LoggingModule,
     AuthModule,
     UsersModule,
     VendorsModule,
