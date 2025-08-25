@@ -1,5 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsEmail, IsOptional, IsEnum, IsArray, ValidateNested, IsNumber, IsBoolean, IsDateString } from 'class-validator';
+import {
+  IsString,
+  IsEmail,
+  IsOptional,
+  IsEnum,
+  IsArray,
+  ValidateNested,
+  IsNumber,
+  IsBoolean,
+  IsDateString,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class VendorAddressDto {
@@ -63,8 +73,25 @@ export class CreateVendorDto {
   @IsString()
   vendorCode: string;
 
-  @ApiProperty({ description: 'Vendor category', enum: ['raw_materials', 'packaging', 'equipment', 'services', 'logistics', 'other'] })
-  @IsEnum(['raw_materials', 'packaging', 'equipment', 'services', 'logistics', 'other'])
+  @ApiProperty({
+    description: 'Vendor category',
+    enum: [
+      'raw_materials',
+      'packaging',
+      'equipment',
+      'services',
+      'logistics',
+      'other',
+    ],
+  })
+  @IsEnum([
+    'raw_materials',
+    'packaging',
+    'equipment',
+    'services',
+    'logistics',
+    'other',
+  ])
   category: string;
 
   @ApiPropertyOptional({ description: 'Vendor description' })
@@ -93,7 +120,10 @@ export class CreateVendorDto {
   @Type(() => VendorContactDto)
   contacts: VendorContactDto[];
 
-  @ApiPropertyOptional({ description: 'Payment terms', enum: ['net_30', 'net_60', 'net_90', 'immediate', 'custom'] })
+  @ApiPropertyOptional({
+    description: 'Payment terms',
+    enum: ['net_30', 'net_60', 'net_90', 'immediate', 'custom'],
+  })
   @IsOptional()
   @IsEnum(['net_30', 'net_60', 'net_90', 'immediate', 'custom'])
   paymentTerms?: string;
@@ -135,7 +165,10 @@ export class CreateVendorDto {
   @IsString()
   notes?: string;
 
-  @ApiPropertyOptional({ description: 'Tags for categorization', type: [String] })
+  @ApiPropertyOptional({
+    description: 'Tags for categorization',
+    type: [String],
+  })
   @IsOptional()
   @IsArray()
   @IsString({ each: true })

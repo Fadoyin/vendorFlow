@@ -15,11 +15,17 @@ export class AnalyticsService {
     @InjectModel(Order.name) private readonly orderModel: Model<Order>,
     @InjectModel(Supplier.name) private readonly supplierModel: Model<Supplier>,
     @InjectModel(Forecast.name) private readonly forecastModel: Model<Forecast>,
-    @InjectModel(PaymentTransaction.name) private readonly paymentModel: Model<PaymentTransaction>,
-    @InjectModel(Notification.name) private readonly notificationModel: Model<Notification>,
+    @InjectModel(PaymentTransaction.name)
+    private readonly paymentModel: Model<PaymentTransaction>,
+    @InjectModel(Notification.name)
+    private readonly notificationModel: Model<Notification>,
   ) {}
 
-  async getDashboardStats(vendorId?: string, startDate?: Date, endDate?: Date): Promise<any> {
+  async getDashboardStats(
+    vendorId?: string,
+    startDate?: Date,
+    endDate?: Date,
+  ): Promise<any> {
     try {
       const filter: any = {};
       if (vendorId) {
@@ -36,13 +42,13 @@ export class AnalyticsService {
         supplierStats,
         forecastStats,
         paymentStats,
-        notificationStats
+        notificationStats,
       ] = await Promise.all([
         this.getOrderStats(filter, dateFilter),
         this.getSupplierStats(filter, dateFilter),
         this.getForecastStats(filter, dateFilter),
         this.getPaymentStats(filter, dateFilter),
-        this.getNotificationStats(filter, dateFilter)
+        this.getNotificationStats(filter, dateFilter),
       ]);
 
       return {
@@ -56,8 +62,8 @@ export class AnalyticsService {
           totalSuppliers: supplierStats.totalSuppliers,
           totalForecasts: forecastStats.totalForecasts,
           totalRevenue: paymentStats.totalRevenue,
-          unreadNotifications: notificationStats.unreadNotifications
-        }
+          unreadNotifications: notificationStats.unreadNotifications,
+        },
       };
     } catch (error) {
       this.logger.error(`Error getting dashboard stats: ${error.message}`);
@@ -67,7 +73,7 @@ export class AnalyticsService {
 
   private async getOrderStats(filter: any, dateFilter: any): Promise<any> {
     const matchStage = { ...filter, ...dateFilter };
-    
+
     const stats = await this.orderModel.aggregate([
       { $match: matchStage },
       {
@@ -79,11 +85,11 @@ export class AnalyticsService {
           ordersByStatus: {
             $push: {
               status: '$status',
-              amount: '$totalAmount'
-            }
-          }
-        }
-      }
+              amount: '$totalAmount',
+            },
+          },
+        },
+      },
     ]);
 
     if (stats.length === 0) {
@@ -92,27 +98,30 @@ export class AnalyticsService {
         totalAmount: 0,
         avgOrderValue: 0,
         ordersByStatus: {},
-        statusBreakdown: {}
+        statusBreakdown: {},
       };
     }
 
     const stat = stats[0];
-    const statusBreakdown = stat.ordersByStatus.reduce((acc: any, order: any) => {
-      acc[order.status] = (acc[order.status] || 0) + 1;
-      return acc;
-    }, {});
+    const statusBreakdown = stat.ordersByStatus.reduce(
+      (acc: any, order: any) => {
+        acc[order.status] = (acc[order.status] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
     return {
       totalOrders: stat.totalOrders,
       totalAmount: stat.totalAmount,
       avgOrderValue: stat.avgOrderValue,
-      statusBreakdown
+      statusBreakdown,
     };
   }
 
   private async getSupplierStats(filter: any, dateFilter: any): Promise<any> {
     const matchStage = { ...filter, ...dateFilter };
-    
+
     const stats = await this.supplierModel.aggregate([
       { $match: matchStage },
       {
@@ -122,45 +131,51 @@ export class AnalyticsService {
           suppliersByCategory: {
             $push: {
               category: '$category',
-              status: '$status'
-            }
+              status: '$status',
+            },
           },
           suppliersByStatus: {
-            $push: '$status'
-          }
-        }
-      }
+            $push: '$status',
+          },
+        },
+      },
     ]);
 
     if (stats.length === 0) {
       return {
         totalSuppliers: 0,
         suppliersByCategory: {},
-        suppliersByStatus: {}
+        suppliersByStatus: {},
       };
     }
 
     const stat = stats[0];
-    const categoryBreakdown = stat.suppliersByCategory.reduce((acc: any, supplier: any) => {
-      acc[supplier.category] = (acc[supplier.category] || 0) + 1;
-      return acc;
-    }, {});
+    const categoryBreakdown = stat.suppliersByCategory.reduce(
+      (acc: any, supplier: any) => {
+        acc[supplier.category] = (acc[supplier.category] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
-    const statusBreakdown = stat.suppliersByStatus.reduce((acc: any, status: any) => {
-      acc[status] = (acc[status] || 0) + 1;
-      return acc;
-    }, {});
+    const statusBreakdown = stat.suppliersByStatus.reduce(
+      (acc: any, status: any) => {
+        acc[status] = (acc[status] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
     return {
       totalSuppliers: stat.totalSuppliers,
       suppliersByCategory: categoryBreakdown,
-      suppliersByStatus: statusBreakdown
+      suppliersByStatus: statusBreakdown,
     };
   }
 
   private async getForecastStats(filter: any, dateFilter: any): Promise<any> {
     const matchStage = { ...filter, ...dateFilter };
-    
+
     const stats = await this.forecastModel.aggregate([
       { $match: matchStage },
       {
@@ -171,13 +186,13 @@ export class AnalyticsService {
             $push: {
               type: '$type',
               status: '$status',
-              model: '$forecastModel'
-            }
+              model: '$forecastModel',
+            },
           },
           avgConfidenceLevel: { $avg: '$confidenceLevel' },
-          avgProcessingTime: { $avg: '$metadata.processingTime' }
-        }
-      }
+          avgProcessingTime: { $avg: '$metadata.processingTime' },
+        },
+      },
     ]);
 
     if (stats.length === 0) {
@@ -187,25 +202,34 @@ export class AnalyticsService {
         forecastsByStatus: {},
         forecastsByModel: {},
         avgConfidenceLevel: 0,
-        avgProcessingTime: 0
+        avgProcessingTime: 0,
       };
     }
 
     const stat = stats[0];
-    const typeBreakdown = stat.forecastsByType.reduce((acc: any, forecast: any) => {
-      acc[forecast.type] = (acc[forecast.type] || 0) + 1;
-      return acc;
-    }, {});
+    const typeBreakdown = stat.forecastsByType.reduce(
+      (acc: any, forecast: any) => {
+        acc[forecast.type] = (acc[forecast.type] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
-    const statusBreakdown = stat.forecastsByType.reduce((acc: any, forecast: any) => {
-      acc[forecast.status] = (acc[forecast.status] || 0) + 1;
-      return acc;
-    }, {});
+    const statusBreakdown = stat.forecastsByType.reduce(
+      (acc: any, forecast: any) => {
+        acc[forecast.status] = (acc[forecast.status] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
-    const modelBreakdown = stat.forecastsByType.reduce((acc: any, forecast: any) => {
-      acc[forecast.model] = (acc[forecast.model] || 0) + 1;
-      return acc;
-    }, {});
+    const modelBreakdown = stat.forecastsByType.reduce(
+      (acc: any, forecast: any) => {
+        acc[forecast.model] = (acc[forecast.model] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
     return {
       totalForecasts: stat.totalForecasts,
@@ -213,13 +237,13 @@ export class AnalyticsService {
       forecastsByStatus: statusBreakdown,
       forecastsByModel: modelBreakdown,
       avgConfidenceLevel: stat.avgConfidenceLevel,
-      avgProcessingTime: stat.avgProcessingTime
+      avgProcessingTime: stat.avgProcessingTime,
     };
   }
 
   private async getPaymentStats(filter: any, dateFilter: any): Promise<any> {
     const matchStage = { ...filter, ...dateFilter };
-    
+
     const stats = await this.paymentModel.aggregate([
       { $match: matchStage },
       {
@@ -232,11 +256,11 @@ export class AnalyticsService {
             $push: {
               status: '$status',
               amount: '$amount',
-              method: '$paymentMethod'
-            }
-          }
-        }
-      }
+              method: '$paymentMethod',
+            },
+          },
+        },
+      },
     ]);
 
     if (stats.length === 0) {
@@ -245,33 +269,42 @@ export class AnalyticsService {
         totalRevenue: 0,
         avgPaymentAmount: 0,
         paymentsByStatus: {},
-        paymentsByMethod: {}
+        paymentsByMethod: {},
       };
     }
 
     const stat = stats[0];
-    const statusBreakdown = stat.paymentsByStatus.reduce((acc: any, payment: any) => {
-      acc[payment.status] = (acc[payment.status] || 0) + 1;
-      return acc;
-    }, {});
+    const statusBreakdown = stat.paymentsByStatus.reduce(
+      (acc: any, payment: any) => {
+        acc[payment.status] = (acc[payment.status] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
-    const methodBreakdown = stat.paymentsByStatus.reduce((acc: any, payment: any) => {
-      acc[payment.method] = (acc[payment.method] || 0) + 1;
-      return acc;
-    }, {});
+    const methodBreakdown = stat.paymentsByStatus.reduce(
+      (acc: any, payment: any) => {
+        acc[payment.method] = (acc[payment.method] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
     return {
       totalPayments: stat.totalPayments,
       totalRevenue: stat.totalRevenue,
       avgPaymentAmount: stat.avgPaymentAmount,
       paymentsByStatus: statusBreakdown,
-      paymentsByMethod: methodBreakdown
+      paymentsByMethod: methodBreakdown,
     };
   }
 
-  private async getNotificationStats(filter: any, dateFilter: any): Promise<any> {
+  private async getNotificationStats(
+    filter: any,
+    dateFilter: any,
+  ): Promise<any> {
     const matchStage = { ...filter, ...dateFilter };
-    
+
     const stats = await this.notificationModel.aggregate([
       { $match: matchStage },
       {
@@ -282,14 +315,14 @@ export class AnalyticsService {
             $push: {
               type: '$type',
               status: '$status',
-              priority: '$priority'
-            }
+              priority: '$priority',
+            },
           },
           unreadNotifications: {
-            $sum: { $cond: [{ $eq: ['$status', 'delivered'] }, 1, 0] }
-          }
-        }
-      }
+            $sum: { $cond: [{ $eq: ['$status', 'delivered'] }, 1, 0] },
+          },
+        },
+      },
     ]);
 
     if (stats.length === 0) {
@@ -298,40 +331,49 @@ export class AnalyticsService {
         notificationsByType: {},
         notificationsByStatus: {},
         notificationsByPriority: {},
-        unreadNotifications: 0
+        unreadNotifications: 0,
       };
     }
 
     const stat = stats[0];
-    const typeBreakdown = stat.notificationsByType.reduce((acc: any, notification: any) => {
-      acc[notification.type] = (acc[notification.type] || 0) + 1;
-      return acc;
-    }, {});
+    const typeBreakdown = stat.notificationsByType.reduce(
+      (acc: any, notification: any) => {
+        acc[notification.type] = (acc[notification.type] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
-    const statusBreakdown = stat.notificationsByType.reduce((acc: any, notification: any) => {
-      acc[notification.status] = (acc[notification.status] || 0) + 1;
-      return acc;
-    }, {});
+    const statusBreakdown = stat.notificationsByType.reduce(
+      (acc: any, notification: any) => {
+        acc[notification.status] = (acc[notification.status] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
-    const priorityBreakdown = stat.notificationsByType.reduce((acc: any, notification: any) => {
-      acc[notification.priority] = (acc[notification.priority] || 0) + 1;
-      return acc;
-    }, {});
+    const priorityBreakdown = stat.notificationsByType.reduce(
+      (acc: any, notification: any) => {
+        acc[notification.priority] = (acc[notification.priority] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
     return {
       totalNotifications: stat.totalNotifications,
       notificationsByType: typeBreakdown,
       notificationsByStatus: statusBreakdown,
       notificationsByPriority: priorityBreakdown,
-      unreadNotifications: stat.unreadNotifications
+      unreadNotifications: stat.unreadNotifications,
     };
   }
 
   async getTrends(vendorId?: string, period: string = '30d'): Promise<any> {
     try {
       const endDate = new Date();
-      let startDate = new Date();
-      
+      const startDate = new Date();
+
       switch (period) {
         case '7d':
           startDate.setDate(endDate.getDate() - 7);
@@ -357,7 +399,7 @@ export class AnalyticsService {
       const [orderTrends, paymentTrends, forecastTrends] = await Promise.all([
         this.getOrderTrends(filter, startDate, endDate),
         this.getPaymentTrends(filter, startDate, endDate),
-        this.getForecastTrends(filter, startDate, endDate)
+        this.getForecastTrends(filter, startDate, endDate),
       ]);
 
       return {
@@ -366,7 +408,7 @@ export class AnalyticsService {
         endDate,
         orders: orderTrends,
         payments: paymentTrends,
-        forecasts: forecastTrends
+        forecasts: forecastTrends,
       };
     } catch (error) {
       this.logger.error(`Error getting trends: ${error.message}`);
@@ -374,69 +416,100 @@ export class AnalyticsService {
     }
   }
 
-  private async getOrderTrends(filter: any, startDate: Date, endDate: Date): Promise<any> {
+  private async getOrderTrends(
+    filter: any,
+    _startDate: Date,
+    _endDate: Date,
+  ): Promise<any> {
     const dailyStats = await this.orderModel.aggregate([
       { $match: filter },
       {
         $group: {
           _id: {
-            $dateToString: { format: '%Y-%m-%d', date: '$createdAt' }
+            $dateToString: { format: '%Y-%m-%d', date: '$createdAt' },
           },
           count: { $sum: 1 },
-          totalAmount: { $sum: '$totalAmount' }
-        }
+          totalAmount: { $sum: '$totalAmount' },
+        },
       },
-      { $sort: { _id: 1 } }
+      { $sort: { _id: 1 } },
     ]);
 
     return {
       daily: dailyStats,
-      totalOrders: dailyStats.reduce((sum: number, day: any) => sum + day.count, 0),
-      totalAmount: dailyStats.reduce((sum: number, day: any) => sum + day.totalAmount, 0)
+      totalOrders: dailyStats.reduce(
+        (sum: number, day: any) => sum + day.count,
+        0,
+      ),
+      totalAmount: dailyStats.reduce(
+        (sum: number, day: any) => sum + day.totalAmount,
+        0,
+      ),
     };
   }
 
-  private async getPaymentTrends(filter: any, startDate: Date, endDate: Date): Promise<any> {
+  private async getPaymentTrends(
+    filter: any,
+    _startDate: Date,
+    _endDate: Date,
+  ): Promise<any> {
     const dailyStats = await this.paymentModel.aggregate([
       { $match: filter },
       {
         $group: {
           _id: {
-            $dateToString: { format: '%Y-%m-%d', date: '$createdAt' }
+            $dateToString: { format: '%Y-%m-%d', date: '$createdAt' },
           },
           count: { $sum: 1 },
-          totalAmount: { $sum: '$amount' }
-        }
+          totalAmount: { $sum: '$amount' },
+        },
       },
-      { $sort: { _id: 1 } }
+      { $sort: { _id: 1 } },
     ]);
 
     return {
       daily: dailyStats,
-      totalPayments: dailyStats.reduce((sum: number, day: any) => sum + day.count, 0),
-      totalAmount: dailyStats.reduce((sum: number, day: any) => sum + day.totalAmount, 0)
+      totalPayments: dailyStats.reduce(
+        (sum: number, day: any) => sum + day.count,
+        0,
+      ),
+      totalAmount: dailyStats.reduce(
+        (sum: number, day: any) => sum + day.totalAmount,
+        0,
+      ),
     };
   }
 
-  private async getForecastTrends(filter: any, startDate: Date, endDate: Date): Promise<any> {
+  private async getForecastTrends(
+    filter: any,
+    _startDate: Date,
+    _endDate: Date,
+  ): Promise<any> {
     const dailyStats = await this.forecastModel.aggregate([
       { $match: filter },
       {
         $group: {
           _id: {
-            $dateToString: { format: '%Y-%m-%d', date: '$createdAt' }
+            $dateToString: { format: '%Y-%m-%d', date: '$createdAt' },
           },
           count: { $sum: 1 },
-          avgConfidence: { $avg: '$confidenceLevel' }
-        }
+          avgConfidence: { $avg: '$confidenceLevel' },
+        },
       },
-      { $sort: { _id: 1 } }
+      { $sort: { _id: 1 } },
     ]);
 
     return {
       daily: dailyStats,
-      totalForecasts: dailyStats.reduce((sum: number, day: any) => sum + day.count, 0),
-      avgConfidence: dailyStats.reduce((sum: number, day: any) => sum + day.avgConfidence, 0) / dailyStats.length
+      totalForecasts: dailyStats.reduce(
+        (sum: number, day: any) => sum + day.count,
+        0,
+      ),
+      avgConfidence:
+        dailyStats.reduce(
+          (sum: number, day: any) => sum + day.avgConfidence,
+          0,
+        ) / dailyStats.length,
     };
   }
 
@@ -448,30 +521,42 @@ export class AnalyticsService {
 
       const [currentMonth, lastMonthData] = await Promise.all([
         this.getDashboardStats(vendorId, thisMonth, now),
-        this.getDashboardStats(vendorId, lastMonth, thisMonth)
+        this.getDashboardStats(vendorId, lastMonth, thisMonth),
       ]);
 
       const kpis = {
         orders: {
           current: currentMonth.orders.totalOrders,
           previous: lastMonthData.orders.totalOrders,
-          change: this.calculateChange(currentMonth.orders.totalOrders, lastMonthData.orders.totalOrders)
+          change: this.calculateChange(
+            currentMonth.orders.totalOrders,
+            lastMonthData.orders.totalOrders,
+          ),
         },
         revenue: {
           current: currentMonth.payments.totalRevenue,
           previous: lastMonthData.payments.totalRevenue,
-          change: this.calculateChange(currentMonth.payments.totalRevenue, lastMonthData.payments.totalRevenue)
+          change: this.calculateChange(
+            currentMonth.payments.totalRevenue,
+            lastMonthData.payments.totalRevenue,
+          ),
         },
         suppliers: {
           current: currentMonth.suppliers.totalSuppliers,
           previous: lastMonthData.suppliers.totalSuppliers,
-          change: this.calculateChange(currentMonth.suppliers.totalSuppliers, lastMonthData.suppliers.totalSuppliers)
+          change: this.calculateChange(
+            currentMonth.suppliers.totalSuppliers,
+            lastMonthData.suppliers.totalSuppliers,
+          ),
         },
         forecasts: {
           current: currentMonth.forecasts.totalForecasts,
           previous: lastMonthData.forecasts.totalForecasts,
-          change: this.calculateChange(currentMonth.forecasts.totalForecasts, lastMonthData.forecasts.totalForecasts)
-        }
+          change: this.calculateChange(
+            currentMonth.forecasts.totalForecasts,
+            lastMonthData.forecasts.totalForecasts,
+          ),
+        },
       };
 
       return kpis;

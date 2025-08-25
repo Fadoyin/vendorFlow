@@ -36,7 +36,9 @@ async function bootstrap() {
   // Swagger documentation
   const config = new DocumentBuilder()
     .setTitle('Vendor Management API')
-    .setDescription('Cloud-based SaaS platform for vendor management and inventory tracking')
+    .setDescription(
+      'Cloud-based SaaS platform for vendor management and inventory tracking',
+    )
     .setVersion('1.0')
     .addBearerAuth()
     .addTag('auth', 'Authentication endpoints')
@@ -51,7 +53,7 @@ async function bootstrap() {
 
   const port = process.env.PORT || 3001;
   await app.listen(port);
-  
+
   console.log(`🚀 Application is running on: http://localhost:${port}`);
   console.log(`📚 API Documentation: http://localhost:${port}/api/docs`);
 }

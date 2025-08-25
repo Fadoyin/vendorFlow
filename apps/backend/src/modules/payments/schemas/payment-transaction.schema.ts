@@ -147,7 +147,8 @@ export class PaymentTransaction extends Document {
   tags?: string[];
 }
 
-export const PaymentTransactionSchema = SchemaFactory.createForClass(PaymentTransaction);
+export const PaymentTransactionSchema =
+  SchemaFactory.createForClass(PaymentTransaction);
 
 // Indexes for better query performance
 PaymentTransactionSchema.index({ vendorId: 1 });

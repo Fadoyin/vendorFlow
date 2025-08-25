@@ -1,15 +1,27 @@
-import { Injectable, Logger, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
-import { Notification, NotificationType, NotificationPriority, NotificationStatus, NotificationChannel } from './schemas/notification.schema';
+import {
+  Notification,
+  NotificationType,
+  NotificationPriority,
+  NotificationStatus,
+  NotificationChannel,
+} from './schemas/notification.schema';
 
 @Injectable()
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
 
   constructor(
-    @InjectModel(Notification.name) private readonly notificationModel: Model<Notification>,
+    @InjectModel(Notification.name)
+    private readonly notificationModel: Model<Notification>,
     private readonly configService: ConfigService,
   ) {}
 
@@ -31,19 +43,23 @@ export class NotificationsService {
       const notification = new this.notificationModel({
         ...notificationData,
         userId: new Types.ObjectId(notificationData.userId),
-        vendorId: notificationData.vendorId ? new Types.ObjectId(notificationData.vendorId) : undefined,
+        vendorId: notificationData.vendorId
+          ? new Types.ObjectId(notificationData.vendorId)
+          : undefined,
         priority: notificationData.priority || NotificationPriority.MEDIUM,
         channels: notificationData.channels || [notificationData.channel],
         retryCount: 0,
       });
 
       const savedNotification = await notification.save();
-      
+
       // Send notification immediately if not scheduled
       if (!notificationData.scheduledAt) {
-        this.sendNotification(savedNotification._id.toString()).catch(error => {
-          this.logger.error(`Failed to send notification: ${error.message}`);
-        });
+        this.sendNotification(savedNotification._id.toString()).catch(
+          (error) => {
+            this.logger.error(`Failed to send notification: ${error.message}`);
+          },
+        );
       }
 
       return savedNotification;
@@ -53,22 +69,27 @@ export class NotificationsService {
     }
   }
 
-  async findAll(userId?: string, vendorId?: string, type?: NotificationType, status?: NotificationStatus): Promise<Notification[]> {
+  async findAll(
+    userId?: string,
+    vendorId?: string,
+    type?: NotificationType,
+    status?: NotificationStatus,
+  ): Promise<Notification[]> {
     try {
       const filter: any = {};
-      
+
       if (userId) {
         filter.userId = new Types.ObjectId(userId);
       }
-      
+
       if (vendorId) {
         filter.vendorId = new Types.ObjectId(vendorId);
       }
-      
+
       if (type) {
         filter.type = type;
       }
-      
+
       if (status) {
         filter.status = status;
       }
@@ -101,11 +122,9 @@ export class NotificationsService {
 
   async update(id: string, updateData: any): Promise<Notification> {
     try {
-      const notification = await this.notificationModel.findByIdAndUpdate(
-        id,
-        updateData,
-        { new: true }
-      ).exec();
+      const notification = await this.notificationModel
+        .findByIdAndUpdate(id, updateData, { new: true })
+        .exec();
 
       if (!notification) {
         throw new NotFoundException('Notification not found');
@@ -139,7 +158,7 @@ export class NotificationsService {
   async sendNotification(notificationId: string): Promise<void> {
     try {
       const notification = await this.findOne(notificationId);
-      
+
       if (notification.status !== NotificationStatus.PENDING) {
         return;
       }
@@ -151,59 +170,72 @@ export class NotificationsService {
       for (const channel of notification.channels) {
         try {
           await this.sendViaChannel(notification, channel);
-          
+
           // Record successful delivery
           await this.recordDeliveryAttempt(notificationId, channel, 'success');
-          
         } catch (error) {
           this.logger.error(`Failed to send via ${channel}: ${error.message}`);
-          await this.recordDeliveryAttempt(notificationId, channel, 'failed', error.message);
+          await this.recordDeliveryAttempt(
+            notificationId,
+            channel,
+            'failed',
+            error.message,
+          );
         }
       }
 
       // Check if all channels succeeded
       const updatedNotification = await this.findOne(notificationId);
-      const allSuccessful = updatedNotification.deliveryAttempts.every(attempt => attempt.status === 'success');
-      
+      const allSuccessful = updatedNotification.deliveryAttempts.every(
+        (attempt) => attempt.status === 'success',
+      );
+
       if (allSuccessful) {
-        await this.update(notificationId, { 
+        await this.update(notificationId, {
           status: NotificationStatus.DELIVERED,
-          deliveredAt: new Date()
+          deliveredAt: new Date(),
         });
       } else {
         // Retry logic
         if (updatedNotification.retryCount < updatedNotification.maxRetries) {
-          await this.update(notificationId, { 
+          await this.update(notificationId, {
             retryCount: updatedNotification.retryCount + 1,
-            status: NotificationStatus.PENDING
+            status: NotificationStatus.PENDING,
           });
-          
+
           // Schedule retry
-          setTimeout(() => {
-            this.sendNotification(notificationId).catch(error => {
-              this.logger.error(`Retry failed for notification ${notificationId}: ${error.message}`);
-            });
-          }, Math.pow(2, updatedNotification.retryCount) * 1000); // Exponential backoff
+          setTimeout(
+            () => {
+              this.sendNotification(notificationId).catch((error) => {
+                this.logger.error(
+                  `Retry failed for notification ${notificationId}: ${error.message}`,
+                );
+              });
+            },
+            Math.pow(2, updatedNotification.retryCount) * 1000,
+          ); // Exponential backoff
         } else {
-          await this.update(notificationId, { 
+          await this.update(notificationId, {
             status: NotificationStatus.FAILED,
             failedAt: new Date(),
-            failureReason: 'Max retries exceeded'
+            failureReason: 'Max retries exceeded',
           });
         }
       }
-
     } catch (error) {
       this.logger.error(`Error sending notification: ${error.message}`);
-      await this.update(notificationId, { 
+      await this.update(notificationId, {
         status: NotificationStatus.FAILED,
         failedAt: new Date(),
-        failureReason: error.message
+        failureReason: error.message,
       });
     }
   }
 
-  private async sendViaChannel(notification: Notification, channel: NotificationChannel): Promise<void> {
+  private async sendViaChannel(
+    notification: Notification,
+    channel: NotificationChannel,
+  ): Promise<void> {
     switch (channel) {
       case NotificationChannel.EMAIL:
         await this.sendEmail(notification);
@@ -227,74 +259,92 @@ export class NotificationsService {
 
   private async sendEmail(notification: Notification): Promise<void> {
     // TODO: Implement email service integration (SendGrid, AWS SES, etc.)
-    this.logger.log(`Sending email to user ${notification.userId}: ${notification.title}`);
-    
+    this.logger.log(
+      `Sending email to user ${notification.userId}: ${notification.title}`,
+    );
+
     // Simulate email sending
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
 
   private async sendSMS(notification: Notification): Promise<void> {
     // TODO: Implement SMS service integration (Twilio, AWS SNS, etc.)
-    this.logger.log(`Sending SMS to user ${notification.userId}: ${notification.message}`);
-    
+    this.logger.log(
+      `Sending SMS to user ${notification.userId}: ${notification.message}`,
+    );
+
     // Simulate SMS sending
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
 
-  private async sendPushNotification(notification: Notification): Promise<void> {
+  private async sendPushNotification(
+    notification: Notification,
+  ): Promise<void> {
     // TODO: Implement push notification service (Firebase, OneSignal, etc.)
-    this.logger.log(`Sending push notification to user ${notification.userId}: ${notification.title}`);
-    
+    this.logger.log(
+      `Sending push notification to user ${notification.userId}: ${notification.title}`,
+    );
+
     // Simulate push notification
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
 
-  private async sendInAppNotification(notification: Notification): Promise<void> {
+  private async sendInAppNotification(
+    notification: Notification,
+  ): Promise<void> {
     // In-app notifications are handled by the frontend
-    this.logger.log(`In-app notification created for user ${notification.userId}: ${notification.title}`);
+    this.logger.log(
+      `In-app notification created for user ${notification.userId}: ${notification.title}`,
+    );
   }
 
   private async sendWebhook(notification: Notification): Promise<void> {
     // TODO: Implement webhook delivery
-    this.logger.log(`Webhook notification sent for user ${notification.userId}: ${notification.title}`);
-    
+    this.logger.log(
+      `Webhook notification sent for user ${notification.userId}: ${notification.title}`,
+    );
+
     // Simulate webhook delivery
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
 
   private async recordDeliveryAttempt(
-    notificationId: string, 
-    channel: NotificationChannel, 
-    status: 'success' | 'failed', 
-    error?: string
+    notificationId: string,
+    channel: NotificationChannel,
+    status: 'success' | 'failed',
+    error?: string,
   ): Promise<void> {
     const attempt = {
       timestamp: new Date(),
       channel,
       status,
-      error
+      error,
     };
 
-    await this.notificationModel.findByIdAndUpdate(
-      notificationId,
-      { $push: { deliveryAttempts: attempt } }
-    );
+    await this.notificationModel.findByIdAndUpdate(notificationId, {
+      $push: { deliveryAttempts: attempt },
+    });
   }
 
   async markAsRead(notificationId: string): Promise<Notification> {
     return await this.update(notificationId, {
       status: NotificationStatus.READ,
-      readAt: new Date()
+      readAt: new Date(),
     });
   }
 
   async markAllAsRead(userId: string): Promise<void> {
     await this.notificationModel.updateMany(
-      { userId: new Types.ObjectId(userId), status: { $in: [NotificationStatus.DELIVERED, NotificationStatus.SENT] } },
-      { 
+      {
+        userId: new Types.ObjectId(userId),
+        status: {
+          $in: [NotificationStatus.DELIVERED, NotificationStatus.SENT],
+        },
+      },
+      {
         status: NotificationStatus.READ,
-        readAt: new Date()
-      }
+        readAt: new Date(),
+      },
     );
   }
 
@@ -312,27 +362,41 @@ export class NotificationsService {
             _id: null,
             totalNotifications: { $sum: 1 },
             unreadNotifications: {
-              $sum: { $cond: [{ $eq: ['$status', NotificationStatus.DELIVERED] }, 1, 0] }
+              $sum: {
+                $cond: [
+                  { $eq: ['$status', NotificationStatus.DELIVERED] },
+                  1,
+                  0,
+                ],
+              },
             },
             pendingNotifications: {
-              $sum: { $cond: [{ $eq: ['$status', NotificationStatus.PENDING] }, 1, 0] }
+              $sum: {
+                $cond: [{ $eq: ['$status', NotificationStatus.PENDING] }, 1, 0],
+              },
             },
             failedNotifications: {
-              $sum: { $cond: [{ $eq: ['$status', NotificationStatus.FAILED] }, 1, 0] }
-            }
-          }
-        }
+              $sum: {
+                $cond: [{ $eq: ['$status', NotificationStatus.FAILED] }, 1, 0],
+              },
+            },
+          },
+        },
       ]);
 
-      return stats[0] || {
-        totalNotifications: 0,
-        unreadNotifications: 0,
-        pendingNotifications: 0,
-        failedNotifications: 0
-      };
+      return (
+        stats[0] || {
+          totalNotifications: 0,
+          unreadNotifications: 0,
+          pendingNotifications: 0,
+          failedNotifications: 0,
+        }
+      );
     } catch (error) {
       this.logger.error(`Error getting notification stats: ${error.message}`);
-      throw new BadRequestException('Failed to retrieve notification statistics');
+      throw new BadRequestException(
+        'Failed to retrieve notification statistics',
+      );
     }
   }
 
@@ -341,18 +405,21 @@ export class NotificationsService {
     userId: string,
     orderId: string,
     status: string,
-    vendorId?: string
+    vendorId?: string,
   ): Promise<Notification> {
     return await this.create({
       userId,
       vendorId,
       type: NotificationType.ORDER_STATUS,
-      priority: status === 'cancelled' || status === 'rejected' ? NotificationPriority.HIGH : NotificationPriority.MEDIUM,
+      priority:
+        status === 'cancelled' || status === 'rejected'
+          ? NotificationPriority.HIGH
+          : NotificationPriority.MEDIUM,
       channel: NotificationChannel.IN_APP,
       title: `Order Status Update`,
       message: `Your order ${orderId} status has been updated to ${status}`,
       data: { orderId, status },
-      channels: [NotificationChannel.IN_APP, NotificationChannel.EMAIL]
+      channels: [NotificationChannel.IN_APP, NotificationChannel.EMAIL],
     });
   }
 
@@ -361,18 +428,21 @@ export class NotificationsService {
     paymentId: string,
     amount: number,
     status: string,
-    vendorId?: string
+    vendorId?: string,
   ): Promise<Notification> {
     return await this.create({
       userId,
       vendorId,
       type: NotificationType.PAYMENT,
-      priority: status === 'failed' ? NotificationPriority.HIGH : NotificationPriority.MEDIUM,
+      priority:
+        status === 'failed'
+          ? NotificationPriority.HIGH
+          : NotificationPriority.MEDIUM,
       channel: NotificationChannel.IN_APP,
       title: `Payment ${status}`,
       message: `Payment ${paymentId} for $${amount} has been ${status}`,
       data: { paymentId, amount, status },
-      channels: [NotificationChannel.IN_APP, NotificationChannel.EMAIL]
+      channels: [NotificationChannel.IN_APP, NotificationChannel.EMAIL],
     });
   }
 
@@ -380,7 +450,7 @@ export class NotificationsService {
     userId: string,
     forecastId: string,
     type: string,
-    vendorId?: string
+    vendorId?: string,
   ): Promise<Notification> {
     return await this.create({
       userId,
@@ -391,7 +461,7 @@ export class NotificationsService {
       title: `Forecast Ready`,
       message: `Your ${type} forecast is ready for review`,
       data: { forecastId, type },
-      channels: [NotificationChannel.IN_APP, NotificationChannel.EMAIL]
+      channels: [NotificationChannel.IN_APP, NotificationChannel.EMAIL],
     });
   }
 }

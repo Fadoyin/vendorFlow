@@ -1,5 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsNumber, IsOptional, IsEnum, IsArray, ValidateNested, IsBoolean, IsDateString, Min, IsMongoId } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  IsOptional,
+  IsEnum,
+  IsArray,
+  ValidateNested,
+  IsBoolean,
+  IsDateString,
+  Min,
+  IsMongoId,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class ForecastPeriodDto {
@@ -89,7 +100,10 @@ export class ForecastParametersDto {
   @Min(1)
   seasonality?: number;
 
-  @ApiPropertyOptional({ description: 'Trend type', enum: ['linear', 'exponential', 'polynomial', 'none'] })
+  @ApiPropertyOptional({
+    description: 'Trend type',
+    enum: ['linear', 'exponential', 'polynomial', 'none'],
+  })
   @IsOptional()
   @IsEnum(['linear', 'exponential', 'polynomial', 'none'])
   trendType?: string;
@@ -111,7 +125,10 @@ export class ForecastParametersDto {
 }
 
 export class CreateForecastDto {
-  @ApiProperty({ description: 'Forecast type', enum: ['demand', 'cost', 'supply', 'seasonal'] })
+  @ApiProperty({
+    description: 'Forecast type',
+    enum: ['demand', 'cost', 'supply', 'seasonal'],
+  })
   @IsEnum(['demand', 'cost', 'supply', 'seasonal'])
   type: string;
 
@@ -130,7 +147,9 @@ export class CreateForecastDto {
   @IsString()
   itemName?: string;
 
-  @ApiPropertyOptional({ description: 'Vendor ID for vendor-specific forecast' })
+  @ApiPropertyOptional({
+    description: 'Vendor ID for vendor-specific forecast',
+  })
   @IsOptional()
   @IsMongoId()
   vendorId?: string;

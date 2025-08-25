@@ -128,7 +128,7 @@ describe('InventoryService', () => {
           tenantId: expect.any(Types.ObjectId),
           createdBy: expect.any(Types.ObjectId),
           updatedBy: expect.any(Types.ObjectId),
-        })
+        }),
       );
     });
 
@@ -157,7 +157,7 @@ describe('InventoryService', () => {
       mockItemModel.findOne.mockResolvedValue(mockItem);
 
       await expect(
-        service.create(createItemDto, tenantId, userId)
+        service.create(createItemDto, tenantId, userId),
       ).rejects.toThrow(ConflictException);
     });
   });
@@ -187,7 +187,9 @@ describe('InventoryService', () => {
       // Mock findOne to return null
       mockItemModel.findOne.mockReturnValue(createChainableMock(null));
 
-      await expect(service.findOne(itemId, tenantId)).rejects.toThrow(NotFoundException);
+      await expect(service.findOne(itemId, tenantId)).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -226,8 +228,10 @@ describe('InventoryService', () => {
       };
 
       // Mock findOne to return item with stock
-      mockItemModel.findOne.mockReturnValue(createChainableMock(mockItemWithStock));
-      
+      mockItemModel.findOne.mockReturnValue(
+        createChainableMock(mockItemWithStock),
+      );
+
       // Mock findByIdAndUpdate to return updated item
       mockItemModel.findByIdAndUpdate.mockResolvedValue({
         ...mockItemWithStock,
@@ -238,7 +242,12 @@ describe('InventoryService', () => {
         },
       });
 
-      const result = await service.updateStock(itemId, stockUpdate, tenantId, userId);
+      const result = await service.updateStock(
+        itemId,
+        stockUpdate,
+        tenantId,
+        userId,
+      );
 
       expect(result.inventory.currentStock).toBe(150);
       expect(result.inventory.availableStock).toBe(140);
@@ -261,10 +270,12 @@ describe('InventoryService', () => {
       };
 
       // Mock findOne to return item with insufficient stock
-      mockItemModel.findOne.mockReturnValue(createChainableMock(mockItemWithStock));
+      mockItemModel.findOne.mockReturnValue(
+        createChainableMock(mockItemWithStock),
+      );
 
       await expect(
-        service.updateStock(itemId, stockUpdate, tenantId, userId)
+        service.updateStock(itemId, stockUpdate, tenantId, userId),
       ).rejects.toThrow('Insufficient stock for issue');
     });
   });
@@ -273,26 +284,32 @@ describe('InventoryService', () => {
     it('should return inventory statistics', async () => {
       const tenantId = new Types.ObjectId().toString();
 
-      const mockStats = [{
-        totalItems: 1,
-        totalStockValue: 1099,
-        lowStockItems: 0,
-        outOfStockItems: 0,
-        avgStockLevel: 100,
-      }];
+      const mockStats = [
+        {
+          totalItems: 1,
+          totalStockValue: 1099,
+          lowStockItems: 0,
+          outOfStockItems: 0,
+          avgStockLevel: 100,
+        },
+      ];
 
-      const mockCategoryStats = [{
-        _id: 'raw_materials',
-        count: 1,
-        totalStock: 100,
-        avgStock: 100,
-      }];
+      const mockCategoryStats = [
+        {
+          _id: 'raw_materials',
+          count: 1,
+          totalStock: 100,
+          avgStock: 100,
+        },
+      ];
 
-      const mockLocationStats = [{
-        _id: 'Warehouse A',
-        count: 1,
-        totalStock: 100,
-      }];
+      const mockLocationStats = [
+        {
+          _id: 'Warehouse A',
+          count: 1,
+          totalStock: 100,
+        },
+      ];
 
       mockItemModel.aggregate
         .mockResolvedValueOnce(mockStats)

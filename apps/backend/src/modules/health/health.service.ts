@@ -40,7 +40,9 @@ export class HealthService {
       if (isConnected) {
         return { database: { status: 'up' } };
       } else {
-        return { database: { status: 'down', error: 'Database not connected' } };
+        return {
+          database: { status: 'down', error: 'Database not connected' },
+        };
       }
     } catch (error) {
       return { database: { status: 'down', error: error.message } };
@@ -66,12 +68,16 @@ export class HealthService {
       // Basic AWS configuration check
       const region = this.configService.get<string>('AWS_REGION');
       const accessKeyId = this.configService.get<string>('AWS_ACCESS_KEY_ID');
-      const secretAccessKey = this.configService.get<string>('AWS_SECRET_ACCESS_KEY');
+      const secretAccessKey = this.configService.get<string>(
+        'AWS_SECRET_ACCESS_KEY',
+      );
 
       if (region && accessKeyId && secretAccessKey) {
         return { aws: { status: 'up' } };
       } else {
-        return { aws: { status: 'down', error: 'AWS credentials not configured' } };
+        return {
+          aws: { status: 'down', error: 'AWS credentials not configured' },
+        };
       }
     } catch (error) {
       return { aws: { status: 'down', error: error.message } };
@@ -82,7 +88,12 @@ export class HealthService {
     try {
       const mlServiceUrl = this.configService.get<string>('ML_SERVICE_URL');
       if (!mlServiceUrl) {
-        return { 'ml-service': { status: 'down', error: 'ML service URL not configured' } };
+        return {
+          'ml-service': {
+            status: 'down',
+            error: 'ML service URL not configured',
+          },
+        };
       }
 
       // Try to ping ML service
@@ -90,7 +101,9 @@ export class HealthService {
       if (response.ok) {
         return { 'ml-service': { status: 'up' } };
       } else {
-        return { 'ml-service': { status: 'down', error: `HTTP ${response.status}` } };
+        return {
+          'ml-service': { status: 'down', error: `HTTP ${response.status}` },
+        };
       }
     } catch (error) {
       return { 'ml-service': { status: 'down', error: error.message } };
@@ -103,9 +116,8 @@ export class HealthService {
       const dbCheck = await this.checkDatabase();
       const redisCheck = await this.checkRedis();
 
-      const isReady = 
-        dbCheck.database?.status === 'up' && 
-        redisCheck.redis?.status === 'up';
+      const isReady =
+        dbCheck.database?.status === 'up' && redisCheck.redis?.status === 'up';
 
       return {
         status: isReady ? 'ready' : 'not_ready',
@@ -141,10 +153,18 @@ export class HealthService {
       timestamp: new Date().toISOString(),
       config: {
         port: this.configService.get<number>('PORT', 3001),
-        database: this.configService.get<string>('MONGODB_URI') ? 'configured' : 'not_configured',
-        redis: this.configService.get<string>('REDIS_URL') ? 'configured' : 'not_configured',
-        aws: this.configService.get<string>('AWS_REGION') ? 'configured' : 'not_configured',
-        mlService: this.configService.get<string>('ML_SERVICE_URL') ? 'configured' : 'not_configured',
+        database: this.configService.get<string>('MONGODB_URI')
+          ? 'configured'
+          : 'not_configured',
+        redis: this.configService.get<string>('REDIS_URL')
+          ? 'configured'
+          : 'not_configured',
+        aws: this.configService.get<string>('AWS_REGION')
+          ? 'configured'
+          : 'not_configured',
+        mlService: this.configService.get<string>('ML_SERVICE_URL')
+          ? 'configured'
+          : 'not_configured',
       },
     };
   }

@@ -11,7 +11,13 @@ import {
   HttpStatus,
   HttpCode,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { PaymentsService } from './payments.service';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
 import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
@@ -20,8 +26,15 @@ import { UpdatePaymentTransactionDto } from './dto/update-payment-transaction.dt
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
-import { SubscriptionStatus, SubscriptionPlan } from './schemas/subscription.schema';
-import { PaymentStatus, PaymentMethod, PaymentType } from './schemas/payment-transaction.schema';
+import {
+  SubscriptionStatus,
+  SubscriptionPlan,
+} from './schemas/subscription.schema';
+import {
+  PaymentStatus,
+  PaymentMethod,
+  PaymentType,
+} from './schemas/payment-transaction.schema';
 import { UserRole } from '../users/schemas/user.schema';
 
 @ApiTags('Payments')
@@ -36,25 +49,66 @@ export class PaymentsController {
   @Post('subscriptions')
   @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Create a new subscription' })
-  @ApiResponse({ status: 201, description: 'Subscription created successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request - Invalid subscription data' })
+  @ApiResponse({
+    status: 201,
+    description: 'Subscription created successfully',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Invalid subscription data',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
-  async createSubscription(@Body() createSubscriptionDto: CreateSubscriptionDto) {
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
+  async createSubscription(
+    @Body() createSubscriptionDto: CreateSubscriptionDto,
+  ) {
     return this.paymentsService.createSubscription(createSubscriptionDto);
   }
 
   @Get('subscriptions')
   @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
-  @ApiOperation({ summary: 'Get all subscriptions with pagination and filtering' })
-  @ApiQuery({ name: 'page', required: false, description: 'Page number (default: 1)' })
-  @ApiQuery({ name: 'limit', required: false, description: 'Items per page (default: 10)' })
-  @ApiQuery({ name: 'status', required: false, enum: SubscriptionStatus, description: 'Filter by subscription status' })
-  @ApiQuery({ name: 'plan', required: false, enum: SubscriptionPlan, description: 'Filter by subscription plan' })
-  @ApiQuery({ name: 'vendorId', required: false, description: 'Filter by vendor ID' })
-  @ApiResponse({ status: 200, description: 'Subscriptions retrieved successfully' })
+  @ApiOperation({
+    summary: 'Get all subscriptions with pagination and filtering',
+  })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    description: 'Page number (default: 1)',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Items per page (default: 10)',
+  })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    enum: SubscriptionStatus,
+    description: 'Filter by subscription status',
+  })
+  @ApiQuery({
+    name: 'plan',
+    required: false,
+    enum: SubscriptionPlan,
+    description: 'Filter by subscription plan',
+  })
+  @ApiQuery({
+    name: 'vendorId',
+    required: false,
+    description: 'Filter by vendor ID',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Subscriptions retrieved successfully',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
   async findAllSubscriptions(
     @Query('page') page: string = '1',
     @Query('limit') limit: string = '10',
@@ -77,9 +131,15 @@ export class PaymentsController {
   @Get('subscriptions/stats')
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @ApiOperation({ summary: 'Get subscription statistics and analytics' })
-  @ApiResponse({ status: 200, description: 'Subscription statistics retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Subscription statistics retrieved successfully',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
   async getSubscriptionStats() {
     return this.paymentsService.getSubscriptionStats();
   }
@@ -87,9 +147,15 @@ export class PaymentsController {
   @Get('subscriptions/:id')
   @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Get a specific subscription by ID' })
-  @ApiResponse({ status: 200, description: 'Subscription retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Subscription retrieved successfully',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
   @ApiResponse({ status: 404, description: 'Subscription not found' })
   async findSubscriptionById(@Param('id') id: string) {
     return this.paymentsService.findSubscriptionById(id);
@@ -98,10 +164,19 @@ export class PaymentsController {
   @Patch('subscriptions/:id')
   @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Update an existing subscription' })
-  @ApiResponse({ status: 200, description: 'Subscription updated successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request - Invalid update data' })
+  @ApiResponse({
+    status: 200,
+    description: 'Subscription updated successfully',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Invalid update data',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
   @ApiResponse({ status: 404, description: 'Subscription not found' })
   async updateSubscription(
     @Param('id') id: string,
@@ -114,9 +189,15 @@ export class PaymentsController {
   @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a subscription' })
-  @ApiResponse({ status: 204, description: 'Subscription deleted successfully' })
+  @ApiResponse({
+    status: 204,
+    description: 'Subscription deleted successfully',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
   @ApiResponse({ status: 404, description: 'Subscription not found' })
   async removeSubscription(@Param('id') id: string) {
     return this.paymentsService.removeSubscription(id);
@@ -127,25 +208,68 @@ export class PaymentsController {
   @Post('transactions')
   @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Create a new payment transaction' })
-  @ApiResponse({ status: 201, description: 'Payment transaction created successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request - Invalid transaction data' })
+  @ApiResponse({
+    status: 201,
+    description: 'Payment transaction created successfully',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Invalid transaction data',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
-  async createPaymentTransaction(@Body() createPaymentTransactionDto: CreatePaymentTransactionDto) {
-    return this.paymentsService.createPaymentTransaction(createPaymentTransactionDto);
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
+  async createPaymentTransaction(
+    @Body() createPaymentTransactionDto: CreatePaymentTransactionDto,
+  ) {
+    return this.paymentsService.createPaymentTransaction(
+      createPaymentTransactionDto,
+    );
   }
 
   @Get('transactions')
   @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
-  @ApiOperation({ summary: 'Get all payment transactions with pagination and filtering' })
-  @ApiQuery({ name: 'page', required: false, description: 'Page number (default: 1)' })
-  @ApiQuery({ name: 'limit', required: false, description: 'Items per page (default: 10)' })
-  @ApiQuery({ name: 'status', required: false, enum: PaymentStatus, description: 'Filter by payment status' })
-  @ApiQuery({ name: 'paymentType', required: false, enum: PaymentType, description: 'Filter by payment type' })
-  @ApiQuery({ name: 'vendorId', required: false, description: 'Filter by vendor ID' })
-  @ApiResponse({ status: 200, description: 'Payment transactions retrieved successfully' })
+  @ApiOperation({
+    summary: 'Get all payment transactions with pagination and filtering',
+  })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    description: 'Page number (default: 1)',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Items per page (default: 10)',
+  })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    enum: PaymentStatus,
+    description: 'Filter by payment status',
+  })
+  @ApiQuery({
+    name: 'paymentType',
+    required: false,
+    enum: PaymentType,
+    description: 'Filter by payment type',
+  })
+  @ApiQuery({
+    name: 'vendorId',
+    required: false,
+    description: 'Filter by vendor ID',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Payment transactions retrieved successfully',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
   async findAllPaymentTransactions(
     @Query('page') page: string = '1',
     @Query('limit') limit: string = '10',
@@ -168,9 +292,15 @@ export class PaymentsController {
   @Get('transactions/stats')
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @ApiOperation({ summary: 'Get payment transaction statistics and analytics' })
-  @ApiResponse({ status: 200, description: 'Payment statistics retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Payment statistics retrieved successfully',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
   async getPaymentStats() {
     return this.paymentsService.getPaymentStats();
   }
@@ -178,9 +308,15 @@ export class PaymentsController {
   @Get('transactions/:id')
   @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Get a specific payment transaction by ID' })
-  @ApiResponse({ status: 200, description: 'Payment transaction retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Payment transaction retrieved successfully',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
   @ApiResponse({ status: 404, description: 'Payment transaction not found' })
   async findPaymentTransactionById(@Param('id') id: string) {
     return this.paymentsService.findPaymentTransactionById(id);
@@ -189,26 +325,47 @@ export class PaymentsController {
   @Patch('transactions/:id')
   @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
   @ApiOperation({ summary: 'Update an existing payment transaction' })
-  @ApiResponse({ status: 200, description: 'Payment transaction updated successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request - Invalid update data' })
+  @ApiResponse({
+    status: 200,
+    description: 'Payment transaction updated successfully',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Invalid update data',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
   @ApiResponse({ status: 404, description: 'Payment transaction not found' })
   async updatePaymentTransaction(
     @Param('id') id: string,
     @Body() updatePaymentTransactionDto: UpdatePaymentTransactionDto,
   ) {
-    return this.paymentsService.updatePaymentTransaction(id, updatePaymentTransactionDto);
+    return this.paymentsService.updatePaymentTransaction(
+      id,
+      updatePaymentTransactionDto,
+    );
   }
 
   @Delete('transactions/:id')
   @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a payment transaction' })
-  @ApiResponse({ status: 204, description: 'Payment transaction deleted successfully' })
+  @ApiResponse({
+    status: 204,
+    description: 'Payment transaction deleted successfully',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
-  @ApiResponse({ status: 400, description: 'Bad request - Cannot delete successful transactions' })
-  @ApiResponse({ status: 403, description: 'Forbidden - Insufficient permissions' })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - Cannot delete successful transactions',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
   @ApiResponse({ status: 404, description: 'Payment transaction not found' })
   async removePaymentTransaction(@Param('id') id: string) {
     return this.paymentsService.removePaymentTransaction(id);

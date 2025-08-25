@@ -1,4 +1,10 @@
-import { Injectable, Logger, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Item } from '../../common/schemas/item.schema';
@@ -15,7 +21,11 @@ export class InventoryService {
     private awsService: AwsService,
   ) {}
 
-  async create(createItemDto: CreateItemDto, tenantId: string, userId: string): Promise<Item> {
+  async create(
+    createItemDto: CreateItemDto,
+    tenantId: string,
+    userId: string,
+  ): Promise<Item> {
     try {
       // Check if SKU already exists for this tenant
       const existingItem = await this.itemModel.findOne({
@@ -25,7 +35,9 @@ export class InventoryService {
       });
 
       if (existingItem) {
-        throw new ConflictException(`Item with SKU ${createItemDto.sku} already exists`);
+        throw new ConflictException(
+          `Item with SKU ${createItemDto.sku} already exists`,
+        );
       }
 
       // Check if barcode already exists
@@ -37,7 +49,9 @@ export class InventoryService {
         });
 
         if (existingBarcode) {
-          throw new ConflictException(`Item with barcode ${createItemDto.barcode} already exists`);
+          throw new ConflictException(
+            `Item with barcode ${createItemDto.barcode} already exists`,
+          );
         }
       }
 
@@ -46,14 +60,16 @@ export class InventoryService {
         tenantId: new Types.ObjectId(tenantId),
         createdBy: new Types.ObjectId(userId),
         updatedBy: new Types.ObjectId(userId),
-        expiryDate: createItemDto.expiryDate ? new Date(createItemDto.expiryDate) : undefined,
+        expiryDate: createItemDto.expiryDate
+          ? new Date(createItemDto.expiryDate)
+          : undefined,
         'inventory.availableStock': createItemDto.inventory.currentStock,
         'inventory.remainingQuantity': createItemDto.inventory.currentStock,
       });
 
       const savedItem = await item.save();
       this.logger.log(`Item created: ${savedItem._id}`);
-      
+
       return savedItem;
     } catch (error) {
       this.logger.error(`Error creating item: ${error.message}`);
@@ -61,7 +77,10 @@ export class InventoryService {
     }
   }
 
-  async findAll(tenantId: string, query: any = {}): Promise<{ items: Item[]; total: number }> {
+  async findAll(
+    tenantId: string,
+    query: any = {},
+  ): Promise<{ items: Item[]; total: number }> {
     try {
       const {
         page = 1,
@@ -108,7 +127,7 @@ export class InventoryService {
       // Low stock filter
       if (lowStock === 'true') {
         filter.$expr = {
-          $lte: ['$inventory.currentStock', '$inventory.reorderPoint']
+          $lte: ['$inventory.currentStock', '$inventory.reorderPoint'],
         };
       }
 
@@ -118,7 +137,7 @@ export class InventoryService {
 
       // Execute query with pagination
       const skip = (page - 1) * limit;
-      
+
       const [items, total] = await Promise.all([
         this.itemModel
           .find(filter)
@@ -185,7 +204,12 @@ export class InventoryService {
     }
   }
 
-  async update(id: string, updateItemDto: any, tenantId: string, userId: string): Promise<Item> {
+  async update(
+    id: string,
+    updateItemDto: any,
+    tenantId: string,
+    userId: string,
+  ): Promise<Item> {
     try {
       const item = await this.itemModel.findOne({
         _id: new Types.ObjectId(id),
@@ -207,7 +231,9 @@ export class InventoryService {
         });
 
         if (existingItem) {
-          throw new ConflictException(`Item with SKU ${updateItemDto.sku} already exists`);
+          throw new ConflictException(
+            `Item with SKU ${updateItemDto.sku} already exists`,
+          );
         }
       }
 
@@ -221,7 +247,9 @@ export class InventoryService {
         });
 
         if (existingBarcode) {
-          throw new ConflictException(`Item with barcode ${updateItemDto.barcode} already exists`);
+          throw new ConflictException(
+            `Item with barcode ${updateItemDto.barcode} already exists`,
+          );
         }
       }
 
@@ -264,7 +292,9 @@ export class InventoryService {
 
       // Check if item has active purchase orders
       if (item.purchaseOrders && item.purchaseOrders.length > 0) {
-        throw new BadRequestException('Cannot delete item with active purchase orders');
+        throw new BadRequestException(
+          'Cannot delete item with active purchase orders',
+        );
       }
 
       // Soft delete
@@ -283,7 +313,11 @@ export class InventoryService {
 
   async updateStock(
     id: string,
-    stockUpdate: { quantity: number; type: 'receipt' | 'issue' | 'adjustment'; reason?: string },
+    stockUpdate: {
+      quantity: number;
+      type: 'receipt' | 'issue' | 'adjustment';
+      reason?: string;
+    },
     tenantId: string,
     userId: string,
   ): Promise<Item> {
@@ -291,7 +325,7 @@ export class InventoryService {
       const item = await this.findOne(id, tenantId);
 
       let newStock = item.inventory.currentStock;
-      let newReservedStock = item.inventory.reservedStock;
+      const newReservedStock = item.inventory.reservedStock;
 
       switch (stockUpdate.type) {
         case 'receipt':
@@ -325,7 +359,9 @@ export class InventoryService {
         { new: true },
       );
 
-      this.logger.log(`Stock updated for item ${id}: ${stockUpdate.type} ${stockUpdate.quantity}`);
+      this.logger.log(
+        `Stock updated for item ${id}: ${stockUpdate.type} ${stockUpdate.quantity}`,
+      );
       return updatedItem;
     } catch (error) {
       this.logger.error(`Error updating stock: ${error.message}`);
@@ -343,7 +379,9 @@ export class InventoryService {
       const item = await this.findOne(id, tenantId);
 
       if (item.inventory.availableStock < quantity) {
-        throw new BadRequestException('Insufficient available stock for reservation');
+        throw new BadRequestException(
+          'Insufficient available stock for reservation',
+        );
       }
 
       const newReservedStock = item.inventory.reservedStock + quantity;
@@ -382,7 +420,10 @@ export class InventoryService {
         throw new BadRequestException('Insufficient reserved stock to release');
       }
 
-      const newReservedStock = Math.max(0, item.inventory.reservedStock - quantity);
+      const newReservedStock = Math.max(
+        0,
+        item.inventory.reservedStock - quantity,
+      );
       const newAvailableStock = item.inventory.availableStock + quantity;
 
       const updatedItem = await this.itemModel.findByIdAndUpdate(
@@ -457,24 +498,29 @@ export class InventoryService {
           $group: {
             _id: null,
             totalItems: { $sum: 1 },
-            totalStockValue: { $sum: { $multiply: ['$inventory.currentStock', '$pricing.costPrice'] } },
+            totalStockValue: {
+              $sum: {
+                $multiply: ['$inventory.currentStock', '$pricing.costPrice'],
+              },
+            },
             lowStockItems: {
               $sum: {
                 $cond: [
-                  { $lte: ['$inventory.currentStock', '$inventory.reorderPoint'] },
+                  {
+                    $lte: [
+                      '$inventory.currentStock',
+                      '$inventory.reorderPoint',
+                    ],
+                  },
                   1,
-                  0
-                ]
-              }
+                  0,
+                ],
+              },
             },
             outOfStockItems: {
               $sum: {
-                $cond: [
-                  { $eq: ['$inventory.currentStock', 0] },
-                  1,
-                  0
-                ]
-              }
+                $cond: [{ $eq: ['$inventory.currentStock', 0] }, 1, 0],
+              },
             },
             avgStockLevel: { $avg: '$inventory.currentStock' },
           },
@@ -538,15 +584,18 @@ export class InventoryService {
     }
   }
 
-  async getLowStockItems(tenantId: string, limit: number = 20): Promise<Item[]> {
+  async getLowStockItems(
+    tenantId: string,
+    limit: number = 20,
+  ): Promise<Item[]> {
     try {
       const items = await this.itemModel
         .find({
           tenantId: new Types.ObjectId(tenantId),
           isDeleted: false,
           $expr: {
-            $lte: ['$inventory.currentStock', '$inventory.reorderPoint']
-          }
+            $lte: ['$inventory.currentStock', '$inventory.reorderPoint'],
+          },
         })
         .sort({ 'inventory.currentStock': 1 })
         .limit(limit)
@@ -560,7 +609,11 @@ export class InventoryService {
     }
   }
 
-  async searchItems(tenantId: string, searchTerm: string, limit: number = 10): Promise<Item[]> {
+  async searchItems(
+    tenantId: string,
+    searchTerm: string,
+    limit: number = 10,
+  ): Promise<Item[]> {
     try {
       const items = await this.itemModel
         .find({

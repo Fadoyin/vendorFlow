@@ -81,7 +81,20 @@ export class PurchaseOrder extends BaseDocument {
   @Prop({ type: [PurchaseOrderApproval] })
   approvals: PurchaseOrderApproval[];
 
-  @Prop({ required: true, enum: ['Draft', 'Submitted', 'Approved', 'Rejected', 'Sent to Vendor', 'Partially Received', 'Fully Received', 'Closed', 'Cancelled'] })
+  @Prop({
+    required: true,
+    enum: [
+      'Draft',
+      'Submitted',
+      'Approved',
+      'Rejected',
+      'Sent to Vendor',
+      'Partially Received',
+      'Fully Received',
+      'Closed',
+      'Cancelled',
+    ],
+  })
   status: string;
 
   @Prop()

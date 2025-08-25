@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { BaseDocument, BaseSchema } from './base.schema';
 
 export enum ForecastType {
@@ -246,22 +246,22 @@ ForecastSchema.index({ 'parameters.model': 1 });
 ForecastSchema.index({ isActive: 1 });
 
 // Virtual for forecast range
-ForecastSchema.virtual('forecastRange').get(function() {
+ForecastSchema.virtual('forecastRange').get(function () {
   return `${this.validFrom.toISOString().split('T')[0]} to ${this.validTo.toISOString().split('T')[0]}`;
 });
 
 // Virtual for period count
-ForecastSchema.virtual('periodCount').get(function() {
+ForecastSchema.virtual('periodCount').get(function () {
   return this.periods.length;
 });
 
 // Virtual for is expired
-ForecastSchema.virtual('isExpired').get(function() {
+ForecastSchema.virtual('isExpired').get(function () {
   return new Date() > this.validTo;
 });
 
 // Virtual for days until expiry
-ForecastSchema.virtual('daysUntilExpiry').get(function() {
+ForecastSchema.virtual('daysUntilExpiry').get(function () {
   const now = new Date();
   const expiry = this.validTo;
   const diffTime = expiry.getTime() - now.getTime();

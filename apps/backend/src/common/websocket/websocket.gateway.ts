@@ -23,47 +23,56 @@ interface AuthenticatedSocket extends Socket {
   },
   namespace: '/',
 })
-export class WebsocketGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
+export class WebsocketGateway
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
+{
   @WebSocketServer() server: Server;
   private readonly logger = new Logger(WebsocketGateway.name);
   private connectedClients = new Map<string, AuthenticatedSocket>();
 
   constructor(private readonly jwtService: JwtService) {}
 
-  afterInit(server: Server) {
+  afterInit(_server: Server) {
     this.logger.log('WebSocket Gateway initialized');
   }
 
   async handleConnection(client: AuthenticatedSocket) {
     try {
       // Extract token from handshake auth
-      const token = client.handshake.auth.token || client.handshake.headers.authorization?.replace('Bearer ', '');
-      
+      const token =
+        client.handshake.auth.token ||
+        client.handshake.headers.authorization?.replace('Bearer ', '');
+
       if (token) {
         const payload = this.jwtService.verify(token);
         client.userId = payload.sub;
         client.userRole = payload.role;
         client.vendorId = payload.vendorId;
-        
+
         // Join user-specific room
         client.join(`user:${client.userId}`);
-        
+
         // Join role-based room
         client.join(`role:${client.userRole}`);
-        
+
         // Join vendor-specific room if applicable
         if (client.vendorId) {
           client.join(`vendor:${client.vendorId}`);
         }
-        
+
         this.connectedClients.set(client.userId, client);
-        this.logger.log(`Client connected: ${client.userId} (${client.userRole})`);
+        this.logger.log(
+          `Client connected: ${client.userId} (${client.userRole})`,
+        );
       } else {
         this.logger.warn('Client connected without authentication');
         client.disconnect();
       }
     } catch (error) {
-      this.logger.error('Authentication failed for WebSocket connection:', error.message);
+      this.logger.error(
+        'Authentication failed for WebSocket connection:',
+        error.message,
+      );
       client.disconnect();
     }
   }
@@ -121,17 +130,29 @@ export class WebsocketGateway implements OnGatewayInit, OnGatewayConnection, OnG
 
   // Method to send payment updates
   sendPaymentUpdate(paymentId: string, update: any) {
-    this.server.emit('paymentUpdate', { paymentId, update, timestamp: Date.now() });
+    this.server.emit('paymentUpdate', {
+      paymentId,
+      update,
+      timestamp: Date.now(),
+    });
   }
 
   // Method to send forecast updates
   sendForecastUpdate(forecastId: string, update: any) {
-    this.server.emit('forecastUpdate', { forecastId, update, timestamp: Date.now() });
+    this.server.emit('forecastUpdate', {
+      forecastId,
+      update,
+      timestamp: Date.now(),
+    });
   }
 
   // Method to send supplier updates
   sendSupplierUpdate(supplierId: string, update: any) {
-    this.server.emit('supplierUpdate', { supplierId, update, timestamp: Date.now() });
+    this.server.emit('supplierUpdate', {
+      supplierId,
+      update,
+      timestamp: Date.now(),
+    });
   }
 
   // Method to send system alerts
@@ -145,8 +166,12 @@ export class WebsocketGateway implements OnGatewayInit, OnGatewayConnection, OnG
   }
 
   // Method to get connected clients info
-  getConnectedClientsInfo(): Array<{ userId: string; role: string; vendorId?: string }> {
-    return Array.from(this.connectedClients.values()).map(client => ({
+  getConnectedClientsInfo(): Array<{
+    userId: string;
+    role: string;
+    vendorId?: string;
+  }> {
+    return Array.from(this.connectedClients.values()).map((client) => ({
       userId: client.userId,
       role: client.userRole,
       vendorId: client.vendorId,

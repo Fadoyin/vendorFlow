@@ -1,4 +1,8 @@
-import { Injectable, ExecutionContext, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  ExecutionContext,
+  ForbiddenException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 
@@ -25,7 +29,7 @@ export class TenantGuard {
 
     // Add tenant context to request for use in services
     request.tenantId = user.tenantId;
-    
+
     return true;
   }
 }

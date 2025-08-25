@@ -1,10 +1,20 @@
-import { Injectable, Logger, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { Forecast, ForecastType, ForecastStatus, ForecastModel } from './schemas/forecast.schema';
+import {
+  Forecast,
+  ForecastType,
+  ForecastStatus,
+  ForecastModel,
+} from './schemas/forecast.schema';
 import { CreateForecastDto } from './dto/create-forecast.dto';
 import { UpdateForecastDto } from './dto/update-forecast.dto';
 
@@ -18,10 +28,16 @@ export class ForecastingService {
     private readonly httpService: HttpService,
     private readonly configService: ConfigService,
   ) {
-    this.mlServiceUrl = this.configService.get<string>('ML_SERVICE_URL', 'http://localhost:8000');
+    this.mlServiceUrl = this.configService.get<string>(
+      'ML_SERVICE_URL',
+      'http://localhost:8000',
+    );
   }
 
-  async create(createForecastDto: CreateForecastDto, vendorId: string): Promise<Forecast> {
+  async create(
+    createForecastDto: CreateForecastDto,
+    vendorId: string,
+  ): Promise<Forecast> {
     try {
       const forecast = new this.forecastModel({
         ...createForecastDto,
@@ -32,11 +48,15 @@ export class ForecastingService {
       });
 
       const savedForecast = await forecast.save();
-      
+
       // Trigger ML service for forecasting
-      this.triggerForecastGeneration(savedForecast._id.toString()).catch(error => {
-        this.logger.error(`Failed to trigger forecast generation: ${error.message}`);
-      });
+      this.triggerForecastGeneration(savedForecast._id.toString()).catch(
+        (error) => {
+          this.logger.error(
+            `Failed to trigger forecast generation: ${error.message}`,
+          );
+        },
+      );
 
       return savedForecast;
     } catch (error) {
@@ -45,18 +65,22 @@ export class ForecastingService {
     }
   }
 
-  async findAll(vendorId?: string, type?: ForecastType, status?: ForecastStatus): Promise<Forecast[]> {
+  async findAll(
+    vendorId?: string,
+    type?: ForecastType,
+    status?: ForecastStatus,
+  ): Promise<Forecast[]> {
     try {
       const filter: any = {};
-      
+
       if (vendorId) {
         filter.vendorId = new Types.ObjectId(vendorId);
       }
-      
+
       if (type) {
         filter.type = type;
       }
-      
+
       if (status) {
         filter.status = status;
       }
@@ -87,13 +111,14 @@ export class ForecastingService {
     }
   }
 
-  async update(id: string, updateForecastDto: UpdateForecastDto): Promise<Forecast> {
+  async update(
+    id: string,
+    updateForecastDto: UpdateForecastDto,
+  ): Promise<Forecast> {
     try {
-      const forecast = await this.forecastModel.findByIdAndUpdate(
-        id,
-        updateForecastDto,
-        { new: true }
-      ).exec();
+      const forecast = await this.forecastModel
+        .findByIdAndUpdate(id, updateForecastDto, { new: true })
+        .exec();
 
       if (!forecast) {
         throw new NotFoundException('Forecast not found');
@@ -128,7 +153,7 @@ export class ForecastingService {
     vendorId: string,
     forecastPeriod: number,
     model: ForecastModel = ForecastModel.PROPHET,
-    confidenceLevel: number = 95
+    confidenceLevel: number = 95,
   ): Promise<Forecast> {
     try {
       const startDate = new Date();
@@ -144,8 +169,8 @@ export class ForecastingService {
         confidenceLevel,
         inputData: {
           parameters: { forecastPeriod, confidenceLevel },
-          filters: { vendorId }
-        }
+          filters: { vendorId },
+        },
       };
 
       return await this.create(createForecastDto, vendorId);
@@ -159,7 +184,7 @@ export class ForecastingService {
     vendorId: string,
     forecastPeriod: number,
     model: ForecastModel = ForecastModel.XGBOOST,
-    confidenceLevel: number = 90
+    confidenceLevel: number = 90,
   ): Promise<Forecast> {
     try {
       const startDate = new Date();
@@ -175,13 +200,15 @@ export class ForecastingService {
         confidenceLevel,
         inputData: {
           parameters: { forecastPeriod, confidenceLevel },
-          filters: { vendorId }
-        }
+          filters: { vendorId },
+        },
       };
 
       return await this.create(createForecastDto, vendorId);
     } catch (error) {
-      this.logger.error(`Error generating inventory forecast: ${error.message}`);
+      this.logger.error(
+        `Error generating inventory forecast: ${error.message}`,
+      );
       throw new BadRequestException('Failed to generate inventory forecast');
     }
   }
@@ -200,28 +227,36 @@ export class ForecastingService {
             _id: null,
             totalForecasts: { $sum: 1 },
             completedForecasts: {
-              $sum: { $cond: [{ $eq: ['$status', ForecastStatus.COMPLETED] }, 1, 0] }
+              $sum: {
+                $cond: [{ $eq: ['$status', ForecastStatus.COMPLETED] }, 1, 0],
+              },
             },
             pendingForecasts: {
-              $sum: { $cond: [{ $eq: ['$status', ForecastStatus.PENDING] }, 1, 0] }
+              $sum: {
+                $cond: [{ $eq: ['$status', ForecastStatus.PENDING] }, 1, 0],
+              },
             },
             failedForecasts: {
-              $sum: { $cond: [{ $eq: ['$status', ForecastStatus.FAILED] }, 1, 0] }
+              $sum: {
+                $cond: [{ $eq: ['$status', ForecastStatus.FAILED] }, 1, 0],
+              },
             },
             avgConfidenceLevel: { $avg: '$confidenceLevel' },
-            avgProcessingTime: { $avg: '$metadata.processingTime' }
-          }
-        }
+            avgProcessingTime: { $avg: '$metadata.processingTime' },
+          },
+        },
       ]);
 
-      return stats[0] || {
-        totalForecasts: 0,
-        completedForecasts: 0,
-        pendingForecasts: 0,
-        failedForecasts: 0,
-        avgConfidenceLevel: 0,
-        avgProcessingTime: 0
-      };
+      return (
+        stats[0] || {
+          totalForecasts: 0,
+          completedForecasts: 0,
+          pendingForecasts: 0,
+          failedForecasts: 0,
+          avgConfidenceLevel: 0,
+          avgProcessingTime: 0,
+        }
+      );
     } catch (error) {
       this.logger.error(`Error getting forecast stats: ${error.message}`);
       throw new BadRequestException('Failed to retrieve forecast statistics');
@@ -231,10 +266,10 @@ export class ForecastingService {
   private async triggerForecastGeneration(forecastId: string): Promise<void> {
     try {
       const forecast = await this.findOne(forecastId);
-      
+
       // Update status to processing
       await this.forecastModel.findByIdAndUpdate(forecastId, {
-        status: ForecastStatus.PROCESSING
+        status: ForecastStatus.PROCESSING,
       });
 
       // Call ML service
@@ -248,37 +283,48 @@ export class ForecastingService {
             forecastPeriod: forecast.forecastPeriod,
             confidenceLevel: forecast.confidenceLevel,
             startDate: forecast.startDate,
-            endDate: forecast.endDate
-          }
-        })
+            endDate: forecast.endDate,
+          },
+        }),
       );
 
       if (response.status === 200) {
-        this.logger.log(`Forecast generation triggered successfully for ID: ${forecastId}`);
+        this.logger.log(
+          `Forecast generation triggered successfully for ID: ${forecastId}`,
+        );
       }
     } catch (error) {
-      this.logger.error(`Error triggering forecast generation: ${error.message}`);
-      
+      this.logger.error(
+        `Error triggering forecast generation: ${error.message}`,
+      );
+
       // Update status to failed
       await this.forecastModel.findByIdAndUpdate(forecastId, {
-        status: ForecastStatus.FAILED
+        status: ForecastStatus.FAILED,
       });
     }
   }
 
-  async updateForecastResults(forecastId: string, results: any): Promise<Forecast> {
+  async updateForecastResults(
+    forecastId: string,
+    results: any,
+  ): Promise<Forecast> {
     try {
       const existingForecast = await this.findOne(forecastId);
-      const forecast = await this.forecastModel.findByIdAndUpdate(
-        forecastId,
-        {
-          forecastResults: results,
-          status: ForecastStatus.COMPLETED,
-          'metadata.processingTime': Date.now() - new Date(existingForecast._id.getTimestamp()).getTime(),
-          'metadata.lastTrainingDate': new Date()
-        },
-        { new: true }
-      ).exec();
+      const forecast = await this.forecastModel
+        .findByIdAndUpdate(
+          forecastId,
+          {
+            forecastResults: results,
+            status: ForecastStatus.COMPLETED,
+            'metadata.processingTime':
+              Date.now() -
+              new Date(existingForecast._id.getTimestamp()).getTime(),
+            'metadata.lastTrainingDate': new Date(),
+          },
+          { new: true },
+        )
+        .exec();
 
       if (!forecast) {
         throw new NotFoundException('Forecast not found');

@@ -24,7 +24,11 @@ export class Subscription extends Document {
   @Prop({ required: true, enum: SubscriptionPlan })
   plan: SubscriptionPlan;
 
-  @Prop({ required: true, enum: SubscriptionStatus, default: SubscriptionStatus.PENDING })
+  @Prop({
+    required: true,
+    enum: SubscriptionStatus,
+    default: SubscriptionStatus.PENDING,
+  })
   status: SubscriptionStatus;
 
   @Prop({ required: true })

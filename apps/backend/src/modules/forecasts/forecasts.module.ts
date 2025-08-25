@@ -6,7 +6,9 @@ import { Forecast, ForecastSchema } from '../../common/schemas/forecast.schema';
 
 @Module({
   imports: [
-    MongooseModule.forFeature([{ name: Forecast.name, schema: ForecastSchema }]),
+    MongooseModule.forFeature([
+      { name: Forecast.name, schema: ForecastSchema },
+    ]),
   ],
   controllers: [ForecastsController],
   providers: [ForecastsService],

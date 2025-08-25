@@ -31,7 +31,11 @@ export class Supplier extends Document {
   @Prop({ required: true, enum: SupplierCategory })
   category: SupplierCategory;
 
-  @Prop({ required: true, enum: SupplierStatus, default: SupplierStatus.ACTIVE })
+  @Prop({
+    required: true,
+    enum: SupplierStatus,
+    default: SupplierStatus.ACTIVE,
+  })
   status: SupplierStatus;
 
   @Prop()

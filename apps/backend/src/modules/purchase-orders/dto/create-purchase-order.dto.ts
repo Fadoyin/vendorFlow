@@ -1,5 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsNumber, IsOptional, IsEnum, IsArray, ValidateNested, IsBoolean, IsDateString, Min, IsMongoId } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  IsOptional,
+  IsEnum,
+  IsArray,
+  ValidateNested,
+  IsBoolean,
+  IsDateString,
+  Min,
+  IsMongoId,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class PurchaseOrderItemDto {
@@ -62,7 +73,10 @@ export class PurchaseOrderApprovalDto {
   @Min(1)
   level: number;
 
-  @ApiPropertyOptional({ description: 'Approval status', enum: ['pending', 'approved', 'rejected'] })
+  @ApiPropertyOptional({
+    description: 'Approval status',
+    enum: ['pending', 'approved', 'rejected'],
+  })
   @IsOptional()
   @IsEnum(['pending', 'approved', 'rejected'])
   status?: string;
@@ -83,7 +97,10 @@ export class CreatePurchaseOrderDto {
   @IsString()
   poNumber: string;
 
-  @ApiProperty({ description: 'Purchase order type', enum: ['regular', 'blanket', 'contract', 'emergency'] })
+  @ApiProperty({
+    description: 'Purchase order type',
+    enum: ['regular', 'blanket', 'contract', 'emergency'],
+  })
   @IsEnum(['regular', 'blanket', 'contract', 'emergency'])
   type: string;
 

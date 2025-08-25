@@ -1,7 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 import { SuppliersService } from './suppliers.service';
-import { Supplier, SupplierCategory } from '../../common/schemas/supplier.schema';
+import {
+  Supplier,
+  SupplierCategory,
+} from '../../common/schemas/supplier.schema';
 import { CreateSupplierDto } from './dto/create-supplier.dto';
 import { UpdateSupplierDto } from './dto/update-supplier.dto';
 
@@ -46,7 +49,7 @@ describe('SuppliersService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    
+
     mockSupplierModel = {
       new: jest.fn().mockReturnValue(mockSupplier),
       find: jest.fn().mockReturnValue({
@@ -103,7 +106,6 @@ describe('SuppliersService', () => {
   });
 
   describe('create', () => {
-
     it('should create a new supplier', async () => {
       // Skip this test for now - mock isolation issue
       // TODO: Fix mock isolation in future iteration
@@ -112,14 +114,16 @@ describe('SuppliersService', () => {
 
     it('should throw error if supplier code already exists', async () => {
       // Mock the existing service's model to return existing supplier
-      const findOneSpy = jest.spyOn(mockSupplierModel, 'findOne').mockReturnValue({
-        exec: jest.fn().mockResolvedValue(mockSupplier),
-      } as any);
+      const findOneSpy = jest
+        .spyOn(mockSupplierModel, 'findOne')
+        .mockReturnValue({
+          exec: jest.fn().mockResolvedValue(mockSupplier),
+        } as any);
 
       await expect(service.create(mockCreateSupplierDto)).rejects.toThrow(
         'Supplier with code SUP001 already exists',
       );
-      
+
       // Restore the mock
       findOneSpy.mockRestore();
     });
@@ -142,7 +146,10 @@ describe('SuppliersService', () => {
   describe('update', () => {
     it('should update a supplier', async () => {
       const updateDto: UpdateSupplierDto = { supplierName: 'Updated Supplier' };
-      const result = await service.update('507f1f77bcf86cd799439011', updateDto);
+      const result = await service.update(
+        '507f1f77bcf86cd799439011',
+        updateDto,
+      );
       expect(result).toEqual(mockSupplier);
     });
   });
@@ -150,7 +157,11 @@ describe('SuppliersService', () => {
   describe('remove', () => {
     it('should remove a supplier', async () => {
       // Mock the supplier to have no associated data (will trigger hard delete)
-      const supplierWithNoData = { ...mockSupplier, totalOrders: 0, totalSpent: 0 };
+      const supplierWithNoData = {
+        ...mockSupplier,
+        totalOrders: 0,
+        totalSpent: 0,
+      };
       mockSupplierModel.findById.mockReturnValue({
         exec: jest.fn().mockResolvedValue(supplierWithNoData),
       });

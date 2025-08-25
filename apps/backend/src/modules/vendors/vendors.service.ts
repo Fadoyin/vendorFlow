@@ -1,4 +1,10 @@
-import { Injectable, Logger, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Vendor } from '../../common/schemas/vendor.schema';
@@ -15,7 +21,11 @@ export class VendorsService {
     private awsService: AwsService,
   ) {}
 
-  async create(createVendorDto: CreateVendorDto, tenantId: string, userId: string): Promise<Vendor> {
+  async create(
+    createVendorDto: CreateVendorDto,
+    tenantId: string,
+    userId: string,
+  ): Promise<Vendor> {
     try {
       // Check if vendor code already exists for this tenant
       const existingVendor = await this.vendorModel.findOne({
@@ -25,7 +35,9 @@ export class VendorsService {
       });
 
       if (existingVendor) {
-        throw new ConflictException(`Vendor with code ${createVendorDto.vendorCode} already exists`);
+        throw new ConflictException(
+          `Vendor with code ${createVendorDto.vendorCode} already exists`,
+        );
       }
 
       const vendor = new this.vendorModel({
@@ -33,12 +45,14 @@ export class VendorsService {
         tenantId: new Types.ObjectId(tenantId),
         createdBy: new Types.ObjectId(userId),
         updatedBy: new Types.ObjectId(userId),
-        establishedDate: createVendorDto.establishedDate ? new Date(createVendorDto.establishedDate) : undefined,
+        establishedDate: createVendorDto.establishedDate
+          ? new Date(createVendorDto.establishedDate)
+          : undefined,
       });
 
       const savedVendor = await vendor.save();
       this.logger.log(`Vendor created: ${savedVendor._id}`);
-      
+
       return savedVendor;
     } catch (error) {
       this.logger.error(`Error creating vendor: ${error.message}`);
@@ -46,7 +60,10 @@ export class VendorsService {
     }
   }
 
-  async findAll(tenantId: string, query: any = {}): Promise<{ vendors: Vendor[]; total: number }> {
+  async findAll(
+    tenantId: string,
+    query: any = {},
+  ): Promise<{ vendors: Vendor[]; total: number }> {
     try {
       const {
         page = 1,
@@ -88,7 +105,7 @@ export class VendorsService {
 
       // Execute query with pagination
       const skip = (page - 1) * limit;
-      
+
       const [vendors, total] = await Promise.all([
         this.vendorModel
           .find(filter)
@@ -131,7 +148,12 @@ export class VendorsService {
     }
   }
 
-  async update(id: string, updateVendorDto: UpdateVendorDto, tenantId: string, userId: string): Promise<Vendor> {
+  async update(
+    id: string,
+    updateVendorDto: UpdateVendorDto,
+    tenantId: string,
+    userId: string,
+  ): Promise<Vendor> {
     try {
       const vendor = await this.vendorModel.findOne({
         _id: new Types.ObjectId(id),
@@ -144,7 +166,10 @@ export class VendorsService {
       }
 
       // Check if vendor code is being updated and if it conflicts
-      if (updateVendorDto.vendorCode && updateVendorDto.vendorCode !== vendor.vendorCode) {
+      if (
+        updateVendorDto.vendorCode &&
+        updateVendorDto.vendorCode !== vendor.vendorCode
+      ) {
         const existingVendor = await this.vendorModel.findOne({
           tenantId: new Types.ObjectId(tenantId),
           vendorCode: updateVendorDto.vendorCode,
@@ -153,7 +178,9 @@ export class VendorsService {
         });
 
         if (existingVendor) {
-          throw new ConflictException(`Vendor with code ${updateVendorDto.vendorCode} already exists`);
+          throw new ConflictException(
+            `Vendor with code ${updateVendorDto.vendorCode} already exists`,
+          );
         }
       }
 
@@ -196,7 +223,9 @@ export class VendorsService {
 
       // Check if vendor has active purchase orders
       if (vendor.purchaseOrders && vendor.purchaseOrders.length > 0) {
-        throw new BadRequestException('Cannot delete vendor with active purchase orders');
+        throw new BadRequestException(
+          'Cannot delete vendor with active purchase orders',
+        );
       }
 
       // Soft delete
@@ -216,7 +245,12 @@ export class VendorsService {
   async uploadDocument(
     id: string,
     file: Express.Multer.File,
-    documentData: { name: string; type: string; description?: string; expiryDate?: string },
+    documentData: {
+      name: string;
+      type: string;
+      description?: string;
+      expiryDate?: string;
+    },
     tenantId: string,
     userId: string,
   ): Promise<Vendor> {
@@ -240,8 +274,12 @@ export class VendorsService {
         type: documentData.type,
         s3Key: uploadResult.key,
         description: documentData.description,
-        expiryDate: documentData.expiryDate ? new Date(documentData.expiryDate) : undefined,
-        isExpired: documentData.expiryDate ? new Date(documentData.expiryDate) < new Date() : false,
+        expiryDate: documentData.expiryDate
+          ? new Date(documentData.expiryDate)
+          : undefined,
+        isExpired: documentData.expiryDate
+          ? new Date(documentData.expiryDate) < new Date()
+          : false,
       };
 
       const updatedVendor = await this.vendorModel.findByIdAndUpdate(
@@ -270,8 +308,8 @@ export class VendorsService {
   ): Promise<void> {
     try {
       const vendor = await this.findOne(id, tenantId);
-      
-      const document = vendor.documents.find(doc => doc.name === documentId);
+
+      const document = vendor.documents.find((doc) => doc.name === documentId);
       if (!document) {
         throw new NotFoundException(`Document with ID ${documentId} not found`);
       }

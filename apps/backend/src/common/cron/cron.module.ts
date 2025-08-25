@@ -4,10 +4,19 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
 import { CronService } from './cron.service';
 import { EmailModule } from '../email/email.module';
-import { Forecast, ForecastSchema } from '../../modules/forecasting/schemas/forecast.schema';
-import { Notification, NotificationSchema } from '../../modules/notifications/schemas/notification.schema';
+import {
+  Forecast,
+  ForecastSchema,
+} from '../../modules/forecasting/schemas/forecast.schema';
+import {
+  Notification,
+  NotificationSchema,
+} from '../../modules/notifications/schemas/notification.schema';
 import { Order, OrderSchema } from '../../common/schemas/order.schema';
-import { PaymentTransaction, PaymentTransactionSchema } from '../../modules/payments/schemas/payment-transaction.schema';
+import {
+  PaymentTransaction,
+  PaymentTransactionSchema,
+} from '../../modules/payments/schemas/payment-transaction.schema';
 
 @Module({
   imports: [

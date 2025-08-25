@@ -9,7 +9,7 @@ import { Forecast, ForecastSchema } from './schemas/forecast.schema';
 @Module({
   imports: [
     MongooseModule.forFeature([
-      { name: Forecast.name, schema: ForecastSchema }
+      { name: Forecast.name, schema: ForecastSchema },
     ]),
     HttpModule,
     ConfigModule,

@@ -27,9 +27,6 @@ import { CronModule } from './common/cron/cron.module';
 import { WebsocketModule } from './common/websocket/websocket.module';
 import { LoggingModule } from './common/logging/logging.module';
 
-// Mock Database for development without MongoDB
-import { MockDatabaseModule } from './common/database/mock-database.module';
-
 @Module({
   imports: [
     // Configuration
@@ -39,18 +36,23 @@ import { MockDatabaseModule } from './common/database/mock-database.module';
     }),
 
     // Rate limiting
-    ThrottlerModule.forRoot([{
-      ttl: 60000,
-      limit: 100,
-    }]),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 100,
+      },
+    ]),
 
     // Database - Try MongoDB first, fallback to mock
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => {
-        const uri = configService.get<string>('MONGODB_URI', 'mongodb://localhost:27017/vendor-management');
+        const uri = configService.get<string>(
+          'MONGODB_URI',
+          'mongodb://localhost:27017/vendor-management',
+        );
         const logger = new Logger('DatabaseConnection');
-        
+
         return {
           uri,
           connectionFactory: (connection: any) => {

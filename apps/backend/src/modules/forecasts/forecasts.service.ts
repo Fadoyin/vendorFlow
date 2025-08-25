@@ -1,4 +1,9 @@
-import { Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Forecast } from '../../common/schemas/forecast.schema';
@@ -13,13 +18,19 @@ export class ForecastsService {
     @InjectModel(Forecast.name) private forecastModel: Model<Forecast>,
   ) {}
 
-  async create(createForecastDto: CreateForecastDto, tenantId: string, userId: string): Promise<Forecast> {
+  async create(
+    createForecastDto: CreateForecastDto,
+    tenantId: string,
+    userId: string,
+  ): Promise<Forecast> {
     try {
       // Generate unique forecast ID
       const forecastId = `FC_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
       // Calculate summary statistics
-      const summaryStats = this.calculateSummaryStats(createForecastDto.periods);
+      const summaryStats = this.calculateSummaryStats(
+        createForecastDto.periods,
+      );
 
       const forecast = new this.forecastModel({
         ...createForecastDto,
@@ -30,9 +41,13 @@ export class ForecastsService {
         forecastDate: new Date(createForecastDto.forecastDate),
         validFrom: new Date(createForecastDto.validFrom),
         validTo: new Date(createForecastDto.validTo),
-        lastTrainingDate: createForecastDto.lastTrainingDate ? new Date(createForecastDto.lastTrainingDate) : undefined,
-        nextTrainingDate: createForecastDto.nextTrainingDate ? new Date(createForecastDto.nextTrainingDate) : undefined,
-        periods: createForecastDto.periods.map(period => ({
+        lastTrainingDate: createForecastDto.lastTrainingDate
+          ? new Date(createForecastDto.lastTrainingDate)
+          : undefined,
+        nextTrainingDate: createForecastDto.nextTrainingDate
+          ? new Date(createForecastDto.nextTrainingDate)
+          : undefined,
+        periods: createForecastDto.periods.map((period) => ({
           ...period,
           startDate: new Date(period.startDate),
           endDate: new Date(period.endDate),
@@ -43,7 +58,7 @@ export class ForecastsService {
 
       const savedForecast = await forecast.save();
       this.logger.log(`Forecast created: ${savedForecast._id}`);
-      
+
       return savedForecast;
     } catch (error) {
       this.logger.error(`Error creating forecast: ${error.message}`);
@@ -51,7 +66,10 @@ export class ForecastsService {
     }
   }
 
-  async findAll(tenantId: string, query: any = {}): Promise<{ forecasts: Forecast[]; total: number }> {
+  async findAll(
+    tenantId: string,
+    query: any = {},
+  ): Promise<{ forecasts: Forecast[]; total: number }> {
     try {
       const {
         page = 1,
@@ -118,7 +136,7 @@ export class ForecastsService {
 
       // Execute query with pagination
       const skip = (page - 1) * limit;
-      
+
       const [forecasts, total] = await Promise.all([
         this.forecastModel
           .find(filter)
@@ -161,7 +179,10 @@ export class ForecastsService {
     }
   }
 
-  async findByForecastId(forecastId: string, tenantId: string): Promise<Forecast> {
+  async findByForecastId(
+    forecastId: string,
+    tenantId: string,
+  ): Promise<Forecast> {
     try {
       const forecast = await this.forecastModel
         .findOne({
@@ -184,7 +205,12 @@ export class ForecastsService {
     }
   }
 
-  async update(id: string, updateForecastDto: any, tenantId: string, userId: string): Promise<Forecast> {
+  async update(
+    id: string,
+    updateForecastDto: any,
+    tenantId: string,
+    userId: string,
+  ): Promise<Forecast> {
     try {
       const forecast = await this.forecastModel.findOne({
         _id: new Types.ObjectId(id),
@@ -221,15 +247,19 @@ export class ForecastsService {
         updateData.validTo = new Date(updateForecastDto.validTo);
       }
       if (updateForecastDto.lastTrainingDate) {
-        updateData.lastTrainingDate = new Date(updateForecastDto.lastTrainingDate);
+        updateData.lastTrainingDate = new Date(
+          updateForecastDto.lastTrainingDate,
+        );
       }
       if (updateForecastDto.nextTrainingDate) {
-        updateData.nextTrainingDate = new Date(updateForecastDto.nextTrainingDate);
+        updateData.nextTrainingDate = new Date(
+          updateForecastDto.nextTrainingDate,
+        );
       }
 
       // Handle periods
       if (updateForecastDto.periods) {
-        updateData.periods = updateForecastDto.periods.map(period => ({
+        updateData.periods = updateForecastDto.periods.map((period) => ({
           ...period,
           startDate: new Date(period.startDate),
           endDate: new Date(period.endDate),
@@ -276,7 +306,11 @@ export class ForecastsService {
     }
   }
 
-  async activate(id: string, tenantId: string, userId: string): Promise<Forecast> {
+  async activate(
+    id: string,
+    tenantId: string,
+    userId: string,
+  ): Promise<Forecast> {
     try {
       const forecast = await this.findOne(id, tenantId);
 
@@ -304,7 +338,11 @@ export class ForecastsService {
     }
   }
 
-  async deactivate(id: string, tenantId: string, userId: string): Promise<Forecast> {
+  async deactivate(
+    id: string,
+    tenantId: string,
+    userId: string,
+  ): Promise<Forecast> {
     try {
       const forecast = await this.findOne(id, tenantId);
 
@@ -347,13 +385,13 @@ export class ForecastsService {
             totalForecasts: { $sum: 1 },
             activeForecasts: {
               $sum: {
-                $cond: [{ $eq: ['$isActive', true] }, 1, 0]
-              }
+                $cond: [{ $eq: ['$isActive', true] }, 1, 0],
+              },
             },
             inactiveForecasts: {
               $sum: {
-                $cond: [{ $eq: ['$isActive', false] }, 1, 0]
-              }
+                $cond: [{ $eq: ['$isActive', false] }, 1, 0],
+              },
             },
             avgTrainingDuration: { $avg: '$trainingDuration' },
             avgConfidenceLevel: { $avg: '$parameters.confidenceLevel' },
@@ -424,7 +462,10 @@ export class ForecastsService {
     }
   }
 
-  async getActiveForecasts(tenantId: string, type?: string): Promise<Forecast[]> {
+  async getActiveForecasts(
+    tenantId: string,
+    type?: string,
+  ): Promise<Forecast[]> {
     try {
       const filter: any = {
         tenantId: new Types.ObjectId(tenantId),
@@ -450,7 +491,11 @@ export class ForecastsService {
     }
   }
 
-  async searchForecasts(tenantId: string, searchTerm: string, limit: number = 10): Promise<Forecast[]> {
+  async searchForecasts(
+    tenantId: string,
+    searchTerm: string,
+    limit: number = 10,
+  ): Promise<Forecast[]> {
     try {
       const forecasts = await this.forecastModel
         .find({
@@ -485,7 +530,7 @@ export class ForecastsService {
       };
     }
 
-    const values = periods.map(p => p.predictedValue);
+    const values = periods.map((p) => p.predictedValue);
     const total = values.reduce((sum, val) => sum + val, 0);
     const avg = total / values.length;
     const min = Math.min(...values);

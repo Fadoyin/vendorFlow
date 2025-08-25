@@ -1,4 +1,15 @@
-import { IsString, IsEnum, IsOptional, IsArray, IsNumber, IsDateString, IsBoolean, ValidateNested, Min, IsMongoId } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  IsArray,
+  IsNumber,
+  IsDateString,
+  IsBoolean,
+  ValidateNested,
+  Min,
+  IsMongoId,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { OrderStatus, OrderPriority } from '@/common/schemas/order.schema';
@@ -50,12 +61,20 @@ export class CreateOrderDto {
   @IsMongoId()
   supplierId: string;
 
-  @ApiPropertyOptional({ enum: OrderStatus, description: 'Order status', default: OrderStatus.PLACED })
+  @ApiPropertyOptional({
+    enum: OrderStatus,
+    description: 'Order status',
+    default: OrderStatus.PLACED,
+  })
   @IsOptional()
   @IsEnum(OrderStatus)
   status?: OrderStatus;
 
-  @ApiPropertyOptional({ enum: OrderPriority, description: 'Order priority', default: OrderPriority.MEDIUM })
+  @ApiPropertyOptional({
+    enum: OrderPriority,
+    description: 'Order priority',
+    default: OrderPriority.MEDIUM,
+  })
   @IsOptional()
   @IsEnum(OrderPriority)
   priority?: OrderPriority;
@@ -87,7 +106,11 @@ export class CreateOrderDto {
   @Min(0)
   shippingCost?: number;
 
-  @ApiPropertyOptional({ description: 'Discount amount', minimum: 0, default: 0 })
+  @ApiPropertyOptional({
+    description: 'Discount amount',
+    minimum: 0,
+    default: 0,
+  })
   @IsOptional()
   @IsNumber()
   @Min(0)

@@ -57,21 +57,55 @@ export class SuppliersController {
     status: 403,
     description: 'Forbidden - insufficient permissions',
   })
-  async create(@Body() createSupplierDto: CreateSupplierDto): Promise<Supplier> {
+  async create(
+    @Body() createSupplierDto: CreateSupplierDto,
+  ): Promise<Supplier> {
     return this.suppliersService.create(createSupplierDto);
   }
 
   @Get()
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
   @ApiOperation({ summary: 'Get all suppliers with pagination and filtering' })
-  @ApiQuery({ name: 'page', required: false, description: 'Page number (default: 1)' })
-  @ApiQuery({ name: 'limit', required: false, description: 'Items per page (default: 10)' })
-  @ApiQuery({ name: 'search', required: false, description: 'Search term for name, code, or email' })
-  @ApiQuery({ name: 'category', required: false, description: 'Filter by supplier category' })
-  @ApiQuery({ name: 'status', required: false, description: 'Filter by supplier status' })
-  @ApiQuery({ name: 'isActive', required: false, description: 'Filter by active status' })
-  @ApiQuery({ name: 'sortBy', required: false, description: 'Sort field (default: supplierName)' })
-  @ApiQuery({ name: 'sortOrder', required: false, description: 'Sort order: asc or desc (default: asc)' })
+  @ApiQuery({
+    name: 'page',
+    required: false,
+    description: 'Page number (default: 1)',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Items per page (default: 10)',
+  })
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    description: 'Search term for name, code, or email',
+  })
+  @ApiQuery({
+    name: 'category',
+    required: false,
+    description: 'Filter by supplier category',
+  })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    description: 'Filter by supplier status',
+  })
+  @ApiQuery({
+    name: 'isActive',
+    required: false,
+    description: 'Filter by active status',
+  })
+  @ApiQuery({
+    name: 'sortBy',
+    required: false,
+    description: 'Sort field (default: supplierName)',
+  })
+  @ApiQuery({
+    name: 'sortOrder',
+    required: false,
+    description: 'Sort order: asc or desc (default: asc)',
+  })
   @ApiResponse({
     status: 200,
     description: 'Suppliers retrieved successfully',
@@ -149,7 +183,9 @@ export class SuppliersController {
     status: 403,
     description: 'Forbidden - insufficient permissions',
   })
-  async getByCategory(@Param('category') category: string): Promise<Supplier[]> {
+  async getByCategory(
+    @Param('category') category: string,
+  ): Promise<Supplier[]> {
     return this.suppliersService.getSuppliersByCategory(category);
   }
 
@@ -203,7 +239,9 @@ export class SuppliersController {
     status: 403,
     description: 'Forbidden - insufficient permissions',
   })
-  async findByCode(@Param('supplierCode') supplierCode: string): Promise<Supplier> {
+  async findByCode(
+    @Param('supplierCode') supplierCode: string,
+  ): Promise<Supplier> {
     return this.suppliersService.findByCode(supplierCode);
   }
 
@@ -278,7 +316,12 @@ export class SuppliersController {
   })
   async updateRating(
     @Param('id') id: string,
-    @Body() ratingData: { rating: number; qualityRating?: number; reliabilityScore?: number },
+    @Body()
+    ratingData: {
+      rating: number;
+      qualityRating?: number;
+      reliabilityScore?: number;
+    },
   ): Promise<Supplier> {
     return this.suppliersService.updateSupplierRating(
       id,

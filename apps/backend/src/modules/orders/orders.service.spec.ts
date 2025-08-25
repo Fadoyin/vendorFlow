@@ -1,7 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
 import { OrdersService } from './orders.service';
-import { Order, OrderStatus, OrderPriority } from '../../common/schemas/order.schema';
+import {
+  Order,
+  OrderStatus,
+  OrderPriority,
+} from '../../common/schemas/order.schema';
 import { CreateOrderDto } from './dto/create-order.dto';
 
 describe('OrdersService', () => {
@@ -25,7 +29,7 @@ describe('OrdersService', () => {
         quantity: 5,
         unitPrice: 100,
         totalPrice: 500,
-      }
+      },
     ],
     subtotal: 500,
     taxAmount: 50,
@@ -49,13 +53,13 @@ describe('OrdersService', () => {
         sku: 'SKU001',
         quantity: 5,
         unitPrice: 100,
-      }
+      },
     ],
   };
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    
+
     mockOrderModel = {
       new: jest.fn().mockReturnValue(mockOrder),
       findById: jest.fn().mockReturnValue({
@@ -63,12 +67,12 @@ describe('OrdersService', () => {
           populate: jest.fn().mockReturnValue({
             populate: jest.fn().mockReturnValue({
               populate: jest.fn().mockReturnValue({
-                exec: jest.fn().mockResolvedValue(mockOrder)
-              })
-            })
-          })
+                exec: jest.fn().mockResolvedValue(mockOrder),
+              }),
+            }),
+          }),
         }),
-        exec: jest.fn().mockResolvedValue(mockOrder)
+        exec: jest.fn().mockResolvedValue(mockOrder),
       }),
       // Create a flexible find mock that can handle different chain patterns
       find: jest.fn().mockImplementation((filter) => {
@@ -81,47 +85,47 @@ describe('OrdersService', () => {
                   sort: jest.fn().mockReturnValue({
                     limit: jest.fn().mockReturnValue({
                       skip: jest.fn().mockReturnValue({
-                        exec: jest.fn().mockResolvedValue([])
-                      })
-                    })
-                  })
-                })
-              })
+                        exec: jest.fn().mockResolvedValue([]),
+                      }),
+                    }),
+                  }),
+                }),
+              }),
             }),
             countDocuments: jest.fn().mockReturnValue({
-              exec: jest.fn().mockResolvedValue(0)
-            })
+              exec: jest.fn().mockResolvedValue(0),
+            }),
           };
         }
         // For vendor/supplier specific queries
         return {
           populate: jest.fn().mockReturnValue({
             sort: jest.fn().mockReturnValue({
-              exec: jest.fn().mockResolvedValue([])
-            })
-          })
+              exec: jest.fn().mockResolvedValue([]),
+            }),
+          }),
         };
       }),
       findOne: jest.fn().mockReturnValue({
         populate: jest.fn().mockReturnValue({
           populate: jest.fn().mockReturnValue({
             populate: jest.fn().mockReturnValue({
-              exec: jest.fn().mockResolvedValue(mockOrder)
-            })
-          })
-        })
+              exec: jest.fn().mockResolvedValue(mockOrder),
+            }),
+          }),
+        }),
       }),
       findByIdAndUpdate: jest.fn().mockReturnValue({
         populate: jest.fn().mockReturnValue({
           populate: jest.fn().mockReturnValue({
             populate: jest.fn().mockReturnValue({
-              exec: jest.fn().mockResolvedValue(mockOrder)
-            })
-          })
-        })
+              exec: jest.fn().mockResolvedValue(mockOrder),
+            }),
+          }),
+        }),
       }),
       findByIdAndDelete: jest.fn().mockReturnValue({
-        exec: jest.fn().mockResolvedValue(mockOrder)
+        exec: jest.fn().mockResolvedValue(mockOrder),
       }),
       aggregate: jest.fn().mockReturnValue({
         exec: jest.fn().mockResolvedValue([
@@ -129,9 +133,9 @@ describe('OrdersService', () => {
             _id: null,
             totalOrders: 1,
             totalRevenue: 575,
-            averageOrderValue: 575
-          }
-        ])
+            averageOrderValue: 575,
+          },
+        ]),
       }),
     };
 
@@ -172,7 +176,7 @@ describe('OrdersService', () => {
         page: 1,
         limit: 10,
       });
-      
+
       expect(mockOrderModel.find).toHaveBeenCalled();
       expect(result).toEqual([]);
     });
@@ -181,17 +185,21 @@ describe('OrdersService', () => {
   describe('findOne', () => {
     it('should return an order by id', async () => {
       const result = await service.findOne('507f1f77bcf86cd799439011');
-      
-      expect(mockOrderModel.findById).toHaveBeenCalledWith('507f1f77bcf86cd799439011');
+
+      expect(mockOrderModel.findById).toHaveBeenCalledWith(
+        '507f1f77bcf86cd799439011',
+      );
       expect(result).toEqual(mockOrder);
     });
   });
 
-      describe('findByOrderId', () => {
-      it('should return an order by order ID', async () => {
-        const result = await service.findByOrderId('ORD-2024-001');
-        
-        expect(mockOrderModel.findOne).toHaveBeenCalledWith({ orderId: 'ORD-2024-001' });
+  describe('findByOrderId', () => {
+    it('should return an order by order ID', async () => {
+      const result = await service.findByOrderId('ORD-2024-001');
+
+      expect(mockOrderModel.findOne).toHaveBeenCalledWith({
+        orderId: 'ORD-2024-001',
+      });
       expect(result).toEqual(mockOrder);
     });
   });
@@ -199,12 +207,16 @@ describe('OrdersService', () => {
   describe('update', () => {
     it('should update an order', async () => {
       const updateDto = { notes: 'Updated notes' };
-      const result = await service.update('507f1f77bcf86cd799439011', updateDto, '507f1f77bcf86cd799439014');
-      
+      const result = await service.update(
+        '507f1f77bcf86cd799439011',
+        updateDto,
+        '507f1f77bcf86cd799439014',
+      );
+
       expect(mockOrderModel.findByIdAndUpdate).toHaveBeenCalledWith(
         '507f1f77bcf86cd799439011',
         updateDto,
-        { new: true, runValidators: true }
+        { new: true, runValidators: true },
       );
       expect(result).toEqual(mockOrder);
     });
@@ -212,8 +224,13 @@ describe('OrdersService', () => {
 
   describe('updateStatus', () => {
     it('should update order status', async () => {
-      const result = await service.updateStatus('507f1f77bcf86cd799439011', OrderStatus.CONFIRMED, '507f1f77bcf86cd799439014', 'Status updated');
-      
+      const result = await service.updateStatus(
+        '507f1f77bcf86cd799439011',
+        OrderStatus.CONFIRMED,
+        '507f1f77bcf86cd799439014',
+        'Status updated',
+      );
+
       expect(mockOrderModel.findByIdAndUpdate).toHaveBeenCalled();
       expect(result).toEqual(mockOrder);
     });
@@ -222,15 +239,17 @@ describe('OrdersService', () => {
   describe('remove', () => {
     it('should remove an order', async () => {
       await service.remove('507f1f77bcf86cd799439011');
-      
-      expect(mockOrderModel.findByIdAndDelete).toHaveBeenCalledWith('507f1f77bcf86cd799439011');
+
+      expect(mockOrderModel.findByIdAndDelete).toHaveBeenCalledWith(
+        '507f1f77bcf86cd799439011',
+      );
     });
   });
 
   describe('getOrderStats', () => {
     it('should return order statistics', async () => {
       const result = await service.getOrderStats();
-      
+
       expect(mockOrderModel.aggregate).toHaveBeenCalled();
       expect(result).toBeDefined();
     });
@@ -238,21 +257,27 @@ describe('OrdersService', () => {
 
   describe('getOrdersByVendor', () => {
     it('should return orders for a specific vendor', async () => {
-      const result = await service.getOrdersByVendor('507f1f77bcf86cd799439012');
-      
-      expect(mockOrderModel.find).toHaveBeenCalledWith({ vendorId: expect.any(Object) });
+      const result = await service.getOrdersByVendor(
+        '507f1f77bcf86cd799439012',
+      );
+
+      expect(mockOrderModel.find).toHaveBeenCalledWith({
+        vendorId: expect.any(Object),
+      });
       expect(result).toBeDefined();
     });
   });
 
   describe('getOrdersBySupplier', () => {
     it('should return orders for a specific supplier', async () => {
-      const result = await service.getOrdersBySupplier('507f1f77bcf86cd799439013');
-      
-      expect(mockOrderModel.find).toHaveBeenCalledWith({ supplierId: expect.any(Object) });
+      const result = await service.getOrdersBySupplier(
+        '507f1f77bcf86cd799439013',
+      );
+
+      expect(mockOrderModel.find).toHaveBeenCalledWith({
+        supplierId: expect.any(Object),
+      });
       expect(result).toBeDefined();
     });
   });
-
-
 });

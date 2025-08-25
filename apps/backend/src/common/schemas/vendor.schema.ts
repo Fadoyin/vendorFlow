@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { BaseDocument, BaseSchema } from './base.schema';
 
 export enum VendorStatus {
@@ -205,7 +205,7 @@ VendorSchema.index({ tenantId: 1, 'performance.overallScore': -1 });
 VendorSchema.index({ 'performance.lastOrderDate': -1 });
 
 // Virtual for full address
-VendorSchema.virtual('fullAddress').get(function() {
+VendorSchema.virtual('fullAddress').get(function () {
   const addr = this.address;
   return `${addr.street}, ${addr.city}, ${addr.state} ${addr.zipCode}, ${addr.country}`;
 });

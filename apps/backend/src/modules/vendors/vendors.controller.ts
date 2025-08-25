@@ -42,7 +42,11 @@ export class VendorsController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new vendor' })
-  @ApiResponse({ status: 201, description: 'Vendor created successfully', type: Vendor })
+  @ApiResponse({
+    status: 201,
+    description: 'Vendor created successfully',
+    type: Vendor,
+  })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 409, description: 'Vendor code already exists' })
   async create(
@@ -62,10 +66,22 @@ export class VendorsController {
   @ApiQuery({ name: 'page', required: false, description: 'Page number' })
   @ApiQuery({ name: 'limit', required: false, description: 'Items per page' })
   @ApiQuery({ name: 'search', required: false, description: 'Search term' })
-  @ApiQuery({ name: 'category', required: false, description: 'Filter by category' })
-  @ApiQuery({ name: 'status', required: false, description: 'Filter by status' })
+  @ApiQuery({
+    name: 'category',
+    required: false,
+    description: 'Filter by category',
+  })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    description: 'Filter by status',
+  })
   @ApiQuery({ name: 'sortBy', required: false, description: 'Sort field' })
-  @ApiQuery({ name: 'sortOrder', required: false, description: 'Sort order (asc/desc)' })
+  @ApiQuery({
+    name: 'sortOrder',
+    required: false,
+    description: 'Sort order (asc/desc)',
+  })
   async findAll(
     @Query() query: any,
     @Request() req: any,
@@ -75,26 +91,34 @@ export class VendorsController {
 
   @Get('stats')
   @ApiOperation({ summary: 'Get vendor statistics' })
-  @ApiResponse({ status: 200, description: 'Vendor stats retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Vendor stats retrieved successfully',
+  })
   async getStats(@Request() req: any): Promise<any> {
     return this.vendorsService.getVendorStats(req.tenantId);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a vendor by ID' })
-  @ApiResponse({ status: 200, description: 'Vendor retrieved successfully', type: Vendor })
+  @ApiResponse({
+    status: 200,
+    description: 'Vendor retrieved successfully',
+    type: Vendor,
+  })
   @ApiResponse({ status: 404, description: 'Vendor not found' })
   @ApiParam({ name: 'id', description: 'Vendor ID' })
-  async findOne(
-    @Param('id') id: string,
-    @Request() req: any,
-  ): Promise<Vendor> {
+  async findOne(@Param('id') id: string, @Request() req: any): Promise<Vendor> {
     return this.vendorsService.findOne(id, req.tenantId);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a vendor' })
-  @ApiResponse({ status: 200, description: 'Vendor updated successfully', type: Vendor })
+  @ApiResponse({
+    status: 200,
+    description: 'Vendor updated successfully',
+    type: Vendor,
+  })
   @ApiResponse({ status: 404, description: 'Vendor not found' })
   @ApiResponse({ status: 409, description: 'Vendor code conflict' })
   @ApiParam({ name: 'id', description: 'Vendor ID' })
@@ -115,12 +139,12 @@ export class VendorsController {
   @ApiOperation({ summary: 'Delete a vendor' })
   @ApiResponse({ status: 200, description: 'Vendor deleted successfully' })
   @ApiResponse({ status: 404, description: 'Vendor not found' })
-  @ApiResponse({ status: 400, description: 'Cannot delete vendor with active orders' })
+  @ApiResponse({
+    status: 400,
+    description: 'Cannot delete vendor with active orders',
+  })
   @ApiParam({ name: 'id', description: 'Vendor ID' })
-  async remove(
-    @Param('id') id: string,
-    @Request() req: any,
-  ): Promise<void> {
+  async remove(@Param('id') id: string, @Request() req: any): Promise<void> {
     return this.vendorsService.remove(id, req.tenantId, req.user.sub);
   }
 
@@ -166,12 +190,15 @@ export class VendorsController {
       new ParseFilePipe({
         validators: [
           new MaxFileSizeValidator({ maxSize: 10 * 1024 * 1024 }), // 10MB
-          new FileTypeValidator({ fileType: '.(pdf|doc|docx|xls|xlsx|jpg|jpeg|png)' }),
+          new FileTypeValidator({
+            fileType: '.(pdf|doc|docx|xls|xlsx|jpg|jpeg|png)',
+          }),
         ],
       }),
     )
     file: Express.Multer.File,
-    @Body() documentData: {
+    @Body()
+    documentData: {
       name: string;
       type: string;
       description?: string;
@@ -199,12 +226,21 @@ export class VendorsController {
     @Param('documentId') documentId: string,
     @Request() req: any,
   ): Promise<void> {
-    return this.vendorsService.deleteDocument(id, documentId, req.tenantId, req.user.sub);
+    return this.vendorsService.deleteDocument(
+      id,
+      documentId,
+      req.tenantId,
+      req.user.sub,
+    );
   }
 
   @Patch(':id/performance')
   @ApiOperation({ summary: 'Update vendor performance metrics' })
-  @ApiResponse({ status: 200, description: 'Performance updated successfully', type: Vendor })
+  @ApiResponse({
+    status: 200,
+    description: 'Performance updated successfully',
+    type: Vendor,
+  })
   @ApiResponse({ status: 404, description: 'Vendor not found' })
   @ApiParam({ name: 'id', description: 'Vendor ID' })
   async updatePerformance(

@@ -1,6 +1,21 @@
-import { IsString, IsEnum, IsOptional, IsNumber, IsEmail, IsArray, IsBoolean, Min, IsMongoId, IsObject } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  IsNumber,
+  IsEmail,
+  IsArray,
+  IsBoolean,
+  Min,
+  IsMongoId,
+  IsObject,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { PaymentStatus, PaymentMethod, PaymentType } from '../schemas/payment-transaction.schema';
+import {
+  PaymentStatus,
+  PaymentMethod,
+  PaymentType,
+} from '../schemas/payment-transaction.schema';
 
 export class BillingAddressDto {
   @ApiProperty({ description: 'Address line 1' })
@@ -34,7 +49,9 @@ export class CreatePaymentTransactionDto {
   @IsMongoId()
   vendorId: string;
 
-  @ApiPropertyOptional({ description: 'Subscription ID (if related to subscription)' })
+  @ApiPropertyOptional({
+    description: 'Subscription ID (if related to subscription)',
+  })
   @IsOptional()
   @IsMongoId()
   subscriptionId?: string;
@@ -56,7 +73,11 @@ export class CreatePaymentTransactionDto {
   @IsString()
   currency: string;
 
-  @ApiPropertyOptional({ enum: PaymentStatus, description: 'Payment status', default: PaymentStatus.PENDING })
+  @ApiPropertyOptional({
+    enum: PaymentStatus,
+    description: 'Payment status',
+    default: PaymentStatus.PENDING,
+  })
   @IsOptional()
   @IsEnum(PaymentStatus)
   status?: PaymentStatus;

@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { User, UserRole } from '../../common/schemas/user.schema';
@@ -30,7 +35,10 @@ export class UsersService {
     // Hash password if provided
     if (createUserDto.password) {
       const saltRounds = 10;
-      createUserDto.password = await bcrypt.hash(createUserDto.password, saltRounds);
+      createUserDto.password = await bcrypt.hash(
+        createUserDto.password,
+        saltRounds,
+      );
     }
 
     // Create user with tenant context
@@ -46,9 +54,9 @@ export class UsersService {
 
   async findAll(tenantId: string, query: any = {}): Promise<User[]> {
     const { page = 1, limit = 10, search, role, isActive } = query;
-    
+
     const filter: any = { tenantId };
-    
+
     if (search) {
       filter.$or = [
         { firstName: { $regex: search, $options: 'i' } },
@@ -56,12 +64,12 @@ export class UsersService {
         { email: { $regex: search, $options: 'i' } },
       ];
     }
-    
+
     if (role) filter.role = role;
     if (isActive !== undefined) filter.isActive = isActive === 'true';
 
     const skip = (page - 1) * limit;
-    
+
     return this.userModel
       .find(filter)
       .select('-password')
@@ -87,7 +95,11 @@ export class UsersService {
     return user;
   }
 
-  async update(id: string, updateUserDto: UpdateUserDto, tenantId: string): Promise<User> {
+  async update(
+    id: string,
+    updateUserDto: UpdateUserDto,
+    tenantId: string,
+  ): Promise<User> {
     // Verify user belongs to tenant
     const user = await this.userModel.findOne({ _id: id, tenantId }).exec();
     if (!user) {
@@ -97,7 +109,10 @@ export class UsersService {
     // Hash password if provided
     if (updateUserDto.password) {
       const saltRounds = 10;
-      updateUserDto.password = await bcrypt.hash(updateUserDto.password, saltRounds);
+      updateUserDto.password = await bcrypt.hash(
+        updateUserDto.password,
+        saltRounds,
+      );
     }
 
     // Update user
@@ -123,7 +138,7 @@ export class UsersService {
         role: 'Admin',
         isActive: true,
       });
-      
+
       if (adminCount <= 1) {
         throw new BadRequestException('Cannot delete the last admin user');
       }
@@ -133,9 +148,11 @@ export class UsersService {
   }
 
   async updateLastLogin(id: string): Promise<void> {
-    await this.userModel.findByIdAndUpdate(id, {
-      lastLoginAt: new Date(),
-    }).exec();
+    await this.userModel
+      .findByIdAndUpdate(id, {
+        lastLoginAt: new Date(),
+      })
+      .exec();
   }
 
   async getUsersCount(tenantId: string): Promise<number> {
@@ -173,7 +190,11 @@ export class UsersService {
       .exec();
   }
 
-  async updateProfilePicture(id: string, file: Express.Multer.File, tenantId: string): Promise<string> {
+  async updateProfilePicture(
+    id: string,
+    file: Express.Multer.File,
+    tenantId: string,
+  ): Promise<string> {
     const user = await this.userModel.findOne({ _id: id, tenantId }).exec();
     if (!user) {
       throw new NotFoundException('User not found');
@@ -191,7 +212,12 @@ export class UsersService {
     return url.url;
   }
 
-  async changePassword(id: string, oldPassword: string, newPassword: string, tenantId: string): Promise<void> {
+  async changePassword(
+    id: string,
+    oldPassword: string,
+    newPassword: string,
+    tenantId: string,
+  ): Promise<void> {
     const user = await this.userModel.findOne({ _id: id, tenantId }).exec();
     if (!user) {
       throw new NotFoundException('User not found');

@@ -16,7 +16,14 @@ import {
   FileTypeValidator,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes, ApiBody } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiConsumes,
+  ApiBody,
+} from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -52,7 +59,10 @@ export class UsersController {
 
   @Get('count')
   @ApiOperation({ summary: 'Get total user count' })
-  @ApiResponse({ status: 200, description: 'User count retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'User count retrieved successfully',
+  })
   getCount(@Request() req) {
     return this.usersService.getUsersCount(req.tenantId);
   }
@@ -76,7 +86,11 @@ export class UsersController {
   @ApiOperation({ summary: 'Update user' })
   @ApiResponse({ status: 200, description: 'User updated successfully' })
   @ApiResponse({ status: 404, description: 'User not found' })
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto, @Request() req) {
+  update(
+    @Param('id') id: string,
+    @Body() updateUserDto: UpdateUserDto,
+    @Request() req,
+  ) {
     return this.usersService.update(id, updateUserDto, req.tenantId);
   }
 
@@ -121,7 +135,10 @@ export class UsersController {
       },
     },
   })
-  @ApiResponse({ status: 200, description: 'Profile picture uploaded successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Profile picture uploaded successfully',
+  })
   uploadProfilePicture(
     @Param('id') id: string,
     @UploadedFile(
@@ -147,7 +164,12 @@ export class UsersController {
     @Body() body: { oldPassword: string; newPassword: string },
     @Request() req,
   ) {
-    return this.usersService.changePassword(id, body.oldPassword, body.newPassword, req.tenantId);
+    return this.usersService.changePassword(
+      id,
+      body.oldPassword,
+      body.newPassword,
+      req.tenantId,
+    );
   }
 
   @Post('reset-password')

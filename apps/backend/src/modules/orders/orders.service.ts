@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Logger,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Order, OrderStatus, OrderItem } from '@/common/schemas/order.schema';
@@ -9,9 +14,7 @@ import { UpdateOrderDto } from './dto/update-order.dto';
 export class OrdersService {
   private readonly logger = new Logger(OrdersService.name);
 
-  constructor(
-    @InjectModel(Order.name) private orderModel: Model<Order>,
-  ) {}
+  constructor(@InjectModel(Order.name) private orderModel: Model<Order>) {}
 
   async create(createOrderDto: CreateOrderDto, userId: string): Promise<Order> {
     try {
@@ -21,20 +24,23 @@ export class OrdersService {
       });
 
       if (existingOrder) {
-        throw new BadRequestException(`Order with ID ${createOrderDto.orderId} already exists`);
+        throw new BadRequestException(
+          `Order with ID ${createOrderDto.orderId} already exists`,
+        );
       }
 
       // Calculate totals
-      const items = createOrderDto.items.map(item => ({
+      const items = createOrderDto.items.map((item) => ({
         ...item,
         itemId: new Types.ObjectId(item.itemId),
         totalPrice: item.quantity * item.unitPrice,
       }));
 
       const subtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
-      const totalAmount = subtotal + 
-        (createOrderDto.taxAmount || 0) + 
-        (createOrderDto.shippingCost || 0) - 
+      const totalAmount =
+        subtotal +
+        (createOrderDto.taxAmount || 0) +
+        (createOrderDto.shippingCost || 0) -
         (createOrderDto.discountAmount || 0);
 
       // Set default values
@@ -52,13 +58,17 @@ export class OrdersService {
         isUrgent: createOrderDto.isUrgent || false,
         requiresApproval: createOrderDto.requiresApproval || false,
         orderDate: new Date(createOrderDto.orderDate),
-        expectedDeliveryDate: createOrderDto.expectedDeliveryDate ? new Date(createOrderDto.expectedDeliveryDate) : undefined,
-        statusHistory: [{
-          status: OrderStatus.PLACED,
-          timestamp: new Date(),
-          updatedBy: new Types.ObjectId(userId),
-          notes: 'Order created',
-        }],
+        expectedDeliveryDate: createOrderDto.expectedDeliveryDate
+          ? new Date(createOrderDto.expectedDeliveryDate)
+          : undefined,
+        statusHistory: [
+          {
+            status: OrderStatus.PLACED,
+            timestamp: new Date(),
+            updatedBy: new Types.ObjectId(userId),
+            notes: 'Order created',
+          },
+        ],
         lastStatusUpdate: new Date(),
       };
 
@@ -75,11 +85,11 @@ export class OrdersService {
 
   async findAll(query: any = {}): Promise<Order[]> {
     try {
-      const { 
-        page = 1, 
-        limit = 10, 
-        search, 
-        status, 
+      const {
+        page = 1,
+        limit = 10,
+        search,
+        status,
         vendorId,
         supplierId,
         priority,
@@ -87,12 +97,12 @@ export class OrdersService {
         startDate,
         endDate,
         sortBy = 'orderDate',
-        sortOrder = 'desc'
+        sortOrder = 'desc',
       } = query;
 
       // Build filter conditions
       const filter: any = {};
-      
+
       if (search) {
         filter.$or = [
           { orderId: { $regex: search, $options: 'i' } },
@@ -167,7 +177,7 @@ export class OrdersService {
         .populate('createdBy', 'firstName lastName email')
         .populate('approvedBy', 'firstName lastName email')
         .exec();
-      
+
       if (!order) {
         throw new NotFoundException(`Order with ID ${id} not found`);
       }
@@ -188,19 +198,25 @@ export class OrdersService {
         .populate('supplierId', 'supplierName supplierCode')
         .populate('createdBy', 'firstName lastName email')
         .exec();
-      
+
       if (!order) {
         throw new NotFoundException(`Order with ID ${orderId} not found`);
       }
 
       return order;
     } catch (error) {
-      this.logger.error(`Error retrieving order by ID ${orderId}: ${error.message}`);
+      this.logger.error(
+        `Error retrieving order by ID ${orderId}: ${error.message}`,
+      );
       throw error;
     }
   }
 
-  async update(id: string, updateOrderDto: UpdateOrderDto, userId: string): Promise<Order> {
+  async update(
+    id: string,
+    updateOrderDto: UpdateOrderDto,
+    userId: string,
+  ): Promise<Order> {
     try {
       if (!Types.ObjectId.isValid(id)) {
         throw new BadRequestException('Invalid order ID format');
@@ -214,7 +230,9 @@ export class OrdersService {
         });
 
         if (existingOrder) {
-          throw new BadRequestException(`Order with ID ${updateOrderDto.orderId} already exists`);
+          throw new BadRequestException(
+            `Order with ID ${updateOrderDto.orderId} already exists`,
+          );
         }
       }
 
@@ -223,16 +241,17 @@ export class OrdersService {
 
       // Recalculate totals if items are updated
       if (updateOrderDto.items) {
-        const items = updateOrderDto.items.map(item => ({
+        const items = updateOrderDto.items.map((item) => ({
           ...item,
           itemId: new Types.ObjectId(item.itemId),
           totalPrice: item.quantity * item.unitPrice,
         }));
 
         const subtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
-        const totalAmount = subtotal + 
-          (updateOrderDto.taxAmount || 0) + 
-          (updateOrderDto.shippingCost || 0) - 
+        const totalAmount =
+          subtotal +
+          (updateOrderDto.taxAmount || 0) +
+          (updateOrderDto.shippingCost || 0) -
           (updateOrderDto.discountAmount || 0);
 
         updateData.items = items;
@@ -267,7 +286,12 @@ export class OrdersService {
     }
   }
 
-  async updateStatus(id: string, newStatus: OrderStatus, userId: string, notes?: string): Promise<Order> {
+  async updateStatus(
+    id: string,
+    newStatus: OrderStatus,
+    userId: string,
+    notes?: string,
+  ): Promise<Order> {
     try {
       if (!Types.ObjectId.isValid(id)) {
         throw new BadRequestException('Invalid order ID format');
@@ -281,7 +305,9 @@ export class OrdersService {
       // Validate status transition
       const validTransitions = this.getValidStatusTransitions(order.status);
       if (!validTransitions.includes(newStatus)) {
-        throw new BadRequestException(`Invalid status transition from ${order.status} to ${newStatus}`);
+        throw new BadRequestException(
+          `Invalid status transition from ${order.status} to ${newStatus}`,
+        );
       }
 
       // Update status and related fields
@@ -329,7 +355,9 @@ export class OrdersService {
         .populate('createdBy', 'firstName lastName email')
         .exec();
 
-      this.logger.log(`Order status updated: ${updatedOrder.orderId} -> ${newStatus}`);
+      this.logger.log(
+        `Order status updated: ${updatedOrder.orderId} -> ${newStatus}`,
+      );
       return updatedOrder;
     } catch (error) {
       this.logger.error(`Error updating order status ${id}: ${error.message}`);
@@ -344,14 +372,19 @@ export class OrdersService {
       }
 
       const order = await this.orderModel.findById(id).exec();
-      
+
       if (!order) {
         throw new NotFoundException(`Order with ID ${id} not found`);
       }
 
       // Check if order can be deleted
-      if (order.status !== OrderStatus.PLACED && order.status !== OrderStatus.CANCELLED) {
-        throw new BadRequestException(`Cannot delete order with status ${order.status}`);
+      if (
+        order.status !== OrderStatus.PLACED &&
+        order.status !== OrderStatus.CANCELLED
+      ) {
+        throw new BadRequestException(
+          `Cannot delete order with status ${order.status}`,
+        );
       }
 
       await this.orderModel.findByIdAndDelete(id).exec();
@@ -371,13 +404,39 @@ export class OrdersService {
             totalOrders: { $sum: 1 },
             totalValue: { $sum: '$totalAmount' },
             averageOrderValue: { $avg: '$totalAmount' },
-            pendingOrders: { $sum: { $cond: [{ $eq: ['$status', OrderStatus.PLACED] }, 1, 0] } },
-            confirmedOrders: { $sum: { $cond: [{ $eq: ['$status', OrderStatus.CONFIRMED] }, 1, 0] } },
-            dispatchedOrders: { $sum: { $cond: [{ $eq: ['$status', OrderStatus.DISPATCHED] }, 1, 0] } },
-            enrouteOrders: { $sum: { $cond: [{ $eq: ['$status', OrderStatus.ENROUTE] }, 1, 0] } },
-            arrivedOrders: { $sum: { $cond: [{ $eq: ['$status', OrderStatus.ARRIVED] }, 1, 0] } },
-            rejectedOrders: { $sum: { $cond: [{ $eq: ['$status', OrderStatus.REJECTED] }, 1, 0] } },
-            cancelledOrders: { $sum: { $cond: [{ $eq: ['$status', OrderStatus.CANCELLED] }, 1, 0] } },
+            pendingOrders: {
+              $sum: { $cond: [{ $eq: ['$status', OrderStatus.PLACED] }, 1, 0] },
+            },
+            confirmedOrders: {
+              $sum: {
+                $cond: [{ $eq: ['$status', OrderStatus.CONFIRMED] }, 1, 0],
+              },
+            },
+            dispatchedOrders: {
+              $sum: {
+                $cond: [{ $eq: ['$status', OrderStatus.DISPATCHED] }, 1, 0],
+              },
+            },
+            enrouteOrders: {
+              $sum: {
+                $cond: [{ $eq: ['$status', OrderStatus.ENROUTE] }, 1, 0],
+              },
+            },
+            arrivedOrders: {
+              $sum: {
+                $cond: [{ $eq: ['$status', OrderStatus.ARRIVED] }, 1, 0],
+              },
+            },
+            rejectedOrders: {
+              $sum: {
+                $cond: [{ $eq: ['$status', OrderStatus.REJECTED] }, 1, 0],
+              },
+            },
+            cancelledOrders: {
+              $sum: {
+                $cond: [{ $eq: ['$status', OrderStatus.CANCELLED] }, 1, 0],
+              },
+            },
             urgentOrders: { $sum: { $cond: ['$isUrgent', 1, 0] } },
           },
         },
@@ -429,10 +488,14 @@ export class OrdersService {
         .sort({ orderDate: -1 })
         .exec();
 
-      this.logger.log(`Retrieved ${orders.length} orders for vendor: ${vendorId}`);
+      this.logger.log(
+        `Retrieved ${orders.length} orders for vendor: ${vendorId}`,
+      );
       return orders;
     } catch (error) {
-      this.logger.error(`Error retrieving orders by vendor ${vendorId}: ${error.message}`);
+      this.logger.error(
+        `Error retrieving orders by vendor ${vendorId}: ${error.message}`,
+      );
       throw error;
     }
   }
@@ -449,17 +512,25 @@ export class OrdersService {
         .sort({ orderDate: -1 })
         .exec();
 
-      this.logger.log(`Retrieved ${orders.length} orders for supplier: ${supplierId}`);
+      this.logger.log(
+        `Retrieved ${orders.length} orders for supplier: ${supplierId}`,
+      );
       return orders;
     } catch (error) {
-      this.logger.error(`Error retrieving orders by supplier ${supplierId}: ${error.message}`);
+      this.logger.error(
+        `Error retrieving orders by supplier ${supplierId}: ${error.message}`,
+      );
       throw error;
     }
   }
 
   private getValidStatusTransitions(currentStatus: OrderStatus): OrderStatus[] {
     const transitions: Record<OrderStatus, OrderStatus[]> = {
-      [OrderStatus.PLACED]: [OrderStatus.CONFIRMED, OrderStatus.REJECTED, OrderStatus.CANCELLED],
+      [OrderStatus.PLACED]: [
+        OrderStatus.CONFIRMED,
+        OrderStatus.REJECTED,
+        OrderStatus.CANCELLED,
+      ],
       [OrderStatus.CONFIRMED]: [OrderStatus.DISPATCHED, OrderStatus.CANCELLED],
       [OrderStatus.DISPATCHED]: [OrderStatus.ENROUTE, OrderStatus.CANCELLED],
       [OrderStatus.ENROUTE]: [OrderStatus.ARRIVED, OrderStatus.CANCELLED],

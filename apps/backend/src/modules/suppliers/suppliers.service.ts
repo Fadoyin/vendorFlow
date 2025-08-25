@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Logger,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Supplier } from '../../common/schemas/supplier.schema';
@@ -21,14 +26,19 @@ export class SuppliersService {
       });
 
       if (existingSupplier) {
-        throw new BadRequestException(`Supplier with code ${createSupplierDto.supplierCode} already exists`);
+        throw new BadRequestException(
+          `Supplier with code ${createSupplierDto.supplierCode} already exists`,
+        );
       }
 
       // Set default values
       const supplierData = {
         ...createSupplierDto,
         status: createSupplierDto.status || 'active',
-        isActive: createSupplierDto.isActive !== undefined ? createSupplierDto.isActive : true,
+        isActive:
+          createSupplierDto.isActive !== undefined
+            ? createSupplierDto.isActive
+            : true,
         totalOrders: 0,
         totalSpent: 0,
         rating: createSupplierDto.rating || 0,
@@ -39,7 +49,9 @@ export class SuppliersService {
       const createdSupplier = new this.supplierModel(supplierData);
       const savedSupplier = await createdSupplier.save();
 
-      this.logger.log(`Supplier created successfully: ${savedSupplier.supplierCode}`);
+      this.logger.log(
+        `Supplier created successfully: ${savedSupplier.supplierCode}`,
+      );
       return savedSupplier;
     } catch (error) {
       this.logger.error(`Error creating supplier: ${error.message}`);
@@ -49,20 +61,20 @@ export class SuppliersService {
 
   async findAll(query: any = {}): Promise<Supplier[]> {
     try {
-      const { 
-        page = 1, 
-        limit = 10, 
-        search, 
-        category, 
-        status, 
+      const {
+        page = 1,
+        limit = 10,
+        search,
+        category,
+        status,
         isActive,
         sortBy = 'supplierName',
-        sortOrder = 'asc'
+        sortOrder = 'asc',
       } = query;
 
       // Build filter conditions
       const filter: any = {};
-      
+
       if (search) {
         filter.$or = [
           { supplierName: { $regex: search, $options: 'i' } },
@@ -110,7 +122,7 @@ export class SuppliersService {
       }
 
       const supplier = await this.supplierModel.findById(id).exec();
-      
+
       if (!supplier) {
         throw new NotFoundException(`Supplier with ID ${id} not found`);
       }
@@ -125,20 +137,29 @@ export class SuppliersService {
 
   async findByCode(supplierCode: string): Promise<Supplier> {
     try {
-      const supplier = await this.supplierModel.findOne({ supplierCode }).exec();
-      
+      const supplier = await this.supplierModel
+        .findOne({ supplierCode })
+        .exec();
+
       if (!supplier) {
-        throw new NotFoundException(`Supplier with code ${supplierCode} not found`);
+        throw new NotFoundException(
+          `Supplier with code ${supplierCode} not found`,
+        );
       }
 
       return supplier;
     } catch (error) {
-      this.logger.error(`Error retrieving supplier by code ${supplierCode}: ${error.message}`);
+      this.logger.error(
+        `Error retrieving supplier by code ${supplierCode}: ${error.message}`,
+      );
       throw error;
     }
   }
 
-  async update(id: string, updateSupplierDto: UpdateSupplierDto): Promise<Supplier> {
+  async update(
+    id: string,
+    updateSupplierDto: UpdateSupplierDto,
+  ): Promise<Supplier> {
     try {
       if (!Types.ObjectId.isValid(id)) {
         throw new BadRequestException('Invalid supplier ID format');
@@ -152,19 +173,26 @@ export class SuppliersService {
         });
 
         if (existingSupplier) {
-          throw new BadRequestException(`Supplier with code ${updateSupplierDto.supplierCode} already exists`);
+          throw new BadRequestException(
+            `Supplier with code ${updateSupplierDto.supplierCode} already exists`,
+          );
         }
       }
 
       const updatedSupplier = await this.supplierModel
-        .findByIdAndUpdate(id, updateSupplierDto, { new: true, runValidators: true })
+        .findByIdAndUpdate(id, updateSupplierDto, {
+          new: true,
+          runValidators: true,
+        })
         .exec();
 
       if (!updatedSupplier) {
         throw new NotFoundException(`Supplier with ID ${id} not found`);
       }
 
-      this.logger.log(`Supplier updated successfully: ${updatedSupplier.supplierCode}`);
+      this.logger.log(
+        `Supplier updated successfully: ${updatedSupplier.supplierCode}`,
+      );
       return updatedSupplier;
     } catch (error) {
       this.logger.error(`Error updating supplier ${id}: ${error.message}`);
@@ -179,7 +207,7 @@ export class SuppliersService {
       }
 
       const supplier = await this.supplierModel.findById(id).exec();
-      
+
       if (!supplier) {
         throw new NotFoundException(`Supplier with ID ${id} not found`);
       }
@@ -187,7 +215,9 @@ export class SuppliersService {
       // Check if supplier has associated data
       if (supplier.totalOrders > 0 || supplier.totalSpent > 0) {
         // Soft delete instead of hard delete
-        await this.supplierModel.findByIdAndUpdate(id, { isActive: false }).exec();
+        await this.supplierModel
+          .findByIdAndUpdate(id, { isActive: false })
+          .exec();
         this.logger.log(`Supplier soft deleted: ${supplier.supplierCode}`);
       } else {
         // Hard delete if no associated data
@@ -239,7 +269,12 @@ export class SuppliersService {
     }
   }
 
-  async updateSupplierRating(id: string, rating: number, qualityRating?: number, reliabilityScore?: number): Promise<Supplier> {
+  async updateSupplierRating(
+    id: string,
+    rating: number,
+    qualityRating?: number,
+    reliabilityScore?: number,
+  ): Promise<Supplier> {
     try {
       if (!Types.ObjectId.isValid(id)) {
         throw new BadRequestException('Invalid supplier ID format');
@@ -250,17 +285,21 @@ export class SuppliersService {
       }
 
       const updateData: any = { rating };
-      
+
       if (qualityRating !== undefined) {
         if (qualityRating < 0 || qualityRating > 5) {
-          throw new BadRequestException('Quality rating must be between 0 and 5');
+          throw new BadRequestException(
+            'Quality rating must be between 0 and 5',
+          );
         }
         updateData.qualityRating = qualityRating;
       }
 
       if (reliabilityScore !== undefined) {
         if (reliabilityScore < 0 || reliabilityScore > 5) {
-          throw new BadRequestException('Reliability score must be between 0 and 5');
+          throw new BadRequestException(
+            'Reliability score must be between 0 and 5',
+          );
         }
         updateData.reliabilityScore = reliabilityScore;
       }
@@ -273,10 +312,14 @@ export class SuppliersService {
         throw new NotFoundException(`Supplier with ID ${id} not found`);
       }
 
-      this.logger.log(`Supplier rating updated: ${updatedSupplier.supplierCode}`);
+      this.logger.log(
+        `Supplier rating updated: ${updatedSupplier.supplierCode}`,
+      );
       return updatedSupplier;
     } catch (error) {
-      this.logger.error(`Error updating supplier rating ${id}: ${error.message}`);
+      this.logger.error(
+        `Error updating supplier rating ${id}: ${error.message}`,
+      );
       throw error;
     }
   }
@@ -288,10 +331,14 @@ export class SuppliersService {
         .sort({ rating: -1, supplierName: 1 })
         .exec();
 
-      this.logger.log(`Retrieved ${suppliers.length} suppliers for category: ${category}`);
+      this.logger.log(
+        `Retrieved ${suppliers.length} suppliers for category: ${category}`,
+      );
       return suppliers;
     } catch (error) {
-      this.logger.error(`Error retrieving suppliers by category ${category}: ${error.message}`);
+      this.logger.error(
+        `Error retrieving suppliers by category ${category}: ${error.message}`,
+      );
       throw error;
     }
   }
@@ -312,7 +359,9 @@ export class SuppliersService {
         .limit(20)
         .exec();
 
-      this.logger.log(`Search results for "${searchTerm}": ${suppliers.length} suppliers`);
+      this.logger.log(
+        `Search results for "${searchTerm}": ${suppliers.length} suppliers`,
+      );
       return suppliers;
     } catch (error) {
       this.logger.error(`Error searching suppliers: ${error.message}`);

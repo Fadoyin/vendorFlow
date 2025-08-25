@@ -15,7 +15,7 @@ export class AwsService {
     // Initialize with default values, will be configured on first use
     this.region = 'us-east-1';
     this.bucketName = 'vendor-management-documents';
-    
+
     // Initialize AWS services with default config
     this.s3 = new AWS.S3();
     this.cognito = new AWS.CognitoIdentityServiceProvider();
@@ -24,13 +24,18 @@ export class AwsService {
   private initializeAwsConfig() {
     if (!this.s3 || !this.cognito) {
       this.region = this.configService.get<string>('AWS_REGION', 'us-east-1');
-      this.bucketName = this.configService.get<string>('S3_BUCKET_NAME', 'vendor-management-documents');
+      this.bucketName = this.configService.get<string>(
+        'S3_BUCKET_NAME',
+        'vendor-management-documents',
+      );
 
       // Configure AWS SDK
       AWS.config.update({
         region: this.region,
         accessKeyId: this.configService.get<string>('AWS_ACCESS_KEY_ID'),
-        secretAccessKey: this.configService.get<string>('AWS_SECRET_ACCESS_KEY'),
+        secretAccessKey: this.configService.get<string>(
+          'AWS_SECRET_ACCESS_KEY',
+        ),
       });
     }
   }
@@ -43,9 +48,9 @@ export class AwsService {
   ): Promise<{ key: string; url: string }> {
     try {
       this.initializeAwsConfig();
-      
+
       const key = `${folder}/${uuidv4()}-${file.originalname}`;
-      
+
       const uploadParams: AWS.S3.PutObjectRequest = {
         Bucket: this.bucketName,
         Key: key,
@@ -56,9 +61,9 @@ export class AwsService {
       };
 
       const result = await this.s3.upload(uploadParams).promise();
-      
+
       this.logger.log(`File uploaded successfully: ${key}`);
-      
+
       return {
         key: result.Key,
         url: result.Location,
@@ -84,7 +89,7 @@ export class AwsService {
     }
   }
 
-  async getSignedUrl(key: string, expiresIn: number = 3600): Promise<string> {
+  async getSignedUrl(key: string, _expiresIn: number = 3600): Promise<string> {
     try {
       const params: AWS.S3.GetObjectRequest = {
         Bucket: this.bucketName,
@@ -153,16 +158,19 @@ export class AwsService {
   }): Promise<any> {
     try {
       const userPoolId = this.configService.get<string>('COGNITO_USER_POOL_ID');
-      const params: AWS.CognitoIdentityServiceProvider.AdminCreateUserRequest = {
-        UserPoolId: userPoolId,
-        Username: userData.email,
-        UserAttributes: Object.entries(userData.attributes).map(([key, value]) => ({
-          Name: key,
-          Value: value,
-        })),
-        TemporaryPassword: userData.password,
-        MessageAction: 'SUPPRESS',
-      };
+      const params: AWS.CognitoIdentityServiceProvider.AdminCreateUserRequest =
+        {
+          UserPoolId: userPoolId,
+          Username: userData.email,
+          UserAttributes: Object.entries(userData.attributes).map(
+            ([key, value]) => ({
+              Name: key,
+              Value: value,
+            }),
+          ),
+          TemporaryPassword: userData.password,
+          MessageAction: 'SUPPRESS',
+        };
 
       const result = await this.cognito.adminCreateUser(params).promise();
       return result;
@@ -172,17 +180,21 @@ export class AwsService {
     }
   }
 
-  async updateUserAttributes(sub: string, attributes: Record<string, string>): Promise<void> {
+  async updateUserAttributes(
+    sub: string,
+    attributes: Record<string, string>,
+  ): Promise<void> {
     try {
       const userPoolId = this.configService.get<string>('COGNITO_USER_POOL_ID');
-      const params: AWS.CognitoIdentityServiceProvider.AdminUpdateUserAttributesRequest = {
-        UserPoolId: userPoolId,
-        Username: sub,
-        UserAttributes: Object.entries(attributes).map(([key, value]) => ({
-          Name: key,
-          Value: value,
-        })),
-      };
+      const params: AWS.CognitoIdentityServiceProvider.AdminUpdateUserAttributesRequest =
+        {
+          UserPoolId: userPoolId,
+          Username: sub,
+          UserAttributes: Object.entries(attributes).map(([key, value]) => ({
+            Name: key,
+            Value: value,
+          })),
+        };
 
       await this.cognito.adminUpdateUserAttributes(params).promise();
       this.logger.log(`User attributes updated successfully: ${sub}`);
@@ -195,10 +207,11 @@ export class AwsService {
   async deleteUser(sub: string): Promise<void> {
     try {
       const userPoolId = this.configService.get<string>('COGNITO_USER_POOL_ID');
-      const params: AWS.CognitoIdentityServiceProvider.AdminDeleteUserRequest = {
-        UserPoolId: userPoolId,
-        Username: sub,
-      };
+      const params: AWS.CognitoIdentityServiceProvider.AdminDeleteUserRequest =
+        {
+          UserPoolId: userPoolId,
+          Username: sub,
+        };
 
       await this.cognito.adminDeleteUser(params).promise();
       this.logger.log(`User deleted successfully: ${sub}`);
@@ -231,8 +244,12 @@ export class AwsService {
       const result = await this.s3.createPresignedPost(params);
       return result;
     } catch (error) {
-      this.logger.error(`Error generating presigned POST URL: ${error.message}`);
-      throw new Error(`Failed to generate presigned POST URL: ${error.message}`);
+      this.logger.error(
+        `Error generating presigned POST URL: ${error.message}`,
+      );
+      throw new Error(
+        `Failed to generate presigned POST URL: ${error.message}`,
+      );
     }
   }
 
@@ -246,7 +263,9 @@ export class AwsService {
       };
 
       await this.s3.copyObject(params).promise();
-      this.logger.log(`File copied successfully: ${sourceKey} -> ${destinationKey}`);
+      this.logger.log(
+        `File copied successfully: ${sourceKey} -> ${destinationKey}`,
+      );
     } catch (error) {
       this.logger.error(`Error copying file: ${error.message}`);
       throw new Error(`Failed to copy file: ${error.message}`);

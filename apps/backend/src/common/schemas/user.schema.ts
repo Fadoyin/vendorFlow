@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { BaseDocument, BaseSchema } from './base.schema';
 
 export enum UserRole {
@@ -92,7 +92,7 @@ UserSchema.index({ tenantId: 1, status: 1 });
 UserSchema.index({ cognitoSub: 1 });
 
 // Virtual for full name
-UserSchema.virtual('fullName').get(function() {
+UserSchema.virtual('fullName').get(function () {
   return `${this.firstName} ${this.lastName}`;
 });
 

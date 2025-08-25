@@ -1,17 +1,37 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsNumber, IsDateString, IsOptional, IsString, IsArray, Min, Max, IsObject } from 'class-validator';
+import {
+  IsEnum,
+  IsNumber,
+  IsDateString,
+  IsOptional,
+  IsString,
+  IsArray,
+  Min,
+  Max,
+  IsObject,
+} from 'class-validator';
 import { ForecastType, ForecastModel } from '../schemas/forecast.schema';
 
 export class CreateForecastDto {
-  @ApiProperty({ description: 'Type of forecast to generate', enum: ForecastType })
+  @ApiProperty({
+    description: 'Type of forecast to generate',
+    enum: ForecastType,
+  })
   @IsEnum(ForecastType)
   type: ForecastType;
 
-  @ApiProperty({ description: 'ML model to use for forecasting', enum: ForecastModel })
+  @ApiProperty({
+    description: 'ML model to use for forecasting',
+    enum: ForecastModel,
+  })
   @IsEnum(ForecastModel)
   forecastModel: ForecastModel;
 
-  @ApiProperty({ description: 'Forecast period in days', minimum: 1, maximum: 365 })
+  @ApiProperty({
+    description: 'Forecast period in days',
+    minimum: 1,
+    maximum: 365,
+  })
   @IsNumber()
   @Min(1)
   @Max(365)
@@ -25,7 +45,11 @@ export class CreateForecastDto {
   @IsDateString()
   endDate: string;
 
-  @ApiProperty({ description: 'Confidence level percentage', minimum: 0, maximum: 100 })
+  @ApiProperty({
+    description: 'Confidence level percentage',
+    minimum: 0,
+    maximum: 100,
+  })
   @IsNumber()
   @Min(0)
   @Max(100)

@@ -31,8 +31,11 @@ export class EmailService {
   }
 
   private async initializeTransporter() {
-    const emailProvider = this.configService.get<string>('EMAIL_PROVIDER', 'smtp');
-    
+    const emailProvider = this.configService.get<string>(
+      'EMAIL_PROVIDER',
+      'smtp',
+    );
+
     switch (emailProvider) {
       case 'aws-ses':
         this.transporter = nodemailer.createTransport({
@@ -45,7 +48,7 @@ export class EmailService {
           },
         });
         break;
-      
+
       case 'smtp':
       default:
         this.transporter = nodemailer.createTransport({
@@ -85,7 +88,10 @@ export class EmailService {
       }
 
       const mailOptions = {
-        from: this.configService.get<string>('EMAIL_FROM', 'noreply@vendor-management.com'),
+        from: this.configService.get<string>(
+          'EMAIL_FROM',
+          'noreply@vendor-management.com',
+        ),
         to: Array.isArray(options.to) ? options.to.join(',') : options.to,
         subject: options.subject,
         html: htmlContent,
@@ -94,10 +100,15 @@ export class EmailService {
       };
 
       const result = await this.transporter.sendMail(mailOptions);
-      this.logger.log(`Email sent successfully to ${options.to}: ${result.messageId}`);
+      this.logger.log(
+        `Email sent successfully to ${options.to}: ${result.messageId}`,
+      );
       return true;
     } catch (error) {
-      this.logger.error(`Failed to send email to ${options.to}:`, error.message);
+      this.logger.error(
+        `Failed to send email to ${options.to}:`,
+        error.message,
+      );
       return false;
     }
   }
@@ -106,7 +117,7 @@ export class EmailService {
     to: string,
     orderId: string,
     status: string,
-    orderDetails: any
+    orderDetails: any,
   ): Promise<boolean> {
     return await this.sendEmail({
       to,
@@ -125,7 +136,7 @@ export class EmailService {
     to: string,
     paymentId: string,
     amount: number,
-    status: string
+    status: string,
   ): Promise<boolean> {
     return await this.sendEmail({
       to,
@@ -144,7 +155,7 @@ export class EmailService {
     to: string,
     forecastId: string,
     forecastType: string,
-    forecastDetails: any
+    forecastDetails: any,
   ): Promise<boolean> {
     return await this.sendEmail({
       to,
@@ -166,15 +177,24 @@ export class EmailService {
       template: 'welcome',
       context: {
         userName,
-        loginUrl: this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000'),
-        supportEmail: this.configService.get<string>('SUPPORT_EMAIL', 'support@vendor-management.com'),
+        loginUrl: this.configService.get<string>(
+          'FRONTEND_URL',
+          'http://localhost:3000',
+        ),
+        supportEmail: this.configService.get<string>(
+          'SUPPORT_EMAIL',
+          'support@vendor-management.com',
+        ),
       },
     });
   }
 
-  async sendPasswordResetEmail(to: string, resetToken: string): Promise<boolean> {
+  async sendPasswordResetEmail(
+    to: string,
+    resetToken: string,
+  ): Promise<boolean> {
     const resetUrl = `${this.configService.get<string>('FRONTEND_URL', 'http://localhost:3000')}/reset-password?token=${resetToken}`;
-    
+
     return await this.sendEmail({
       to,
       subject: 'Password Reset Request',
@@ -194,7 +214,10 @@ export class EmailService {
       }
       return null;
     } catch (error) {
-      this.logger.error(`Failed to load template ${templateName}:`, error.message);
+      this.logger.error(
+        `Failed to load template ${templateName}:`,
+        error.message,
+      );
       return null;
     }
   }
@@ -211,7 +234,9 @@ export class EmailService {
       .trim();
   }
 
-  async sendBulkEmail(emails: EmailOptions[]): Promise<{ success: number; failed: number }> {
+  async sendBulkEmail(
+    emails: EmailOptions[],
+  ): Promise<{ success: number; failed: number }> {
     let success = 0;
     let failed = 0;
 

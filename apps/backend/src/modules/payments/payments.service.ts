@@ -1,8 +1,22 @@
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Logger,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Subscription, SubscriptionStatus, SubscriptionPlan } from './schemas/subscription.schema';
-import { PaymentTransaction, PaymentStatus, PaymentMethod, PaymentType } from './schemas/payment-transaction.schema';
+import {
+  Subscription,
+  SubscriptionStatus,
+  SubscriptionPlan,
+} from './schemas/subscription.schema';
+import {
+  PaymentTransaction,
+  PaymentStatus,
+  PaymentMethod,
+  PaymentType,
+} from './schemas/payment-transaction.schema';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
 import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
 import { CreatePaymentTransactionDto } from './dto/create-payment-transaction.dto';
@@ -13,12 +27,16 @@ export class PaymentsService {
   private readonly logger = new Logger(PaymentsService.name);
 
   constructor(
-    @InjectModel(Subscription.name) private subscriptionModel: Model<Subscription>,
-    @InjectModel(PaymentTransaction.name) private paymentTransactionModel: Model<PaymentTransaction>,
+    @InjectModel(Subscription.name)
+    private subscriptionModel: Model<Subscription>,
+    @InjectModel(PaymentTransaction.name)
+    private paymentTransactionModel: Model<PaymentTransaction>,
   ) {}
 
   // Basic subscription methods
-  async createSubscription(createSubscriptionDto: CreateSubscriptionDto): Promise<Subscription> {
+  async createSubscription(
+    createSubscriptionDto: CreateSubscriptionDto,
+  ): Promise<Subscription> {
     try {
       const subscriptionData = {
         ...createSubscriptionDto,
@@ -28,13 +46,18 @@ export class PaymentsService {
         totalPaid: 0,
         outstandingAmount: 0,
         isActive: true,
-        autoRenew: createSubscriptionDto.autoRenew !== undefined ? createSubscriptionDto.autoRenew : true,
+        autoRenew:
+          createSubscriptionDto.autoRenew !== undefined
+            ? createSubscriptionDto.autoRenew
+            : true,
       };
 
       const createdSubscription = new this.subscriptionModel(subscriptionData);
       const savedSubscription = await createdSubscription.save();
 
-      this.logger.log(`Subscription created successfully for vendor: ${savedSubscription.vendorId}`);
+      this.logger.log(
+        `Subscription created successfully for vendor: ${savedSubscription.vendorId}`,
+      );
       return savedSubscription;
     } catch (error) {
       this.logger.error(`Error creating subscription: ${error.message}`);
@@ -46,7 +69,7 @@ export class PaymentsService {
     try {
       const { page = 1, limit = 10, status, plan, vendorId } = query;
       const filter: any = {};
-      
+
       if (status) filter.status = status;
       if (plan) filter.plan = plan;
       if (vendorId) filter.vendorId = new Types.ObjectId(vendorId);
@@ -75,26 +98,34 @@ export class PaymentsService {
         .findById(id)
         .populate('vendorId', 'companyName vendorCode')
         .exec();
-      
+
       if (!subscription) {
         throw new NotFoundException(`Subscription with ID ${id} not found`);
       }
 
       return subscription;
     } catch (error) {
-      this.logger.error(`Error retrieving subscription ${id}: ${error.message}`);
+      this.logger.error(
+        `Error retrieving subscription ${id}: ${error.message}`,
+      );
       throw error;
     }
   }
 
-  async updateSubscription(id: string, updateSubscriptionDto: UpdateSubscriptionDto): Promise<Subscription> {
+  async updateSubscription(
+    id: string,
+    updateSubscriptionDto: UpdateSubscriptionDto,
+  ): Promise<Subscription> {
     try {
       if (!Types.ObjectId.isValid(id)) {
         throw new BadRequestException('Invalid subscription ID format');
       }
 
       const updatedSubscription = await this.subscriptionModel
-        .findByIdAndUpdate(id, updateSubscriptionDto, { new: true, runValidators: true })
+        .findByIdAndUpdate(id, updateSubscriptionDto, {
+          new: true,
+          runValidators: true,
+        })
         .populate('vendorId', 'companyName vendorCode')
         .exec();
 
@@ -124,20 +155,28 @@ export class PaymentsService {
   }
 
   // Basic payment transaction methods
-  async createPaymentTransaction(createPaymentTransactionDto: CreatePaymentTransactionDto): Promise<PaymentTransaction> {
+  async createPaymentTransaction(
+    createPaymentTransactionDto: CreatePaymentTransactionDto,
+  ): Promise<PaymentTransaction> {
     try {
       const transactionData = {
         ...createPaymentTransactionDto,
         vendorId: new Types.ObjectId(createPaymentTransactionDto.vendorId),
-        subscriptionId: createPaymentTransactionDto.subscriptionId ? new Types.ObjectId(createPaymentTransactionDto.subscriptionId) : undefined,
+        subscriptionId: createPaymentTransactionDto.subscriptionId
+          ? new Types.ObjectId(createPaymentTransactionDto.subscriptionId)
+          : undefined,
         status: createPaymentTransactionDto.status || PaymentStatus.PENDING,
         isActive: true,
       };
 
-      const createdTransaction = new this.paymentTransactionModel(transactionData);
+      const createdTransaction = new this.paymentTransactionModel(
+        transactionData,
+      );
       const savedTransaction = await createdTransaction.save();
 
-      this.logger.log(`Payment transaction created successfully: ${savedTransaction.transactionId}`);
+      this.logger.log(
+        `Payment transaction created successfully: ${savedTransaction.transactionId}`,
+      );
       return savedTransaction;
     } catch (error) {
       this.logger.error(`Error creating payment transaction: ${error.message}`);
@@ -145,11 +184,13 @@ export class PaymentsService {
     }
   }
 
-  async findAllPaymentTransactions(query: any = {}): Promise<PaymentTransaction[]> {
+  async findAllPaymentTransactions(
+    query: any = {},
+  ): Promise<PaymentTransaction[]> {
     try {
       const { page = 1, limit = 10, status, paymentType, vendorId } = query;
       const filter: any = {};
-      
+
       if (status) filter.status = status;
       if (paymentType) filter.paymentType = paymentType;
       if (vendorId) filter.vendorId = new Types.ObjectId(vendorId);
@@ -164,7 +205,9 @@ export class PaymentsService {
 
       return transactions;
     } catch (error) {
-      this.logger.error(`Error retrieving payment transactions: ${error.message}`);
+      this.logger.error(
+        `Error retrieving payment transactions: ${error.message}`,
+      );
       throw error;
     }
   }
@@ -180,37 +223,51 @@ export class PaymentsService {
         .populate('vendorId', 'companyName vendorCode')
         .populate('subscriptionId', 'plan status')
         .exec();
-      
+
       if (!transaction) {
-        throw new NotFoundException(`Payment transaction with ID ${id} not found`);
+        throw new NotFoundException(
+          `Payment transaction with ID ${id} not found`,
+        );
       }
 
       return transaction;
     } catch (error) {
-      this.logger.error(`Error retrieving payment transaction ${id}: ${error.message}`);
+      this.logger.error(
+        `Error retrieving payment transaction ${id}: ${error.message}`,
+      );
       throw error;
     }
   }
 
-  async updatePaymentTransaction(id: string, updatePaymentTransactionDto: UpdatePaymentTransactionDto): Promise<PaymentTransaction> {
+  async updatePaymentTransaction(
+    id: string,
+    updatePaymentTransactionDto: UpdatePaymentTransactionDto,
+  ): Promise<PaymentTransaction> {
     try {
       if (!Types.ObjectId.isValid(id)) {
         throw new BadRequestException('Invalid payment transaction ID format');
       }
 
       const updatedTransaction = await this.paymentTransactionModel
-        .findByIdAndUpdate(id, updatePaymentTransactionDto, { new: true, runValidators: true })
+        .findByIdAndUpdate(id, updatePaymentTransactionDto, {
+          new: true,
+          runValidators: true,
+        })
         .populate('vendorId', 'companyName vendorCode')
         .populate('subscriptionId', 'plan status')
         .exec();
 
       if (!updatedTransaction) {
-        throw new NotFoundException(`Payment transaction with ID ${id} not found`);
+        throw new NotFoundException(
+          `Payment transaction with ID ${id} not found`,
+        );
       }
 
       return updatedTransaction;
     } catch (error) {
-      this.logger.error(`Error updating payment transaction ${id}: ${error.message}`);
+      this.logger.error(
+        `Error updating payment transaction ${id}: ${error.message}`,
+      );
       throw error;
     }
   }
@@ -224,7 +281,9 @@ export class PaymentsService {
       await this.paymentTransactionModel.findByIdAndDelete(id).exec();
       this.logger.log(`Payment transaction removed successfully: ${id}`);
     } catch (error) {
-      this.logger.error(`Error removing payment transaction ${id}: ${error.message}`);
+      this.logger.error(
+        `Error removing payment transaction ${id}: ${error.message}`,
+      );
       throw error;
     }
   }
@@ -238,22 +297,28 @@ export class PaymentsService {
             _id: null,
             totalSubscriptions: { $sum: 1 },
             activeSubscriptions: {
-              $sum: { $cond: [{ $eq: ['$status', SubscriptionStatus.ACTIVE] }, 1, 0] }
+              $sum: {
+                $cond: [{ $eq: ['$status', SubscriptionStatus.ACTIVE] }, 1, 0],
+              },
             },
             totalRevenue: { $sum: '$monthlyPrice' },
-            averagePrice: { $avg: '$monthlyPrice' }
-          }
-        }
+            averagePrice: { $avg: '$monthlyPrice' },
+          },
+        },
       ]);
 
-      return stats[0] || {
-        totalSubscriptions: 0,
-        activeSubscriptions: 0,
-        totalRevenue: 0,
-        averagePrice: 0
-      };
+      return (
+        stats[0] || {
+          totalSubscriptions: 0,
+          activeSubscriptions: 0,
+          totalRevenue: 0,
+          averagePrice: 0,
+        }
+      );
     } catch (error) {
-      this.logger.error(`Error retrieving subscription stats: ${error.message}`);
+      this.logger.error(
+        `Error retrieving subscription stats: ${error.message}`,
+      );
       throw error;
     }
   }
@@ -266,20 +331,24 @@ export class PaymentsService {
             _id: null,
             totalTransactions: { $sum: 1 },
             successfulTransactions: {
-              $sum: { $cond: [{ $eq: ['$status', PaymentStatus.SUCCEEDED] }, 1, 0] }
+              $sum: {
+                $cond: [{ $eq: ['$status', PaymentStatus.SUCCEEDED] }, 1, 0],
+              },
             },
             totalAmount: { $sum: '$amount' },
-            averageAmount: { $avg: '$amount' }
-          }
-        }
+            averageAmount: { $avg: '$amount' },
+          },
+        },
       ]);
 
-      return stats[0] || {
-        totalTransactions: 0,
-        successfulTransactions: 0,
-        totalAmount: 0,
-        averageAmount: 0
-      };
+      return (
+        stats[0] || {
+          totalTransactions: 0,
+          successfulTransactions: 0,
+          totalAmount: 0,
+          averageAmount: 0,
+        }
+      );
     } catch (error) {
       this.logger.error(`Error retrieving payment stats: ${error.message}`);
       throw error;

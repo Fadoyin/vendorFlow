@@ -6,7 +6,7 @@ import { UsersService } from '../modules/users/users.service';
 
 async function seedData() {
   const app = await NestFactory.createApplicationContext(AppModule);
-  
+
   const inventoryService = app.get(InventoryService);
   const vendorsService = app.get(VendorsService);
   const usersService = app.get(UsersService);
@@ -30,12 +30,14 @@ async function seedData() {
         zipCode: '12345',
         country: 'USA',
       },
-      contacts: [{
-        name: 'John Smith',
-        email: 'john@freshproduce.com',
-        phone: '555-0101',
-        isPrimary: true,
-      }],
+      contacts: [
+        {
+          name: 'John Smith',
+          email: 'john@freshproduce.com',
+          phone: '555-0101',
+          isPrimary: true,
+        },
+      ],
       rating: 4.5,
       status: 'active',
     },
@@ -50,12 +52,14 @@ async function seedData() {
         zipCode: '67890',
         country: 'USA',
       },
-      contacts: [{
-        name: 'Jane Doe',
-        email: 'jane@qualitymeats.com',
-        phone: '555-0202',
-        isPrimary: true,
-      }],
+      contacts: [
+        {
+          name: 'Jane Doe',
+          email: 'jane@qualitymeats.com',
+          phone: '555-0202',
+          isPrimary: true,
+        },
+      ],
       rating: 4.8,
       status: 'active',
     },
@@ -70,12 +74,14 @@ async function seedData() {
         zipCode: '54321',
         country: 'USA',
       },
-      contacts: [{
-        name: 'Bob Johnson',
-        email: 'bob@dairybest.com',
-        phone: '555-0303',
-        isPrimary: true,
-      }],
+      contacts: [
+        {
+          name: 'Bob Johnson',
+          email: 'bob@dairybest.com',
+          phone: '555-0303',
+          isPrimary: true,
+        },
+      ],
       rating: 4.2,
       status: 'active',
     },
@@ -90,8 +96,8 @@ async function seedData() {
       unitOfMeasure: 'kg',
       description: 'Fresh red tomatoes for cooking',
       pricing: {
-        costPrice: 2.50,
-        sellingPrice: 4.00,
+        costPrice: 2.5,
+        sellingPrice: 4.0,
         currency: 'USD',
       },
       inventory: {
@@ -109,8 +115,8 @@ async function seedData() {
       unitOfMeasure: 'kg',
       description: 'Premium ground beef, 80/20 blend',
       pricing: {
-        costPrice: 8.00,
-        sellingPrice: 12.00,
+        costPrice: 8.0,
+        sellingPrice: 12.0,
         currency: 'USD',
       },
       inventory: {
@@ -128,8 +134,8 @@ async function seedData() {
       unitOfMeasure: 'kg',
       description: 'Fresh mozzarella cheese',
       pricing: {
-        costPrice: 6.50,
-        sellingPrice: 10.00,
+        costPrice: 6.5,
+        sellingPrice: 10.0,
         currency: 'USD',
       },
       inventory: {
@@ -147,8 +153,8 @@ async function seedData() {
       unitOfMeasure: 'liter',
       description: 'Extra virgin olive oil',
       pricing: {
-        costPrice: 12.00,
-        sellingPrice: 18.00,
+        costPrice: 12.0,
+        sellingPrice: 18.0,
         currency: 'USD',
       },
       inventory: {
@@ -166,8 +172,8 @@ async function seedData() {
       unitOfMeasure: 'kg',
       description: 'High-quality all-purpose flour',
       pricing: {
-        costPrice: 1.20,
-        sellingPrice: 2.00,
+        costPrice: 1.2,
+        sellingPrice: 2.0,
         currency: 'USD',
       },
       inventory: {

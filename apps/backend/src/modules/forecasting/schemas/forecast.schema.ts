@@ -32,7 +32,11 @@ export class Forecast extends Document {
   @Prop({ required: true, enum: ForecastType })
   type: ForecastType;
 
-  @Prop({ required: true, enum: ForecastStatus, default: ForecastStatus.PENDING })
+  @Prop({
+    required: true,
+    enum: ForecastStatus,
+    default: ForecastStatus.PENDING,
+  })
   status: ForecastStatus;
 
   @Prop({ required: true, enum: ForecastModel })

@@ -7,11 +7,11 @@ import { Supplier, SupplierSchema } from '../../common/schemas/supplier.schema';
 @Module({
   imports: [
     MongooseModule.forFeature([
-      { name: Supplier.name, schema: SupplierSchema }
-    ])
+      { name: Supplier.name, schema: SupplierSchema },
+    ]),
   ],
   controllers: [SuppliersController],
   providers: [SuppliersService],
-  exports: [SuppliersService]
+  exports: [SuppliersService],
 })
 export class SuppliersModule {}

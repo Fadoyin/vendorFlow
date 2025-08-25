@@ -1,6 +1,17 @@
-import { IsString, IsEnum, IsOptional, IsEmail, IsNumber, IsArray, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  IsEmail,
+  IsNumber,
+  IsArray,
+  IsBoolean,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { SupplierCategory, SupplierStatus } from '../../../common/schemas/supplier.schema';
+import {
+  SupplierCategory,
+  SupplierStatus,
+} from '../../../common/schemas/supplier.schema';
 
 export class CreateSupplierDto {
   @ApiProperty({ description: 'Supplier company name' })
@@ -15,7 +26,11 @@ export class CreateSupplierDto {
   @IsEnum(SupplierCategory)
   category: SupplierCategory;
 
-  @ApiPropertyOptional({ enum: SupplierStatus, description: 'Supplier status', default: SupplierStatus.ACTIVE })
+  @ApiPropertyOptional({
+    enum: SupplierStatus,
+    description: 'Supplier status',
+    default: SupplierStatus.ACTIVE,
+  })
   @IsOptional()
   @IsEnum(SupplierStatus)
   status?: SupplierStatus;

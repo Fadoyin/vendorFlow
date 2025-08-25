@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { BaseDocument, BaseSchema } from './base.schema';
 
 export enum PurchaseOrderStatus {
@@ -43,7 +43,11 @@ export class PurchaseOrderItem {
   @Prop({ required: true, min: 0 })
   quantity: number;
 
-  @Prop({ type: String, enum: ['piece', 'kg', 'l', 'm', 'box', 'pack'], required: true })
+  @Prop({
+    type: String,
+    enum: ['piece', 'kg', 'l', 'm', 'box', 'pack'],
+    required: true,
+  })
   unitOfMeasure: string;
 
   @Prop({ required: true, min: 0 })
@@ -142,10 +146,18 @@ export class PurchaseOrder extends BaseDocument {
   @Prop({ required: true, unique: true, trim: true })
   poNumber: string;
 
-  @Prop({ type: String, enum: PurchaseOrderStatus, default: PurchaseOrderStatus.DRAFT })
+  @Prop({
+    type: String,
+    enum: PurchaseOrderStatus,
+    default: PurchaseOrderStatus.DRAFT,
+  })
   status: PurchaseOrderStatus;
 
-  @Prop({ type: String, enum: PurchaseOrderType, default: PurchaseOrderType.REGULAR })
+  @Prop({
+    type: String,
+    enum: PurchaseOrderType,
+    default: PurchaseOrderType.REGULAR,
+  })
   type: PurchaseOrderType;
 
   @Prop({ type: Types.ObjectId, ref: 'Vendor', required: true })
@@ -267,20 +279,23 @@ PurchaseOrderSchema.index({ tenantId: 1, expectedDeliveryDate: 1 });
 PurchaseOrderSchema.index({ 'items.itemId': 1 });
 
 // Virtual for total items
-PurchaseOrderSchema.virtual('totalItems').get(function() {
+PurchaseOrderSchema.virtual('totalItems').get(function () {
   return this.items.reduce((sum, item) => sum + item.quantity, 0);
 });
 
 // Virtual for received items
-PurchaseOrderSchema.virtual('totalReceivedItems').get(function() {
+PurchaseOrderSchema.virtual('totalReceivedItems').get(function () {
   return this.items.reduce((sum, item) => sum + item.receivedQuantity, 0);
 });
 
 // Virtual for completion percentage
-PurchaseOrderSchema.virtual('completionPercentage').get(function() {
+PurchaseOrderSchema.virtual('completionPercentage').get(function () {
   if (this.items.length === 0) return 0;
   const totalItems = this.items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalReceivedItems = this.items.reduce((sum, item) => sum + (item.receivedQuantity || 0), 0);
+  const totalReceivedItems = this.items.reduce(
+    (sum, item) => sum + (item.receivedQuantity || 0),
+    0,
+  );
   return Math.round((totalReceivedItems / totalItems) * 100);
 });
 

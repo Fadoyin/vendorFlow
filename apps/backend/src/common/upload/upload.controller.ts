@@ -12,12 +12,23 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes, ApiBody, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiConsumes,
+  ApiBody,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../modules/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../modules/auth/guards/roles.guard';
 import { Roles } from '../../modules/auth/decorators/roles.decorator';
 import { UserRole } from '../../modules/users/schemas/user.schema';
-import { UploadService, UploadedFile as UploadedFileInterface } from './upload.service';
+import {
+  UploadService,
+  UploadedFile as UploadedFileInterface,
+} from './upload.service';
 
 @ApiTags('upload')
 @Controller('upload')
@@ -71,9 +82,16 @@ export class UploadController {
 
   @Get(':key/url')
   @ApiOperation({ summary: 'Get signed URL for file access' })
-  @ApiResponse({ status: 200, description: 'Signed URL generated successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Signed URL generated successfully',
+  })
   @ApiResponse({ status: 404, description: 'File not found' })
-  @ApiQuery({ name: 'expiresIn', required: false, description: 'URL expiration time in seconds (default: 3600)' })
+  @ApiQuery({
+    name: 'expiresIn',
+    required: false,
+    description: 'URL expiration time in seconds (default: 3600)',
+  })
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF, UserRole.VENDOR)
   async getFileUrl(
     @Param('key') key: string,
@@ -87,8 +105,16 @@ export class UploadController {
   @Get('list')
   @ApiOperation({ summary: 'List files in a folder' })
   @ApiResponse({ status: 200, description: 'Files listed successfully' })
-  @ApiQuery({ name: 'prefix', required: false, description: 'Folder prefix to list' })
-  @ApiQuery({ name: 'maxKeys', required: false, description: 'Maximum number of files to return (default: 100)' })
+  @ApiQuery({
+    name: 'prefix',
+    required: false,
+    description: 'Folder prefix to list',
+  })
+  @ApiQuery({
+    name: 'maxKeys',
+    required: false,
+    description: 'Maximum number of files to return (default: 100)',
+  })
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
   async listFiles(
     @Query('prefix') prefix?: string,
@@ -101,7 +127,10 @@ export class UploadController {
 
   @Get(':key/metadata')
   @ApiOperation({ summary: 'Get file metadata' })
-  @ApiResponse({ status: 200, description: 'File metadata retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'File metadata retrieved successfully',
+  })
   @ApiResponse({ status: 404, description: 'File not found' })
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
   async getFileMetadata(@Param('key') key: string): Promise<any> {

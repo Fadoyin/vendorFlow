@@ -45,10 +45,18 @@ export class Notification extends Document {
   @Prop({ required: true, enum: NotificationType })
   type: NotificationType;
 
-  @Prop({ required: true, enum: NotificationPriority, default: NotificationPriority.MEDIUM })
+  @Prop({
+    required: true,
+    enum: NotificationPriority,
+    default: NotificationPriority.MEDIUM,
+  })
   priority: NotificationPriority;
 
-  @Prop({ required: true, enum: NotificationStatus, default: NotificationStatus.PENDING })
+  @Prop({
+    required: true,
+    enum: NotificationStatus,
+    default: NotificationStatus.PENDING,
+  })
   status: NotificationStatus;
 
   @Prop({ required: true, enum: NotificationChannel })
@@ -131,7 +139,7 @@ export class Notification extends Document {
     inAppEnabled: boolean;
     quietHours?: {
       start: string; // HH:mm format
-      end: string;   // HH:mm format
+      end: string; // HH:mm format
       timezone: string;
     };
   };

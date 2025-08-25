@@ -42,9 +42,16 @@ export class InventoryController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new inventory item' })
-  @ApiResponse({ status: 201, description: 'Item created successfully', type: Item })
+  @ApiResponse({
+    status: 201,
+    description: 'Item created successfully',
+    type: Item,
+  })
   @ApiResponse({ status: 400, description: 'Bad request' })
-  @ApiResponse({ status: 409, description: 'Item with SKU or barcode already exists' })
+  @ApiResponse({
+    status: 409,
+    description: 'Item with SKU or barcode already exists',
+  })
   async create(
     @Body() createItemDto: CreateItemDto,
     @Request() req: any,
@@ -57,17 +64,39 @@ export class InventoryController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all inventory items with pagination and filters' })
+  @ApiOperation({
+    summary: 'Get all inventory items with pagination and filters',
+  })
   @ApiResponse({ status: 200, description: 'Items retrieved successfully' })
   @ApiQuery({ name: 'page', required: false, description: 'Page number' })
   @ApiQuery({ name: 'limit', required: false, description: 'Items per page' })
   @ApiQuery({ name: 'search', required: false, description: 'Search term' })
-  @ApiQuery({ name: 'category', required: false, description: 'Filter by category' })
-  @ApiQuery({ name: 'status', required: false, description: 'Filter by status' })
-  @ApiQuery({ name: 'location', required: false, description: 'Filter by location' })
-  @ApiQuery({ name: 'lowStock', required: false, description: 'Filter low stock items' })
+  @ApiQuery({
+    name: 'category',
+    required: false,
+    description: 'Filter by category',
+  })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    description: 'Filter by status',
+  })
+  @ApiQuery({
+    name: 'location',
+    required: false,
+    description: 'Filter by location',
+  })
+  @ApiQuery({
+    name: 'lowStock',
+    required: false,
+    description: 'Filter low stock items',
+  })
   @ApiQuery({ name: 'sortBy', required: false, description: 'Sort field' })
-  @ApiQuery({ name: 'sortOrder', required: false, description: 'Sort order (asc/desc)' })
+  @ApiQuery({
+    name: 'sortOrder',
+    required: false,
+    description: 'Sort order (asc/desc)',
+  })
   async findAll(
     @Query() query: any,
     @Request() req: any,
@@ -77,15 +106,25 @@ export class InventoryController {
 
   @Get('stats')
   @ApiOperation({ summary: 'Get inventory statistics' })
-  @ApiResponse({ status: 200, description: 'Statistics retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Statistics retrieved successfully',
+  })
   async getStats(@Request() req: any): Promise<any> {
     return this.inventoryService.getInventoryStats(req.user.tenantId);
   }
 
   @Get('low-stock')
   @ApiOperation({ summary: 'Get low stock items' })
-  @ApiResponse({ status: 200, description: 'Low stock items retrieved successfully' })
-  @ApiQuery({ name: 'limit', required: false, description: 'Maximum items to return' })
+  @ApiResponse({
+    status: 200,
+    description: 'Low stock items retrieved successfully',
+  })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Maximum items to return',
+  })
   async getLowStockItems(
     @Query('limit') limit: number = 20,
     @Request() req: any,
@@ -95,20 +134,35 @@ export class InventoryController {
 
   @Get('search')
   @ApiOperation({ summary: 'Search inventory items' })
-  @ApiResponse({ status: 200, description: 'Search results retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Search results retrieved successfully',
+  })
   @ApiQuery({ name: 'q', required: true, description: 'Search term' })
-  @ApiQuery({ name: 'limit', required: false, description: 'Maximum results to return' })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Maximum results to return',
+  })
   async searchItems(
     @Query('q') searchTerm: string,
     @Query('limit') limit: number = 10,
     @Request() req: any,
   ): Promise<Item[]> {
-    return this.inventoryService.searchItems(req.user.tenantId, searchTerm, limit);
+    return this.inventoryService.searchItems(
+      req.user.tenantId,
+      searchTerm,
+      limit,
+    );
   }
 
   @Get('sku/:sku')
   @ApiOperation({ summary: 'Get item by SKU' })
-  @ApiResponse({ status: 200, description: 'Item retrieved successfully', type: Item })
+  @ApiResponse({
+    status: 200,
+    description: 'Item retrieved successfully',
+    type: Item,
+  })
   @ApiResponse({ status: 404, description: 'Item not found' })
   @ApiParam({ name: 'sku', description: 'Item SKU' })
   async findBySku(
@@ -120,19 +174,24 @@ export class InventoryController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get item by ID' })
-  @ApiResponse({ status: 200, description: 'Item retrieved successfully', type: Item })
+  @ApiResponse({
+    status: 200,
+    description: 'Item retrieved successfully',
+    type: Item,
+  })
   @ApiResponse({ status: 404, description: 'Item not found' })
   @ApiParam({ name: 'id', description: 'Item ID' })
-  async findOne(
-    @Param('id') id: string,
-    @Request() req: any,
-  ): Promise<Item> {
+  async findOne(@Param('id') id: string, @Request() req: any): Promise<Item> {
     return this.inventoryService.findOne(id, req.user.tenantId);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update an inventory item' })
-  @ApiResponse({ status: 200, description: 'Item updated successfully', type: Item })
+  @ApiResponse({
+    status: 200,
+    description: 'Item updated successfully',
+    type: Item,
+  })
   @ApiResponse({ status: 404, description: 'Item not found' })
   @ApiResponse({ status: 409, description: 'SKU or barcode conflict' })
   @ApiParam({ name: 'id', description: 'Item ID' })
@@ -151,12 +210,21 @@ export class InventoryController {
 
   @Patch(':id/stock')
   @ApiOperation({ summary: 'Update item stock level' })
-  @ApiResponse({ status: 200, description: 'Stock updated successfully', type: Item })
+  @ApiResponse({
+    status: 200,
+    description: 'Stock updated successfully',
+    type: Item,
+  })
   @ApiResponse({ status: 400, description: 'Invalid stock update' })
   @ApiParam({ name: 'id', description: 'Item ID' })
   async updateStock(
     @Param('id') id: string,
-    @Body() stockUpdate: { quantity: number; type: 'receipt' | 'issue' | 'adjustment'; reason?: string },
+    @Body()
+    stockUpdate: {
+      quantity: number;
+      type: 'receipt' | 'issue' | 'adjustment';
+      reason?: string;
+    },
     @Request() req: any,
   ): Promise<Item> {
     return this.inventoryService.updateStock(
@@ -169,7 +237,11 @@ export class InventoryController {
 
   @Patch(':id/reserve')
   @ApiOperation({ summary: 'Reserve stock for an item' })
-  @ApiResponse({ status: 200, description: 'Stock reserved successfully', type: Item })
+  @ApiResponse({
+    status: 200,
+    description: 'Stock reserved successfully',
+    type: Item,
+  })
   @ApiResponse({ status: 400, description: 'Insufficient available stock' })
   @ApiParam({ name: 'id', description: 'Item ID' })
   async reserveStock(
@@ -187,7 +259,11 @@ export class InventoryController {
 
   @Patch(':id/release-reserved')
   @ApiOperation({ summary: 'Release reserved stock for an item' })
-  @ApiResponse({ status: 200, description: 'Reserved stock released successfully', type: Item })
+  @ApiResponse({
+    status: 200,
+    description: 'Reserved stock released successfully',
+    type: Item,
+  })
   @ApiResponse({ status: 400, description: 'Insufficient reserved stock' })
   @ApiParam({ name: 'id', description: 'Item ID' })
   async releaseReservedStock(
@@ -205,7 +281,11 @@ export class InventoryController {
 
   @Post(':id/image')
   @ApiOperation({ summary: 'Upload image for an inventory item' })
-  @ApiResponse({ status: 200, description: 'Image uploaded successfully', type: Item })
+  @ApiResponse({
+    status: 200,
+    description: 'Image uploaded successfully',
+    type: Item,
+  })
   @ApiResponse({ status: 404, description: 'Item not found' })
   @ApiParam({ name: 'id', description: 'Item ID' })
   @UseInterceptors(FileInterceptor('image'))
@@ -247,12 +327,12 @@ export class InventoryController {
   @ApiOperation({ summary: 'Delete an inventory item' })
   @ApiResponse({ status: 200, description: 'Item deleted successfully' })
   @ApiResponse({ status: 404, description: 'Item not found' })
-  @ApiResponse({ status: 400, description: 'Cannot delete item with active purchase orders' })
+  @ApiResponse({
+    status: 400,
+    description: 'Cannot delete item with active purchase orders',
+  })
   @ApiParam({ name: 'id', description: 'Item ID' })
-  async remove(
-    @Param('id') id: string,
-    @Request() req: any,
-  ): Promise<void> {
+  async remove(@Param('id') id: string, @Request() req: any): Promise<void> {
     return this.inventoryService.remove(id, req.user.tenantId, req.user.userId);
   }
 }

@@ -1,6 +1,10 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { HealthCheck, HealthCheckService, HealthIndicatorResult } from '@nestjs/terminus';
+import {
+  HealthCheck,
+  HealthCheckService,
+  HealthIndicatorResult,
+} from '@nestjs/terminus';
 import { HealthService } from './health.service';
 
 @ApiTags('health')
@@ -19,11 +23,11 @@ export class HealthController {
   async check(): Promise<any> {
     const result = await this.health.check([
       () => this.healthService.isHealthy('database'),
-              () => this.healthService.isHealthy('redis'),
-        () => this.healthService.isHealthy('aws'),
-        () => this.healthService.isHealthy('ml-service'),
-      ]);
-      return result;
+      () => this.healthService.isHealthy('redis'),
+      () => this.healthService.isHealthy('aws'),
+      () => this.healthService.isHealthy('ml-service'),
+    ]);
+    return result;
   }
 
   @Get('ready')

@@ -10,7 +10,13 @@ import {
   Query,
   Request,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { ForecastingService } from './forecasting.service';
 import { CreateForecastDto } from './dto/create-forecast.dto';
 import { UpdateForecastDto } from './dto/update-forecast.dto';
@@ -41,9 +47,23 @@ export class ForecastingController {
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
   @ApiOperation({ summary: 'Get all forecasts with filtering' })
   @ApiResponse({ status: 200, description: 'Forecasts retrieved successfully' })
-  @ApiQuery({ name: 'vendorId', required: false, description: 'Filter by vendor ID' })
-  @ApiQuery({ name: 'type', required: false, enum: ForecastType, description: 'Filter by forecast type' })
-  @ApiQuery({ name: 'status', required: false, enum: ForecastStatus, description: 'Filter by forecast status' })
+  @ApiQuery({
+    name: 'vendorId',
+    required: false,
+    description: 'Filter by vendor ID',
+  })
+  @ApiQuery({
+    name: 'type',
+    required: false,
+    enum: ForecastType,
+    description: 'Filter by forecast type',
+  })
+  @ApiQuery({
+    name: 'status',
+    required: false,
+    enum: ForecastStatus,
+    description: 'Filter by forecast status',
+  })
   findAll(
     @Query('vendorId') vendorId?: string,
     @Query('type') type?: ForecastType,
@@ -55,8 +75,15 @@ export class ForecastingController {
   @Get('stats')
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
   @ApiOperation({ summary: 'Get forecasting statistics' })
-  @ApiResponse({ status: 200, description: 'Statistics retrieved successfully' })
-  @ApiQuery({ name: 'vendorId', required: false, description: 'Filter by vendor ID' })
+  @ApiResponse({
+    status: 200,
+    description: 'Statistics retrieved successfully',
+  })
+  @ApiQuery({
+    name: 'vendorId',
+    required: false,
+    description: 'Filter by vendor ID',
+  })
   getStats(@Query('vendorId') vendorId?: string) {
     return this.forecastingService.getForecastStats(vendorId);
   }
@@ -64,10 +91,21 @@ export class ForecastingController {
   @Get('cost-forecast')
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
   @ApiOperation({ summary: 'Generate cost forecast' })
-  @ApiResponse({ status: 200, description: 'Cost forecast generated successfully' })
-  @ApiQuery({ name: 'forecastPeriod', required: true, description: 'Forecast period in days' })
+  @ApiResponse({
+    status: 200,
+    description: 'Cost forecast generated successfully',
+  })
+  @ApiQuery({
+    name: 'forecastPeriod',
+    required: true,
+    description: 'Forecast period in days',
+  })
   @ApiQuery({ name: 'model', required: false, description: 'ML model to use' })
-  @ApiQuery({ name: 'confidenceLevel', required: false, description: 'Confidence level percentage' })
+  @ApiQuery({
+    name: 'confidenceLevel',
+    required: false,
+    description: 'Confidence level percentage',
+  })
   generateCostForecast(
     @Request() req: any,
     @Query('forecastPeriod') forecastPeriod: number,
@@ -85,10 +123,21 @@ export class ForecastingController {
   @Get('inventory-forecast')
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
   @ApiOperation({ summary: 'Generate inventory forecast' })
-  @ApiResponse({ status: 200, description: 'Inventory forecast generated successfully' })
-  @ApiQuery({ name: 'forecastPeriod', required: true, description: 'Forecast period in days' })
+  @ApiResponse({
+    status: 200,
+    description: 'Inventory forecast generated successfully',
+  })
+  @ApiQuery({
+    name: 'forecastPeriod',
+    required: true,
+    description: 'Forecast period in days',
+  })
   @ApiQuery({ name: 'model', required: false, description: 'ML model to use' })
-  @ApiQuery({ name: 'confidenceLevel', required: false, description: 'Confidence level percentage' })
+  @ApiQuery({
+    name: 'confidenceLevel',
+    required: false,
+    description: 'Confidence level percentage',
+  })
   generateInventoryForecast(
     @Request() req: any,
     @Query('forecastPeriod') forecastPeriod: number,
@@ -117,7 +166,10 @@ export class ForecastingController {
   @ApiOperation({ summary: 'Update forecast' })
   @ApiResponse({ status: 200, description: 'Forecast updated successfully' })
   @ApiResponse({ status: 404, description: 'Forecast not found' })
-  update(@Param('id') id: string, @Body() updateForecastDto: UpdateForecastDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateForecastDto: UpdateForecastDto,
+  ) {
     return this.forecastingService.update(id, updateForecastDto);
   }
 
@@ -133,14 +185,17 @@ export class ForecastingController {
   @Post(':id/regenerate')
   @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
   @ApiOperation({ summary: 'Regenerate forecast' })
-  @ApiResponse({ status: 200, description: 'Forecast regeneration triggered successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Forecast regeneration triggered successfully',
+  })
   @ApiResponse({ status: 404, description: 'Forecast not found' })
   async regenerateForecast(@Param('id') id: string) {
-    const forecast = await this.forecastingService.findOne(id);
-    
+    await this.forecastingService.findOne(id);
+
     // Trigger regeneration by calling ML service
     await this.forecastingService['triggerForecastGeneration'](id);
-    
+
     return { message: 'Forecast regeneration triggered successfully' };
   }
 }

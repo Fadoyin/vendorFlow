@@ -1,7 +1,15 @@
-import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { PurchaseOrder, PurchaseOrderDocument } from './schemas/purchase-order.schema';
+import {
+  PurchaseOrder,
+  PurchaseOrderDocument,
+} from './schemas/purchase-order.schema';
 import { CreatePurchaseOrderDto } from './dto/create-purchase-order.dto';
 import { UpdatePurchaseOrderDto } from './dto/update-purchase-order.dto';
 import { Vendor } from '../../common/schemas/vendor.schema';
@@ -29,22 +37,33 @@ export enum ApprovalStatus {
 @Injectable()
 export class PurchaseOrdersService {
   constructor(
-    @InjectModel(PurchaseOrder.name) private purchaseOrderModel: Model<PurchaseOrderDocument>,
+    @InjectModel(PurchaseOrder.name)
+    private purchaseOrderModel: Model<PurchaseOrderDocument>,
     @InjectModel(Vendor.name) private vendorModel: Model<Vendor>,
     @InjectModel(Item.name) private itemModel: Model<Item>,
     @InjectModel(User.name) private userModel: Model<User>,
   ) {}
 
-  async create(createPurchaseOrderDto: CreatePurchaseOrderDto, tenantId: string, userId: string): Promise<PurchaseOrder> {
+  async create(
+    createPurchaseOrderDto: CreatePurchaseOrderDto,
+    tenantId: string,
+    userId: string,
+  ): Promise<PurchaseOrder> {
     // Validate vendor exists
-    const vendor = await this.vendorModel.findOne({ _id: createPurchaseOrderDto.vendorId, tenantId });
+    const vendor = await this.vendorModel.findOne({
+      _id: createPurchaseOrderDto.vendorId,
+      tenantId,
+    });
     if (!vendor) {
       throw new NotFoundException('Vendor not found');
     }
 
     // Validate items exist and belong to tenant
     for (const item of createPurchaseOrderDto.items) {
-      const dbItem = await this.itemModel.findOne({ _id: item.itemId, tenantId });
+      const dbItem = await this.itemModel.findOne({
+        _id: item.itemId,
+        tenantId,
+      });
       if (!dbItem) {
         throw new NotFoundException(`Item ${item.itemId} not found`);
       }
@@ -58,35 +77,60 @@ export class PurchaseOrdersService {
       tenantId,
       poNumber,
       vendorId: createPurchaseOrderDto.vendorId,
-      description: createPurchaseOrderDto.specialInstructions || createPurchaseOrderDto.notes || 'Purchase Order',
-      items: createPurchaseOrderDto.items.map(item => ({
+      description:
+        createPurchaseOrderDto.specialInstructions ||
+        createPurchaseOrderDto.notes ||
+        'Purchase Order',
+      items: createPurchaseOrderDto.items.map((item) => ({
         itemId: item.itemId,
         quantity: item.quantity,
         unitPrice: item.unitPrice,
         discountPercentage: item.discountPercentage || 0,
         taxPercentage: item.taxPercentage || 0,
-        expectedDeliveryDate: item.expectedDeliveryDate ? new Date(item.expectedDeliveryDate) : undefined,
+        expectedDeliveryDate: item.expectedDeliveryDate
+          ? new Date(item.expectedDeliveryDate)
+          : undefined,
         notes: item.specialInstructions,
       })),
       totalAmount: this.calculateTotalAmount(createPurchaseOrderDto.items),
       status: PurchaseOrderStatus.DRAFT,
-      orderDate: createPurchaseOrderDto.orderDate ? new Date(createPurchaseOrderDto.orderDate) : new Date(),
-      expectedDeliveryDate: createPurchaseOrderDto.expectedDeliveryDate ? new Date(createPurchaseOrderDto.expectedDeliveryDate) : undefined,
+      orderDate: createPurchaseOrderDto.orderDate
+        ? new Date(createPurchaseOrderDto.orderDate)
+        : new Date(),
+      expectedDeliveryDate: createPurchaseOrderDto.expectedDeliveryDate
+        ? new Date(createPurchaseOrderDto.expectedDeliveryDate)
+        : undefined,
       paymentTerms: createPurchaseOrderDto.paymentTerms,
-      paymentDueDate: createPurchaseOrderDto.paymentDueDate ? new Date(createPurchaseOrderDto.paymentDueDate) : undefined,
+      paymentDueDate: createPurchaseOrderDto.paymentDueDate
+        ? new Date(createPurchaseOrderDto.paymentDueDate)
+        : undefined,
       createdBy: userId,
       notes: createPurchaseOrderDto.notes,
-      approvals: this.initializeApprovals(createPurchaseOrderDto.approvals || [], userId),
+      approvals: this.initializeApprovals(
+        createPurchaseOrderDto.approvals || [],
+        userId,
+      ),
     });
 
     return purchaseOrder.save();
   }
 
-  async findAll(tenantId: string, query: any = {}): Promise<{ purchaseOrders: PurchaseOrder[]; total: number }> {
-    const { page = 1, limit = 10, status, vendorId, dateFrom, dateTo, search } = query;
-    
+  async findAll(
+    tenantId: string,
+    query: any = {},
+  ): Promise<{ purchaseOrders: PurchaseOrder[]; total: number }> {
+    const {
+      page = 1,
+      limit = 10,
+      status,
+      vendorId,
+      dateFrom,
+      dateTo,
+      search,
+    } = query;
+
     const filter: any = { tenantId };
-    
+
     if (status) filter.status = status;
     if (vendorId) filter.vendorId = vendorId;
     if (dateFrom || dateTo) {
@@ -102,7 +146,7 @@ export class PurchaseOrdersService {
     }
 
     const skip = (page - 1) * limit;
-    
+
     const [purchaseOrders, total] = await Promise.all([
       this.purchaseOrderModel
         .find(filter)
@@ -114,7 +158,7 @@ export class PurchaseOrdersService {
         .skip(skip)
         .limit(limit)
         .exec(),
-      this.purchaseOrderModel.countDocuments(filter)
+      this.purchaseOrderModel.countDocuments(filter),
     ]);
 
     return { purchaseOrders, total };
@@ -136,7 +180,10 @@ export class PurchaseOrdersService {
     return purchaseOrder;
   }
 
-  async findByPONumber(poNumber: string, tenantId: string): Promise<PurchaseOrder> {
+  async findByPONumber(
+    poNumber: string,
+    tenantId: string,
+  ): Promise<PurchaseOrder> {
     const purchaseOrder = await this.purchaseOrderModel
       .findOne({ poNumber, tenantId })
       .populate('vendorId', 'name email phone')
@@ -151,15 +198,24 @@ export class PurchaseOrdersService {
     return purchaseOrder;
   }
 
-  async update(id: string, updatePurchaseOrderDto: UpdatePurchaseOrderDto, tenantId: string): Promise<PurchaseOrder> {
-    const purchaseOrder = await this.purchaseOrderModel.findOne({ _id: id, tenantId });
+  async update(
+    id: string,
+    updatePurchaseOrderDto: UpdatePurchaseOrderDto,
+    tenantId: string,
+  ): Promise<PurchaseOrder> {
+    const purchaseOrder = await this.purchaseOrderModel.findOne({
+      _id: id,
+      tenantId,
+    });
     if (!purchaseOrder) {
       throw new NotFoundException('Purchase order not found');
     }
 
     // Prevent updates if PO is not in draft status
     if (purchaseOrder.status !== PurchaseOrderStatus.DRAFT) {
-      throw new BadRequestException('Cannot update purchase order that is not in draft status');
+      throw new BadRequestException(
+        'Cannot update purchase order that is not in draft status',
+      );
     }
 
     // Recalculate total if items changed
@@ -177,19 +233,30 @@ export class PurchaseOrdersService {
     return updatedPO;
   }
 
-  async submitForApproval(id: string, tenantId: string, userId: string): Promise<PurchaseOrder> {
-    const purchaseOrder = await this.purchaseOrderModel.findOne({ _id: id, tenantId });
+  async submitForApproval(
+    id: string,
+    tenantId: string,
+    userId: string,
+  ): Promise<PurchaseOrder> {
+    const purchaseOrder = await this.purchaseOrderModel.findOne({
+      _id: id,
+      tenantId,
+    });
     if (!purchaseOrder) {
       throw new NotFoundException('Purchase order not found');
     }
 
     if (purchaseOrder.status !== PurchaseOrderStatus.DRAFT) {
-      throw new BadRequestException('Purchase order must be in draft status to submit for approval');
+      throw new BadRequestException(
+        'Purchase order must be in draft status to submit for approval',
+      );
     }
 
     // Validate required fields
     if (!purchaseOrder.items || purchaseOrder.items.length === 0) {
-      throw new BadRequestException('Purchase order must have at least one item');
+      throw new BadRequestException(
+        'Purchase order must have at least one item',
+      );
     }
 
     if (!purchaseOrder.vendorId) {
@@ -204,18 +271,30 @@ export class PurchaseOrdersService {
     return purchaseOrder.save();
   }
 
-  async approve(id: string, approvalId: string, comments: string, tenantId: string): Promise<PurchaseOrder> {
-    const purchaseOrder = await this.purchaseOrderModel.findOne({ _id: id, tenantId });
+  async approve(
+    id: string,
+    approvalId: string,
+    comments: string,
+    tenantId: string,
+  ): Promise<PurchaseOrder> {
+    const purchaseOrder = await this.purchaseOrderModel.findOne({
+      _id: id,
+      tenantId,
+    });
     if (!purchaseOrder) {
       throw new NotFoundException('Purchase order not found');
     }
 
     if (purchaseOrder.status !== PurchaseOrderStatus.SUBMITTED) {
-      throw new BadRequestException('Purchase order must be submitted for approval');
+      throw new BadRequestException(
+        'Purchase order must be submitted for approval',
+      );
     }
 
     // Update approval status
-    const approval = purchaseOrder.approvals.find(a => a.approvedBy.toString() === approvalId);
+    const approval = purchaseOrder.approvals.find(
+      (a) => a.approvedBy.toString() === approvalId,
+    );
     if (approval) {
       approval.status = ApprovalStatus.APPROVED;
       approval.approvedAt = new Date();
@@ -223,7 +302,9 @@ export class PurchaseOrdersService {
     }
 
     // Check if all approvals are complete
-    const allApproved = purchaseOrder.approvals.every(a => a.status === ApprovalStatus.APPROVED);
+    const allApproved = purchaseOrder.approvals.every(
+      (a) => a.status === ApprovalStatus.APPROVED,
+    );
     if (allApproved) {
       purchaseOrder.status = PurchaseOrderStatus.APPROVED;
       purchaseOrder.approvedAt = new Date();
@@ -232,18 +313,30 @@ export class PurchaseOrdersService {
     return purchaseOrder.save();
   }
 
-  async reject(id: string, tenantId: string, userId: string, comments: string): Promise<PurchaseOrder> {
-    const purchaseOrder = await this.purchaseOrderModel.findOne({ _id: id, tenantId });
+  async reject(
+    id: string,
+    tenantId: string,
+    userId: string,
+    comments: string,
+  ): Promise<PurchaseOrder> {
+    const purchaseOrder = await this.purchaseOrderModel.findOne({
+      _id: id,
+      tenantId,
+    });
     if (!purchaseOrder) {
       throw new NotFoundException('Purchase order not found');
     }
 
     if (purchaseOrder.status !== PurchaseOrderStatus.SUBMITTED) {
-      throw new BadRequestException('Purchase order must be submitted for approval');
+      throw new BadRequestException(
+        'Purchase order must be submitted for approval',
+      );
     }
 
     // Update approval status
-    const approval = purchaseOrder.approvals.find(a => a.approvedBy.toString() === userId);
+    const approval = purchaseOrder.approvals.find(
+      (a) => a.approvedBy.toString() === userId,
+    );
     if (approval) {
       approval.status = ApprovalStatus.REJECTED;
       approval.rejectedAt = new Date();
@@ -258,14 +351,23 @@ export class PurchaseOrdersService {
     return purchaseOrder.save();
   }
 
-  async sendToVendor(id: string, tenantId: string, userId: string): Promise<PurchaseOrder> {
-    const purchaseOrder = await this.purchaseOrderModel.findOne({ _id: id, tenantId });
+  async sendToVendor(
+    id: string,
+    tenantId: string,
+    userId: string,
+  ): Promise<PurchaseOrder> {
+    const purchaseOrder = await this.purchaseOrderModel.findOne({
+      _id: id,
+      tenantId,
+    });
     if (!purchaseOrder) {
       throw new NotFoundException('Purchase order not found');
     }
 
     if (purchaseOrder.status !== PurchaseOrderStatus.APPROVED) {
-      throw new BadRequestException('Purchase order must be approved before sending to vendor');
+      throw new BadRequestException(
+        'Purchase order must be approved before sending to vendor',
+      );
     }
 
     purchaseOrder.status = PurchaseOrderStatus.SENT_TO_VENDOR;
@@ -278,30 +380,45 @@ export class PurchaseOrdersService {
     return purchaseOrder.save();
   }
 
-  async receiveItems(id: string, tenantId: string, userId: string, receivedItems: any[]): Promise<PurchaseOrder> {
-    const purchaseOrder = await this.purchaseOrderModel.findOne({ _id: id, tenantId });
+  async receiveItems(
+    id: string,
+    tenantId: string,
+    userId: string,
+    receivedItems: any[],
+  ): Promise<PurchaseOrder> {
+    const purchaseOrder = await this.purchaseOrderModel.findOne({
+      _id: id,
+      tenantId,
+    });
     if (!purchaseOrder) {
       throw new NotFoundException('Purchase order not found');
     }
 
-    if (purchaseOrder.status !== PurchaseOrderStatus.SENT_TO_VENDOR && 
-        purchaseOrder.status !== PurchaseOrderStatus.PARTIALLY_RECEIVED) {
-      throw new BadRequestException('Purchase order must be sent to vendor to receive items');
+    if (
+      purchaseOrder.status !== PurchaseOrderStatus.SENT_TO_VENDOR &&
+      purchaseOrder.status !== PurchaseOrderStatus.PARTIALLY_RECEIVED
+    ) {
+      throw new BadRequestException(
+        'Purchase order must be sent to vendor to receive items',
+      );
     }
 
     // Update received quantities
     for (const receivedItem of receivedItems) {
-      const poItem = purchaseOrder.items.find(item => item.itemId.toString() === receivedItem.itemId);
+      const poItem = purchaseOrder.items.find(
+        (item) => item.itemId.toString() === receivedItem.itemId,
+      );
       if (poItem) {
-        poItem.receivedQuantity = (poItem.receivedQuantity || 0) + receivedItem.quantity;
+        poItem.receivedQuantity =
+          (poItem.receivedQuantity || 0) + receivedItem.quantity;
         poItem.receivedAt = new Date();
         poItem.receivedBy = new Types.ObjectId(userId);
       }
     }
 
     // Check if all items are fully received
-    const allReceived = purchaseOrder.items.every(item => 
-      (item.receivedQuantity || 0) >= item.quantity
+    const allReceived = purchaseOrder.items.every(
+      (item) => (item.receivedQuantity || 0) >= item.quantity,
     );
 
     if (allReceived) {
@@ -314,14 +431,23 @@ export class PurchaseOrdersService {
     return purchaseOrder.save();
   }
 
-  async close(id: string, tenantId: string, userId: string): Promise<PurchaseOrder> {
-    const purchaseOrder = await this.purchaseOrderModel.findOne({ _id: id, tenantId });
+  async close(
+    id: string,
+    tenantId: string,
+    userId: string,
+  ): Promise<PurchaseOrder> {
+    const purchaseOrder = await this.purchaseOrderModel.findOne({
+      _id: id,
+      tenantId,
+    });
     if (!purchaseOrder) {
       throw new NotFoundException('Purchase order not found');
     }
 
     if (purchaseOrder.status !== PurchaseOrderStatus.FULLY_RECEIVED) {
-      throw new BadRequestException('Purchase order must be fully received before closing');
+      throw new BadRequestException(
+        'Purchase order must be fully received before closing',
+      );
     }
 
     purchaseOrder.status = PurchaseOrderStatus.CLOSED;
@@ -331,8 +457,16 @@ export class PurchaseOrdersService {
     return purchaseOrder.save();
   }
 
-  async cancel(id: string, tenantId: string, userId: string, reason: string): Promise<PurchaseOrder> {
-    const purchaseOrder = await this.purchaseOrderModel.findOne({ _id: id, tenantId });
+  async cancel(
+    id: string,
+    tenantId: string,
+    userId: string,
+    reason: string,
+  ): Promise<PurchaseOrder> {
+    const purchaseOrder = await this.purchaseOrderModel.findOne({
+      _id: id,
+      tenantId,
+    });
     if (!purchaseOrder) {
       throw new NotFoundException('Purchase order not found');
     }
@@ -350,13 +484,18 @@ export class PurchaseOrdersService {
   }
 
   async remove(id: string, tenantId: string): Promise<void> {
-    const purchaseOrder = await this.purchaseOrderModel.findOne({ _id: id, tenantId });
+    const purchaseOrder = await this.purchaseOrderModel.findOne({
+      _id: id,
+      tenantId,
+    });
     if (!purchaseOrder) {
       throw new NotFoundException('Purchase order not found');
     }
 
     if (purchaseOrder.status !== PurchaseOrderStatus.DRAFT) {
-      throw new BadRequestException('Only draft purchase orders can be deleted');
+      throw new BadRequestException(
+        'Only draft purchase orders can be deleted',
+      );
     }
 
     await this.purchaseOrderModel.findByIdAndDelete(id).exec();
@@ -390,7 +529,7 @@ export class PurchaseOrdersService {
   private async generatePONumber(tenantId: string): Promise<string> {
     const year = new Date().getFullYear();
     const prefix = `PO-${year}-`;
-    
+
     const lastPO = await this.purchaseOrderModel
       .findOne({ tenantId, poNumber: { $regex: `^${prefix}` } })
       .sort({ poNumber: -1 })
@@ -406,7 +545,7 @@ export class PurchaseOrdersService {
 
   private calculateTotalAmount(items: any[]): number {
     return items.reduce((total, item) => {
-      return total + (item.unitPrice * item.quantity);
+      return total + item.unitPrice * item.quantity;
     }, 0);
   }
 
@@ -415,7 +554,7 @@ export class PurchaseOrdersService {
       return [];
     }
 
-    return approvals.map(approval => ({
+    return approvals.map((approval) => ({
       approvedBy: approval.approverId,
       status: ApprovalStatus.PENDING,
       requestedAt: new Date(),

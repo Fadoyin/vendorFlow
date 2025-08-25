@@ -18,7 +18,9 @@ afterAll(async () => {
 });
 
 // Helper function to create testing module
-export async function createTestingModule(imports: any[] = []): Promise<TestingModule> {
+export async function createTestingModule(
+  imports: any[] = [],
+): Promise<TestingModule> {
   return Test.createTestingModule({
     imports: [
       ConfigModule.forRoot({

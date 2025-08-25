@@ -1,5 +1,13 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsString, IsOptional, IsEnum, IsBoolean, MinLength, Matches } from 'class-validator';
+import {
+  IsEmail,
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsBoolean,
+  MinLength,
+  Matches,
+} from 'class-validator';
 
 export enum UserRole {
   ADMIN = 'admin',
@@ -41,7 +49,8 @@ export class CreateUserDto {
   @IsString()
   @MinLength(8)
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/, {
-    message: 'Password must contain at least one uppercase letter, one lowercase letter, one number and one special character',
+    message:
+      'Password must contain at least one uppercase letter, one lowercase letter, one number and one special character',
   })
   password: string;
 
@@ -64,7 +73,11 @@ export class CreateUserDto {
   @IsString()
   jobTitle?: string;
 
-  @ApiPropertyOptional({ description: 'User permissions', enum: UserPermission, isArray: true })
+  @ApiPropertyOptional({
+    description: 'User permissions',
+    enum: UserPermission,
+    isArray: true,
+  })
   @IsOptional()
   @IsEnum(UserPermission, { each: true })
   permissions?: UserPermission[];

@@ -1,4 +1,9 @@
-import { Injectable, UnauthorizedException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -18,9 +23,9 @@ export class AuthService {
 
   async validateUser(email: string, password: string): Promise<any> {
     const user = await this.userModel.findOne({ email: email.toLowerCase() });
-    
-    if (user && await bcrypt.compare(password, user.password)) {
-      const { password, ...result } = user.toObject();
+
+    if (user && (await bcrypt.compare(password, user.password))) {
+      const { password: _password, ...result } = user.toObject();
       return result;
     }
     return null;
@@ -28,7 +33,7 @@ export class AuthService {
 
   async login(loginDto: LoginDto) {
     const { email, password } = loginDto;
-    
+
     // Find user by email
     const user = await this.userModel.findOne({ email: email.toLowerCase() });
     if (!user) {
@@ -49,7 +54,7 @@ export class AuthService {
     // Update last login
     await this.userModel.updateOne(
       { _id: user._id },
-      { lastLoginAt: new Date() }
+      { lastLoginAt: new Date() },
     );
 
     // Generate JWT token
@@ -77,10 +82,13 @@ export class AuthService {
   }
 
   async register(registerDto: RegisterDto) {
-    const { email, password, firstName, lastName, companyName, role } = registerDto;
+    const { email, password, firstName, lastName, companyName, role } =
+      registerDto;
 
     // Check if user already exists
-    const existingUser = await this.userModel.findOne({ email: email.toLowerCase() });
+    const existingUser = await this.userModel.findOne({
+      email: email.toLowerCase(),
+    });
     if (existingUser) {
       throw new ConflictException('User with this email already exists');
     }
@@ -148,14 +156,21 @@ export class AuthService {
     };
   }
 
-  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ) {
     const user = await this.userModel.findById(userId);
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
 
     // Verify current password
-    const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
+    const isCurrentPasswordValid = await bcrypt.compare(
+      currentPassword,
+      user.password,
+    );
     if (!isCurrentPasswordValid) {
       throw new BadRequestException('Current password is incorrect');
     }
@@ -167,7 +182,7 @@ export class AuthService {
     // Update password
     await this.userModel.updateOne(
       { _id: user._id },
-      { password: hashedNewPassword }
+      { password: hashedNewPassword },
     );
 
     return { message: 'Password changed successfully' };
@@ -177,35 +192,40 @@ export class AuthService {
     const user = await this.userModel.findOne({ email: email.toLowerCase() });
     if (!user) {
       // Don't reveal if user exists or not for security
-      return { message: 'If an account with that email exists, a password reset link has been sent.' };
+      return {
+        message:
+          'If an account with that email exists, a password reset link has been sent.',
+      };
     }
 
     // Generate reset token
-    const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    const resetToken =
+      Math.random().toString(36).substring(2, 15) +
+      Math.random().toString(36).substring(2, 15);
     const resetTokenExpiry = new Date(Date.now() + 3600000); // 1 hour
 
     // Save reset token
     await this.userModel.updateOne(
       { _id: user._id },
-      { 
+      {
         passwordResetToken: resetToken,
-        passwordResetExpires: resetTokenExpiry
-      }
+        passwordResetExpires: resetTokenExpiry,
+      },
     );
 
     // TODO: Send email with reset link
     // For now, return the token (in production, send via email)
-    return { 
+    return {
       message: 'Password reset link sent to your email',
       resetToken: resetToken, // Remove this in production
-      resetTokenExpiry: resetTokenExpiry
+      resetTokenExpiry: resetTokenExpiry,
     };
   }
 
   async resetPassword(resetToken: string, newPassword: string) {
     const user = await this.userModel.findOne({
       passwordResetToken: resetToken,
-      passwordResetExpires: { $gt: new Date() }
+      passwordResetExpires: { $gt: new Date() },
     });
 
     if (!user) {
@@ -219,29 +239,31 @@ export class AuthService {
     // Update password and clear reset token
     await this.userModel.updateOne(
       { _id: user._id },
-      { 
+      {
         password: hashedPassword,
         passwordResetToken: undefined,
-        passwordResetExpires: undefined
-      }
+        passwordResetExpires: undefined,
+      },
     );
 
     return { message: 'Password reset successfully' };
   }
 
   async verifyEmail(verificationToken: string) {
-    const user = await this.userModel.findOne({ emailVerificationToken: verificationToken });
+    const user = await this.userModel.findOne({
+      emailVerificationToken: verificationToken,
+    });
     if (!user) {
       throw new BadRequestException('Invalid verification token');
     }
 
     await this.userModel.updateOne(
       { _id: user._id },
-      { 
+      {
         emailVerified: true,
         emailVerificationToken: undefined,
-        status: UserStatus.ACTIVE
-      }
+        status: UserStatus.ACTIVE,
+      },
     );
 
     return { message: 'Email verified successfully' };
@@ -258,12 +280,13 @@ export class AuthService {
   async updateProfile(userId: string, updateData: Partial<User>) {
     // Remove sensitive fields that shouldn't be updated
     const { password, email, role, status, ...safeUpdateData } = updateData;
-    
-    const updatedUser = await this.userModel.findByIdAndUpdate(
-      userId,
-      safeUpdateData,
-      { new: true, runValidators: true }
-    ).select('-password');
+
+    const updatedUser = await this.userModel
+      .findByIdAndUpdate(userId, safeUpdateData, {
+        new: true,
+        runValidators: true,
+      })
+      .select('-password');
 
     if (!updatedUser) {
       throw new UnauthorizedException('User not found');

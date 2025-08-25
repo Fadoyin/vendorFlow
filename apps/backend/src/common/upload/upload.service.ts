@@ -25,18 +25,30 @@ export class UploadService {
       secretAccessKey: this.configService.get<string>('AWS_SECRET_ACCESS_KEY'),
       region: this.configService.get<string>('AWS_REGION', 'us-east-1'),
     });
-    this.bucketName = this.configService.get<string>('AWS_S3_BUCKET', 'vendor-management-files');
+    this.bucketName = this.configService.get<string>(
+      'AWS_S3_BUCKET',
+      'vendor-management-files',
+    );
   }
 
   async uploadFile(
     file: Express.Multer.File,
     folder: string = 'uploads',
-    allowedTypes: string[] = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+    allowedTypes: string[] = [
+      'image/jpeg',
+      'image/png',
+      'image/gif',
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ],
   ): Promise<UploadedFile> {
     try {
       // Validate file type
       if (!allowedTypes.includes(file.mimetype)) {
-        throw new BadRequestException(`File type ${file.mimetype} is not allowed`);
+        throw new BadRequestException(
+          `File type ${file.mimetype} is not allowed`,
+        );
       }
 
       // Validate file size (10MB limit)
@@ -113,7 +125,10 @@ export class UploadService {
     }
   }
 
-  async listFiles(prefix: string = '', maxKeys: number = 100): Promise<S3.Object[]> {
+  async listFiles(
+    prefix: string = '',
+    maxKeys: number = 100,
+  ): Promise<S3.Object[]> {
     try {
       const params = {
         Bucket: this.bucketName,
@@ -138,7 +153,9 @@ export class UploadService {
       };
 
       await this.s3.copyObject(copyParams).promise();
-      this.logger.log(`File copied successfully from ${sourceKey} to ${destinationKey}`);
+      this.logger.log(
+        `File copied successfully from ${sourceKey} to ${destinationKey}`,
+      );
     } catch (error) {
       this.logger.error(`File copy failed: ${error.message}`);
       throw error;

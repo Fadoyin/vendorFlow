@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { BaseDocument, BaseSchema } from './base.schema';
 
 export enum ItemStatus {
@@ -50,7 +50,11 @@ export class ItemDimensions {
   @Prop({ type: Number })
   height: number;
 
-  @Prop({ type: String, enum: UnitOfMeasure, default: UnitOfMeasure.CENTIMETER })
+  @Prop({
+    type: String,
+    enum: UnitOfMeasure,
+    default: UnitOfMeasure.CENTIMETER,
+  })
   dimensionUnit: UnitOfMeasure;
 
   @Prop({ type: Number })
@@ -259,7 +263,7 @@ ItemSchema.index({ barcode: 1 });
 ItemSchema.index({ 'inventory.primaryLocation': 1 });
 
 // Virtual for stock status
-ItemSchema.virtual('stockStatus').get(function() {
+ItemSchema.virtual('stockStatus').get(function () {
   const inv = this.inventory;
   if (inv.currentStock <= inv.minStock) return 'low';
   if (inv.currentStock >= inv.maxStock) return 'high';
@@ -267,7 +271,7 @@ ItemSchema.virtual('stockStatus').get(function() {
 });
 
 // Virtual for total value
-ItemSchema.virtual('totalValue').get(function() {
+ItemSchema.virtual('totalValue').get(function () {
   return this.inventory.currentStock * this.pricing.costPrice;
 });
 

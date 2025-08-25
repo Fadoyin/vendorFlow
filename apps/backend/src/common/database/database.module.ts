@@ -6,7 +6,10 @@ import { Tenant, TenantSchema } from '../schemas/tenant.schema';
 import { User, UserSchema } from '../schemas/user.schema';
 import { Vendor, VendorSchema } from '../schemas/vendor.schema';
 import { Item, ItemSchema } from '../schemas/item.schema';
-import { PurchaseOrder, PurchaseOrderSchema } from '../schemas/purchase-order.schema';
+import {
+  PurchaseOrder,
+  PurchaseOrderSchema,
+} from '../schemas/purchase-order.schema';
 import { Forecast, ForecastSchema } from '../schemas/forecast.schema';
 
 @Module({

@@ -1,5 +1,16 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsNumber, IsOptional, IsEnum, IsArray, ValidateNested, IsBoolean, IsDateString, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsNumber,
+  IsOptional,
+  IsEnum,
+  IsArray,
+  ValidateNested,
+  IsBoolean,
+  IsDateString,
+  Min,
+  Max,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class ItemDimensionsDto {
@@ -21,7 +32,10 @@ export class ItemDimensionsDto {
   @Min(0)
   height?: number;
 
-  @ApiPropertyOptional({ description: 'Dimension unit', enum: ['cm', 'm', 'inch'] })
+  @ApiPropertyOptional({
+    description: 'Dimension unit',
+    enum: ['cm', 'm', 'inch'],
+  })
   @IsOptional()
   @IsEnum(['cm', 'm', 'inch'])
   dimensionUnit?: string;
@@ -172,12 +186,44 @@ export class CreateItemDto {
   @IsString()
   description?: string;
 
-  @ApiProperty({ description: 'Item category', enum: ['raw_materials', 'finished_goods', 'work_in_progress', 'packaging', 'supplies', 'equipment', 'other'] })
-  @IsEnum(['raw_materials', 'finished_goods', 'work_in_progress', 'packaging', 'supplies', 'equipment', 'other'])
+  @ApiProperty({
+    description: 'Item category',
+    enum: [
+      'raw_materials',
+      'finished_goods',
+      'work_in_progress',
+      'packaging',
+      'supplies',
+      'equipment',
+      'other',
+    ],
+  })
+  @IsEnum([
+    'raw_materials',
+    'finished_goods',
+    'work_in_progress',
+    'packaging',
+    'supplies',
+    'equipment',
+    'other',
+  ])
   category: string;
 
   @ApiProperty({ description: 'Unit of measure' })
-  @IsEnum(['piece', 'kg', 'l', 'm', 'box', 'pack', 'roll', 'set', 'pair', 'dozen', 'hundred', 'thousand'])
+  @IsEnum([
+    'piece',
+    'kg',
+    'l',
+    'm',
+    'box',
+    'pack',
+    'roll',
+    'set',
+    'pair',
+    'dozen',
+    'hundred',
+    'thousand',
+  ])
   unitOfMeasure: string;
 
   @ApiPropertyOptional({ description: 'Tags for categorization' })

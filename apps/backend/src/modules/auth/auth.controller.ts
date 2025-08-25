@@ -1,15 +1,15 @@
-import { 
-  Controller, 
-  Post, 
-  Body, 
-  Get, 
-  Put, 
-  UseGuards, 
-  Request, 
-  HttpCode, 
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Put,
+  UseGuards,
+  Request,
+  HttpCode,
   HttpStatus,
   ValidationPipe,
-  UsePipes
+  UsePipes,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -54,7 +54,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async resetPassword(
     @Body('resetToken') resetToken: string,
-    @Body('newPassword') newPassword: string
+    @Body('newPassword') newPassword: string,
   ) {
     return this.authService.resetPassword(resetToken, newPassword);
   }
@@ -82,12 +82,12 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async changePassword(
     @Request() req,
-    @Body() body: { currentPassword: string; newPassword: string }
+    @Body() body: { currentPassword: string; newPassword: string },
   ) {
     return this.authService.changePassword(
       req.user.sub,
       body.currentPassword,
-      body.newPassword
+      body.newPassword,
     );
   }
 

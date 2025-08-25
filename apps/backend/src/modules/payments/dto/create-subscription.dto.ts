@@ -1,17 +1,37 @@
-import { IsString, IsEnum, IsOptional, IsNumber, IsEmail, IsArray, IsBoolean, Min, IsMongoId } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  IsNumber,
+  IsEmail,
+  IsArray,
+  IsBoolean,
+  Min,
+  IsMongoId,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { SubscriptionPlan, SubscriptionStatus } from '../schemas/subscription.schema';
+import {
+  SubscriptionPlan,
+  SubscriptionStatus,
+} from '../schemas/subscription.schema';
 
 export class CreateSubscriptionDto {
   @ApiProperty({ description: 'Vendor ID' })
   @IsMongoId()
   vendorId: string;
 
-  @ApiProperty({ enum: SubscriptionPlan, description: 'Subscription plan type' })
+  @ApiProperty({
+    enum: SubscriptionPlan,
+    description: 'Subscription plan type',
+  })
   @IsEnum(SubscriptionPlan)
   plan: SubscriptionPlan;
 
-  @ApiPropertyOptional({ enum: SubscriptionStatus, description: 'Subscription status', default: SubscriptionStatus.PENDING })
+  @ApiPropertyOptional({
+    enum: SubscriptionStatus,
+    description: 'Subscription status',
+    default: SubscriptionStatus.PENDING,
+  })
   @IsOptional()
   @IsEnum(SubscriptionStatus)
   status?: SubscriptionStatus;

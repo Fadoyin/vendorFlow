@@ -34,7 +34,11 @@ export class ForecastsController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new forecast' })
-  @ApiResponse({ status: 201, description: 'Forecast created successfully', type: Forecast })
+  @ApiResponse({
+    status: 201,
+    description: 'Forecast created successfully',
+    type: Forecast,
+  })
   async create(
     @Body() createForecastDto: CreateForecastDto,
     @Request() req: any,
@@ -58,15 +62,25 @@ export class ForecastsController {
 
   @Get('stats')
   @ApiOperation({ summary: 'Get forecast statistics' })
-  @ApiResponse({ status: 200, description: 'Statistics retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Statistics retrieved successfully',
+  })
   async getStats(@Request() req: any): Promise<any> {
     return this.forecastsService.getForecastStats(req.user.tenantId);
   }
 
   @Get('active')
   @ApiOperation({ summary: 'Get active forecasts' })
-  @ApiResponse({ status: 200, description: 'Active forecasts retrieved successfully' })
-  @ApiQuery({ name: 'type', required: false, description: 'Filter by forecast type' })
+  @ApiResponse({
+    status: 200,
+    description: 'Active forecasts retrieved successfully',
+  })
+  @ApiQuery({
+    name: 'type',
+    required: false,
+    description: 'Filter by forecast type',
+  })
   async getActiveForecasts(
     @Query('type') type: string,
     @Request() req: any,
@@ -76,30 +90,52 @@ export class ForecastsController {
 
   @Get('search')
   @ApiOperation({ summary: 'Search forecasts' })
-  @ApiResponse({ status: 200, description: 'Search results retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Search results retrieved successfully',
+  })
   @ApiQuery({ name: 'q', required: true, description: 'Search term' })
-  @ApiQuery({ name: 'limit', required: false, description: 'Maximum results to return' })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    description: 'Maximum results to return',
+  })
   async searchForecasts(
     @Query('q') searchTerm: string,
     @Query('limit') limit: number = 10,
     @Request() req: any,
   ): Promise<Forecast[]> {
-    return this.forecastsService.searchForecasts(req.user.tenantId, searchTerm, limit);
+    return this.forecastsService.searchForecasts(
+      req.user.tenantId,
+      searchTerm,
+      limit,
+    );
   }
 
   @Get('id/:forecastId')
   @ApiOperation({ summary: 'Get forecast by forecast ID' })
-  @ApiResponse({ status: 200, description: 'Forecast retrieved successfully', type: Forecast })
+  @ApiResponse({
+    status: 200,
+    description: 'Forecast retrieved successfully',
+    type: Forecast,
+  })
   async findByForecastId(
     @Param('forecastId') forecastId: string,
     @Request() req: any,
   ): Promise<Forecast> {
-    return this.forecastsService.findByForecastId(forecastId, req.user.tenantId);
+    return this.forecastsService.findByForecastId(
+      forecastId,
+      req.user.tenantId,
+    );
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get forecast by ID' })
-  @ApiResponse({ status: 200, description: 'Forecast retrieved successfully', type: Forecast })
+  @ApiResponse({
+    status: 200,
+    description: 'Forecast retrieved successfully',
+    type: Forecast,
+  })
   async findOne(
     @Param('id') id: string,
     @Request() req: any,
@@ -109,7 +145,11 @@ export class ForecastsController {
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a forecast' })
-  @ApiResponse({ status: 200, description: 'Forecast updated successfully', type: Forecast })
+  @ApiResponse({
+    status: 200,
+    description: 'Forecast updated successfully',
+    type: Forecast,
+  })
   async update(
     @Param('id') id: string,
     @Body() updateForecastDto: UpdateForecastDto,
@@ -125,31 +165,44 @@ export class ForecastsController {
 
   @Post(':id/activate')
   @ApiOperation({ summary: 'Activate a forecast' })
-  @ApiResponse({ status: 200, description: 'Forecast activated successfully', type: Forecast })
+  @ApiResponse({
+    status: 200,
+    description: 'Forecast activated successfully',
+    type: Forecast,
+  })
   async activate(
     @Param('id') id: string,
     @Request() req: any,
   ): Promise<Forecast> {
-    return this.forecastsService.activate(id, req.user.tenantId, req.user.userId);
+    return this.forecastsService.activate(
+      id,
+      req.user.tenantId,
+      req.user.userId,
+    );
   }
 
   @Post(':id/deactivate')
   @ApiOperation({ summary: 'Deactivate a forecast' })
-  @ApiResponse({ status: 200, description: 'Forecast deactivated successfully', type: Forecast })
+  @ApiResponse({
+    status: 200,
+    description: 'Forecast deactivated successfully',
+    type: Forecast,
+  })
   async deactivate(
     @Param('id') id: string,
     @Request() req: any,
   ): Promise<Forecast> {
-    return this.forecastsService.deactivate(id, req.user.tenantId, req.user.userId);
+    return this.forecastsService.deactivate(
+      id,
+      req.user.tenantId,
+      req.user.userId,
+    );
   }
 
   @Delete(':id')
   @ApiOperation({ summary: 'Delete a forecast' })
   @ApiResponse({ status: 200, description: 'Forecast deleted successfully' })
-  async remove(
-    @Param('id') id: string,
-    @Request() req: any,
-  ): Promise<void> {
+  async remove(@Param('id') id: string, @Request() req: any): Promise<void> {
     return this.forecastsService.remove(id, req.user.tenantId, req.user.userId);
   }
 }

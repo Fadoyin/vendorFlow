@@ -2,7 +2,10 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { PurchaseOrdersService } from './purchase-orders.service';
 import { PurchaseOrdersController } from './purchase-orders.controller';
-import { PurchaseOrder, PurchaseOrderSchema } from './schemas/purchase-order.schema';
+import {
+  PurchaseOrder,
+  PurchaseOrderSchema,
+} from './schemas/purchase-order.schema';
 import { Vendor, VendorSchema } from '../../common/schemas/vendor.schema';
 import { Item, ItemSchema } from '../../common/schemas/item.schema';
 import { User, UserSchema } from '../../common/schemas/user.schema';
