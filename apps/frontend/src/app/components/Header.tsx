@@ -6,17 +6,19 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <header className="bg-white shadow-sm">
+    <header className="bg-white shadow-sm border-b border-revtrack-border">
       <nav className="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8" aria-label="Global">
         {/* Logo */}
         <div className="flex lg:flex-1">
           <a href="#" className="-m-1.5 p-1.5">
-            <span className="sr-only">InvntryFlow</span>
+            <span className="sr-only">RevTrack</span>
             <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
-                <span className="text-white text-lg font-bold">★</span>
+              <div className="w-8 h-8 bg-revtrack-primary rounded-lg flex items-center justify-center">
+                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
+                </svg>
               </div>
-              <span className="text-blue-600 text-xl font-semibold">InvntryFlow</span>
+              <span className="text-revtrack-text-primary text-xl font-semibold">RevTrack</span>
             </div>
           </a>
         </div>
@@ -25,7 +27,7 @@ export default function Header() {
         <div className="flex lg:hidden">
           <button
             type="button"
-            className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700"
+            className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-revtrack-text-secondary"
             onClick={() => setMobileMenuOpen(true)}
           >
             <span className="sr-only">Open main menu</span>
@@ -37,24 +39,24 @@ export default function Header() {
 
         {/* Desktop navigation */}
         <div className="hidden lg:flex lg:gap-x-12">
-          <a href="#" className="text-blue-600 font-medium">Home</a>
-          <a href="#features" className="text-gray-700 hover:text-blue-600 font-medium">Features</a>
-          <a href="#how-it-works" className="text-gray-700 hover:text-blue-600 font-medium">How It Works</a>
-          <a href="#testimonials" className="text-gray-700 hover:text-blue-600 font-medium">Testimonials</a>
-          <a href="#contact" className="text-gray-700 hover:text-blue-600 font-medium">Contact</a>
+          <a href="#" className="text-revtrack-text-secondary hover:text-revtrack-primary font-medium transition-colors">Home</a>
+          <a href="#features" className="text-revtrack-text-secondary hover:text-revtrack-primary font-medium transition-colors">Features</a>
+          <a href="#how-it-works" className="text-revtrack-text-secondary hover:text-revtrack-primary font-medium transition-colors">How It Works</a>
+          <a href="#testimonials" className="text-revtrack-text-secondary hover:text-revtrack-primary font-medium transition-colors">Testimonials</a>
+          <a href="#contact" className="text-revtrack-text-secondary hover:text-revtrack-primary font-medium transition-colors">Contact</a>
         </div>
 
         {/* User actions */}
         <div className="hidden lg:flex lg:flex-1 lg:justify-end lg:gap-x-4">
           <a
             href="/auth"
-            className="text-gray-700 hover:text-blue-600 font-medium"
+            className="text-revtrack-text-secondary hover:text-revtrack-primary font-medium transition-colors"
           >
             Login
           </a>
           <a
             href="/auth"
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+            className="revtrack-button-primary"
           >
             Sign Up
           </a>
@@ -65,20 +67,22 @@ export default function Header() {
       {mobileMenuOpen && (
         <div className="lg:hidden">
           <div className="fixed inset-0 z-50" />
-          <div className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10">
+          <div className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-revtrack-border">
             <div className="flex items-center justify-between">
               <a href="#" className="-m-1.5 p-1.5">
-                <span className="sr-only">InvntryFlow</span>
+                <span className="sr-only">RevTrack</span>
                 <div className="flex items-center space-x-2">
-                  <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
-                    <span className="text-white text-lg font-bold">★</span>
+                  <div className="w-8 h-8 bg-revtrack-primary rounded-lg flex items-center justify-center">
+                    <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
+                    </svg>
                   </div>
-                  <span className="text-blue-600 text-xl font-semibold">InvntryFlow</span>
+                  <span className="text-revtrack-text-primary text-xl font-semibold">RevTrack</span>
                 </div>
               </a>
               <button
                 type="button"
-                className="-m-2.5 rounded-md p-2.5 text-gray-700"
+                className="-m-2.5 rounded-md p-2.5 text-revtrack-text-secondary"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <span className="sr-only">Close menu</span>
@@ -88,17 +92,17 @@ export default function Header() {
               </button>
             </div>
             <div className="mt-6 flow-root">
-              <div className="-my-6 divide-y divide-gray-500/10">
+              <div className="-my-6 divide-y divide-revtrack-border">
                 <div className="space-y-2 py-6">
-                  <a href="#" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-blue-600">Home</a>
-                  <a href="#features" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50">Features</a>
-                  <a href="#how-it-works" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-blue-600">How It Works</a>
-                  <a href="#testimonials" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50">Testimonials</a>
-                  <a href="#contact" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50">Contact</a>
+                  <a href="#" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-revtrack-primary">Home</a>
+                  <a href="#features" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-revtrack-text-primary hover:bg-revtrack-background">Features</a>
+                  <a href="#how-it-works" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-revtrack-text-primary hover:bg-revtrack-background">How It Works</a>
+                  <a href="#testimonials" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-revtrack-text-primary hover:bg-revtrack-background">Testimonials</a>
+                  <a href="#contact" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-revtrack-text-primary hover:bg-revtrack-background">Contact</a>
                 </div>
                 <div className="py-6 space-y-2">
-                  <a href="/auth" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-gray-900 hover:bg-gray-50">Login</a>
-                  <a href="/auth" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-blue-600 hover:bg-blue-50">Sign Up</a>
+                  <a href="/auth" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-revtrack-text-primary hover:bg-revtrack-background">Login</a>
+                  <a href="/auth" className="-mx-3 block rounded-lg px-3 py-2 text-base font-semibold leading-7 text-revtrack-primary bg-revtrack-primary/10">Sign Up</a>
                 </div>
               </div>
             </div>

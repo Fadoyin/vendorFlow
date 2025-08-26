@@ -1,3 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  
+  body {
+    @apply bg-revtrack-background text-revtrack-text-primary antialiased;
+  }
+}
+
+@layer components {
+  .revtrack-card {
+    @apply bg-revtrack-card rounded-lg shadow-card border border-revtrack-border;
+  }
+  
+  .revtrack-button-primary {
+    @apply bg-revtrack-primary text-white px-4 py-2 rounded-lg hover:bg-revtrack-secondary transition-colors font-medium;
+  }
+  
+  .revtrack-button-secondary {
+    @apply bg-white text-revtrack-text-primary px-4 py-2 rounded-lg border border-revtrack-border hover:bg-revtrack-background transition-colors font-medium;
+  }
+  
+  .revtrack-nav-item {
+    @apply flex items-center space-x-3 px-4 py-2 text-revtrack-text-secondary hover:text-revtrack-primary transition-colors;
+  }
+  
+  .revtrack-nav-item-active {
+    @apply text-revtrack-primary bg-revtrack-primary/5 border-r-2 border-revtrack-primary;
+  }
+}

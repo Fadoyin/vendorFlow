@@ -7,14 +7,47 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState('dashboard')
 
   const navigationItems = [
-    { id: 'dashboard', name: 'Dashboard', icon: '📊', active: true },
-    { id: 'vendors', name: 'Vendor Management', icon: '👥' },
-    { id: 'suppliers', name: 'Supplier Management', icon: '🚚' },
-    { id: 'inventory', name: 'Inventory', icon: '📦' },
-    { id: 'orders', name: 'Orders', icon: '📋' },
-    { id: 'payments', name: 'Payments', icon: '💳' },
-    { id: 'forecasting', name: 'Forecasting', icon: '📈' },
-    { id: 'settings', name: 'Settings', icon: '⚙️' }
+    { id: 'dashboard', name: 'Dashboard', icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg>
+    ), active: true, href: '/dashboard' },
+    { id: 'vendors', name: 'Vendor Management', icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+    ), href: '/dashboard/users' },
+    { id: 'suppliers', name: 'Supplier Management', icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+      </svg>
+    ), href: '/dashboard/users' },
+    { id: 'inventory', name: 'Inventory', icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+      </svg>
+    ), href: '/dashboard/inventory' },
+    { id: 'orders', name: 'Orders', icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+    ), href: '/dashboard/orders' },
+    { id: 'payments', name: 'Payments', icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+      </svg>
+    ), href: '/dashboard/payments' },
+    { id: 'forecasting', name: 'Forecasting', icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+      </svg>
+    ), href: '/dashboard/forecasting' },
+    { id: 'settings', name: 'Settings', icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+    ), href: '/dashboard/settings' }
   ]
 
   const criticalAlerts = [
@@ -26,45 +59,60 @@ export default function Dashboard() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-revtrack-background">
       {/* Top Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
+      <header className="bg-white shadow-sm border-b border-revtrack-border">
         <div className="flex items-center justify-between px-6 py-4">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
-              <span className="text-white text-lg font-bold">★</span>
+            <div className="w-8 h-8 bg-revtrack-primary rounded-lg flex items-center justify-center">
+              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
+              </svg>
             </div>
-            <span className="text-blue-600 text-xl font-semibold">logo</span>
+            <span className="text-revtrack-text-primary text-xl font-semibold">RevTrack</span>
           </div>
           
           <div className="flex-1 max-w-md mx-8">
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search VentureFlow..."
-                className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Search RevTrack..."
+                className="w-full px-4 py-2 pl-10 border border-revtrack-border rounded-lg focus:outline-none focus:ring-2 focus:ring-revtrack-primary focus:border-transparent bg-white"
               />
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <span className="text-gray-400">🔍</span>
+                <svg className="w-5 h-5 text-revtrack-text-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
               </div>
             </div>
           </div>
           
-          <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-            <span className="text-white font-semibold">👤</span>
+          <div className="flex items-center space-x-4">
+            <div className="relative">
+              <button className="p-2 text-revtrack-text-secondary hover:text-revtrack-primary transition-colors">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5z" />
+                </svg>
+              </button>
+            </div>
+            <div className="w-10 h-10 bg-revtrack-primary rounded-full flex items-center justify-center">
+              <span className="text-white font-semibold text-sm">YW</span>
+            </div>
           </div>
         </div>
       </header>
 
       <div className="flex">
         {/* Left Sidebar */}
-        <aside className="w-64 bg-white shadow-sm min-h-screen">
+        <aside className="w-64 bg-white shadow-sm min-h-screen border-r border-revtrack-border">
           <div className="p-6">
             <div className="flex items-center space-x-3 mb-8">
-              <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
-                <span className="text-white text-lg font-bold">★</span>
+              <div className="w-8 h-8 bg-revtrack-primary rounded-lg flex items-center justify-center">
+                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
+                </svg>
               </div>
-              <span className="text-blue-600 text-xl font-semibold">logo</span>
+              <span className="text-revtrack-text-primary text-xl font-semibold">RevTrack</span>
             </div>
           </div>
           
@@ -72,11 +120,11 @@ export default function Dashboard() {
             {navigationItems.map((item) => (
               <Link
                 key={item.id}
-                href={item.id === 'dashboard' ? '/dashboard' : `/dashboard/${item.id}`}
+                href={item.href}
                 className={`flex items-center space-x-3 px-6 py-3 transition-colors ${
                   item.active 
-                    ? 'bg-blue-50 text-blue-600 border-r-2 border-blue-600' 
-                    : 'text-gray-700 hover:bg-blue-50'
+                    ? 'revtrack-nav-item-active' 
+                    : 'revtrack-nav-item'
                 }`}
               >
                 <span className="text-lg">{item.icon}</span>
@@ -88,158 +136,296 @@ export default function Dashboard() {
 
         {/* Main Content */}
         <main className="flex-1 p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-8">Admin Dashboard Overview</h1>
+          <h1 className="text-3xl font-bold text-revtrack-text-primary mb-8">Admin Dashboard Overview</h1>
 
           {/* Key Metrics */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div className="revtrack-card p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Total Vendors</p>
-                  <p className="text-3xl font-bold text-gray-900">2,450</p>
-                  <p className="text-sm text-green-600">+18% from last month</p>
+                  <p className="text-sm font-medium text-revtrack-text-secondary">Total Vendors</p>
+                  <p className="text-3xl font-bold text-revtrack-text-primary">2,450</p>
+                  <p className="text-sm text-revtrack-success flex items-center">
+                    <span className="mr-1">↗</span>
+                    12% increase
+                  </p>
                 </div>
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <span className="text-2xl">👥</span>
+                <div className="w-12 h-12 bg-revtrack-primary/10 rounded-lg flex items-center justify-center">
+                  <svg className="w-6 h-6 text-revtrack-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+            <div className="revtrack-card p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Total Suppliers</p>
-                  <p className="text-3xl font-bold text-gray-900">890</p>
-                  <p className="text-sm text-green-600">+12% from last month</p>
+                  <p className="text-sm font-medium text-revtrack-text-secondary">Active Suppliers</p>
+                  <p className="text-3xl font-bold text-revtrack-text-primary">1,234</p>
+                  <p className="text-sm text-revtrack-success flex items-center">
+                    <span className="mr-1">↗</span>
+                    8% increase
+                  </p>
                 </div>
-                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                  <span className="text-2xl">🚚</span>
+                <div className="w-12 h-12 bg-revtrack-primary/10 rounded-lg flex items-center justify-center">
+                  <svg className="w-6 h-6 text-revtrack-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+            <div className="revtrack-card p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-gray-600">Total Inventory Items</p>
-                  <p className="text-3xl font-bold text-gray-900">14,320</p>
-                  <p className="text-sm text-green-600">+7% from last month</p>
+                  <p className="text-sm font-medium text-revtrack-text-secondary">Total Orders</p>
+                  <p className="text-3xl font-bold text-revtrack-text-primary">15,678</p>
+                  <p className="text-sm text-revtrack-success flex items-center">
+                    <span className="mr-1">↗</span>
+                    23% increase
+                  </p>
                 </div>
-                <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                  <span className="text-2xl">📦</span>
+                <div className="w-12 h-12 bg-revtrack-primary/10 rounded-lg flex items-center justify-center">
+                  <svg className="w-6 h-6 text-revtrack-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div className="revtrack-card p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-revtrack-text-secondary">Revenue</p>
+                  <p className="text-3xl font-bold text-revtrack-text-primary">$2.4M</p>
+                  <p className="text-sm text-revtrack-success flex items-center">
+                    <span className="mr-1">↗</span>
+                    18% increase
+                  </p>
+                </div>
+                <div className="w-12 h-12 bg-revtrack-primary/10 rounded-lg flex items-center justify-center">
+                  <svg className="w-6 h-6 text-revtrack-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                  </svg>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Financial Overview */}
+          {/* Charts and Tables Section */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Cost Forecast (Last 12 Months)</h3>
-              <div className="h-64 bg-gray-50 rounded-lg flex items-center justify-center">
+            {/* Field Bookings Breakdown */}
+            <div className="revtrack-card p-6">
+              <h3 className="text-lg font-semibold text-revtrack-text-primary mb-4">Field Bookings Breakdown</h3>
+              <div className="flex items-center justify-center h-64 bg-revtrack-background rounded-lg">
                 <div className="text-center">
-                  <p className="text-gray-500 mb-2">Chart: Projection vs. Actual Spending</p>
-                  <div className="flex items-center justify-center space-x-8 mb-4">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-4 h-0.5 bg-blue-500"></div>
-                      <span className="text-sm text-gray-600">Forecasted Cost</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <div className="w-4 h-0.5 bg-green-500"></div>
-                      <span className="text-sm text-gray-600">Actual Cost</span>
-                    </div>
+                  <div className="text-3xl font-bold text-revtrack-text-primary mb-2">$456.73M</div>
+                  <div className="text-sm text-revtrack-text-light">Total</div>
+                </div>
+              </div>
+              <div className="mt-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-3 h-3 bg-revtrack-secondary rounded-full"></div>
+                    <span className="text-sm text-revtrack-text-secondary">Renewal Bookings</span>
                   </div>
-                  <div className="text-sm text-gray-400 space-y-1">
-                    <p>Feb → Apr → Jun → Aug → Oct → Dec</p>
-                    <p>$0k → $80k</p>
+                  <span className="text-sm font-semibold text-revtrack-text-primary">$143.1M</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-3 h-3 bg-revtrack-accent rounded-full"></div>
+                    <span className="text-sm text-revtrack-text-secondary">Cross Sell Bookings</span>
                   </div>
+                  <span className="text-sm font-semibold text-revtrack-text-primary">$38.2M</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-3 h-3 bg-revtrack-primary rounded-full"></div>
+                    <span className="text-sm text-revtrack-text-secondary">Add-On Bookings</span>
+                  </div>
+                  <span className="text-sm font-semibold text-revtrack-text-primary">$129.9M</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-3 h-3 bg-revtrack-text-light rounded-full"></div>
+                    <span className="text-sm text-revtrack-text-secondary">Acquisition Bookings</span>
+                  </div>
+                  <span className="text-sm font-semibold text-revtrack-text-primary">$78.1M</span>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900">Revenue & Subscriptions</h3>
-                <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <span className="text-blue-600">💳</span>
+            {/* Sales Pipeline */}
+            <div className="revtrack-card p-6">
+              <h3 className="text-lg font-semibold text-revtrack-text-primary mb-4">Sales Pipeline</h3>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-revtrack-text-secondary">Pending Renewal</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-20 h-3 bg-revtrack-primary rounded"></div>
+                    <span className="text-sm font-medium text-revtrack-text-primary">3</span>
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-4">
-                <div>
-                  <p className="text-sm text-gray-600">Total Revenue</p>
-                  <p className="text-2xl font-bold text-gray-900">$5.2M</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-revtrack-text-secondary">Proposal</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-16 h-3 bg-revtrack-primary rounded"></div>
+                    <span className="text-sm font-medium text-revtrack-text-primary">20</span>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-gray-600">Monthly Recurring Revenue (MRR)</p>
-                  <p className="text-2xl font-bold text-gray-900">$450K</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-revtrack-text-secondary">Prospect</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-24 h-3 bg-revtrack-primary rounded"></div>
+                    <span className="text-sm font-medium text-revtrack-text-primary">1,289</span>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-gray-600">Active Subscriptions</p>
-                  <p className="text-2xl font-bold text-gray-900">1,850</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-revtrack-text-secondary">Engaged</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-32 h-3 bg-revtrack-success rounded"></div>
+                    <span className="text-sm font-medium text-revtrack-text-primary">12,100</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-revtrack-text-secondary">Build</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-28 h-3 bg-revtrack-primary rounded"></div>
+                    <span className="text-sm font-medium text-revtrack-text-primary">5,682</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-revtrack-text-secondary">Recommend</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-20 h-3 bg-revtrack-primary rounded"></div>
+                    <span className="text-sm font-medium text-revtrack-text-primary">388</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-revtrack-text-secondary">Closing</span>
+                  <div className="flex items-center space-x-2">
+                    <div className="w-24 h-3 bg-revtrack-primary rounded"></div>
+                    <span className="text-sm font-medium text-revtrack-text-primary">4,563</span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Critical Alerts */}
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
-            <div className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-900">Critical Alerts</h3>
-              <p className="text-sm text-gray-600">Upcoming Stockouts</p>
-              <p className="text-xs text-gray-500">Alerts for inventory items nearing critical levels.</p>
+          {/* Product Line Overview Table */}
+          <div className="revtrack-card p-6">
+            <h3 className="text-lg font-semibold text-revtrack-text-primary mb-4">Product Line Overview</h3>
+            <div className="mb-4 flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <div className="w-3 h-3 bg-revtrack-secondary rounded-full"></div>
+                <span className="text-sm text-revtrack-text-secondary">Acquisition</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <div className="w-3 h-3 bg-revtrack-accent rounded-full"></div>
+                <span className="text-sm text-revtrack-text-secondary">Add-Ons</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <div className="w-3 h-3 bg-revtrack-primary rounded-full"></div>
+                <span className="text-sm text-revtrack-text-secondary">Cross Sell</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <div className="w-3 h-3 bg-revtrack-text-light rounded-full"></div>
+                <span className="text-sm text-revtrack-text-secondary">Renewals</span>
+              </div>
             </div>
-            
             <div className="overflow-x-auto">
-              <table className="min-w-full">
+              <table className="w-full">
                 <thead>
-                  <tr className="border-b border-gray-200">
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Item</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Current Stock</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Reorder Point</th>
-                    <th className="text-left py-3 px-4 font-medium text-gray-700">Status</th>
+                  <tr className="border-b border-revtrack-border">
+                    <th className="text-left py-3 px-4 font-medium text-revtrack-text-primary">Name</th>
+                    <th className="text-right py-3 px-4 font-medium text-revtrack-text-primary cursor-pointer">
+                      Acquisition
+                      <svg className="inline w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                      </svg>
+                    </th>
+                    <th className="text-right py-3 px-4 font-medium text-revtrack-text-primary cursor-pointer">
+                      Add-Ons
+                      <svg className="inline w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                      </svg>
+                    </th>
+                    <th className="text-right py-3 px-4 font-medium text-revtrack-text-primary cursor-pointer">
+                      Cross Sell
+                      <svg className="inline w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                      </svg>
+                    </th>
+                    <th className="text-right py-3 px-4 font-medium text-revtrack-text-primary cursor-pointer">
+                      Renewals
+                      <svg className="inline w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                      </svg>
+                    </th>
+                    <th className="text-right py-3 px-4 font-medium text-revtrack-text-primary cursor-pointer">
+                      Total
+                      <svg className="inline w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                      </svg>
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {criticalAlerts.map((alert, index) => (
-                    <tr key={index} className="border-b border-gray-100">
-                      <td className="py-3 px-4 font-medium text-gray-900">{alert.item}</td>
-                      <td className="py-3 px-4 text-gray-700">{alert.currentStock}</td>
-                      <td className="py-3 px-4 text-gray-700">{alert.reorderPoint}</td>
-                      <td className="py-3 px-4">
-                        <span className={`inline-flex px-3 py-1 text-xs font-medium rounded-full ${
-                          alert.status === 'Critical' 
-                            ? 'bg-red-100 text-red-800' 
-                            : 'bg-yellow-100 text-yellow-800'
-                        }`}>
-                          {alert.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                  <tr className="border-b border-revtrack-border">
+                    <td className="py-3 px-4 font-medium text-revtrack-text-primary">Hiring</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$2M</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$4M</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$24M</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$1M</td>
+                    <td className="py-3 px-4 text-right font-bold text-revtrack-text-primary">$31M</td>
+                  </tr>
+                  <tr className="border-b border-revtrack-border">
+                    <td className="py-3 px-4 font-medium text-revtrack-text-primary">Learning</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$1M</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$5M</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$32M</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$2M</td>
+                    <td className="py-3 px-4 text-right font-bold text-revtrack-text-primary">$40M</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 px-4 font-medium text-revtrack-text-primary">Engagement</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$1M</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$3M</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$20M</td>
+                    <td className="py-3 px-4 text-right text-revtrack-text-primary">$1M</td>
+                    <td className="py-3 px-4 text-right font-bold text-revtrack-text-primary">$25M</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
           </div>
+
+          {/* Critical Alerts */}
+          <div className="revtrack-card p-6">
+            <h3 className="text-lg font-semibold text-revtrack-text-primary mb-4">Critical Stock Alerts</h3>
+            <div className="space-y-3">
+              {criticalAlerts.map((alert, index) => (
+                <div key={index} className="flex items-center justify-between p-3 bg-revtrack-background rounded-lg">
+                  <div>
+                    <p className="font-medium text-revtrack-text-primary">{alert.item}</p>
+                    <p className="text-sm text-revtrack-text-secondary">
+                      Current: {alert.currentStock} | Reorder Point: {alert.reorderPoint}
+                    </p>
+                  </div>
+                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    alert.status === 'Critical' 
+                      ? 'bg-red-100 text-red-800' 
+                      : 'bg-yellow-100 text-yellow-800'
+                  }`}>
+                    {alert.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </main>
       </div>
-
-      {/* Footer */}
-      <footer className="bg-white border-t border-gray-200 py-6 px-8">
-        <div className="flex items-center justify-between">
-          <div className="flex space-x-6 text-sm text-gray-600">
-            <Link href="#" className="hover:text-blue-600">Product</Link>
-            <Link href="#" className="hover:text-blue-600">Company</Link>
-            <Link href="#" className="hover:text-blue-600">Legal</Link>
-            <Link href="#" className="hover:text-blue-600">Contact Us</Link>
-          </div>
-          <div className="flex space-x-4">
-            <Link href="#" className="text-gray-400 hover:text-blue-600">📘</Link>
-            <Link href="#" className="text-gray-400 hover:text-blue-600">🐦</Link>
-            <Link href="#" className="hover:text-blue-600">💼</Link>
-            <Link href="#" className="text-gray-400 hover:text-blue-600">🐙</Link>
-          </div>
-        </div>
-      </footer>
     </div>
   )
 }
