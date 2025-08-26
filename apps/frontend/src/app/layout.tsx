@@ -1,30 +1,21 @@
-import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
-import './globals.css'
-import { Providers } from './providers'
-
-const inter = Inter({ subsets: ['latin'] })
+import type { Metadata } from "next";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: 'Vendor Management Platform',
-  description: 'Cloud-based Inventory Management & Forecasting Platform',
-  keywords: ['vendor management', 'inventory', 'forecasting', 'supply chain'],
-  authors: [{ name: 'Hassan & Anjum' }],
-  viewport: 'width=device-width, initial-scale=1',
-}
+  title: "RevTrack - Smart Vendor & Inventory Management",
+  description: "Unleash efficiency with smart vendor and inventory management. Gain full control over your stock and cultivate strong vendor relationships.",
+};
 
 export default function RootLayout({
   children,
-}: {
-  children: React.ReactNode
-}) {
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html lang="en">
-      <body className={inter.className}>
-        <Providers>
-          {children}
-        </Providers>
+      <body className="antialiased">
+        {children}
       </body>
     </html>
-  )
+  );
 }

@@ -1,26 +1,25 @@
 'use client'
 
-import { useState } from 'react'
-import { DashboardOverview } from '@/components/dashboard/DashboardOverview'
-import { Sidebar } from '@/components/ui/Sidebar'
-import { Header } from '@/components/ui/Header'
+import Header from './components/Header'
+import Hero from './components/Hero'
+import Features from './components/Features'
+import HowItWorks from './components/HowItWorks'
+import Testimonials from './components/Testimonials'
+import CallToAction from './components/CallToAction'
+import Footer from './components/Footer'
 
-export default function DashboardPage() {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-
+export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
-      
-      <div className="lg:pl-72">
-        <Header setSidebarOpen={setSidebarOpen} />
-        
-        <main className="py-10">
-          <div className="px-4 sm:px-6 lg:px-8">
-            <DashboardOverview />
-          </div>
-        </main>
-      </div>
+    <div className="min-h-screen bg-revtrack-background">
+      <Header />
+      <main>
+        <Hero />
+        <Features />
+        <HowItWorks />
+        <Testimonials />
+        <CallToAction />
+      </main>
+      <Footer />
     </div>
   )
 }
