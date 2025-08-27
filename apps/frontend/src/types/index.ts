@@ -14,11 +14,21 @@ export interface User {
   updatedAt: string
 }
 
+// API Response User (simplified for login/register)
+export interface ApiUser {
+  id: string
+  email: string
+  firstName: string
+  lastName: string
+  role: string
+  companyName: string
+  status: string
+}
+
 export enum UserRole {
   ADMIN = 'admin',
-  MANAGER = 'manager',
-  STAFF = 'staff',
   VENDOR = 'vendor',
+  SUPPLIER = 'supplier',
 }
 
 export enum UserPermission {

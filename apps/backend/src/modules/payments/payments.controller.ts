@@ -10,6 +10,7 @@ import {
   Query,
   HttpStatus,
   HttpCode,
+  Request,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -17,6 +18,8 @@ import {
   ApiResponse,
   ApiBearerAuth,
   ApiQuery,
+  ApiParam,
+  ApiBody,
 } from '@nestjs/swagger';
 import { PaymentsService } from './payments.service';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto';
@@ -29,11 +32,13 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import {
   SubscriptionStatus,
   SubscriptionPlan,
+  Subscription,
 } from './schemas/subscription.schema';
 import {
   PaymentStatus,
   PaymentMethod,
   PaymentType,
+  PaymentTransaction,
 } from './schemas/payment-transaction.schema';
 import { UserRole } from '../users/schemas/user.schema';
 
@@ -47,7 +52,7 @@ export class PaymentsController {
   // ==================== SUBSCRIPTION ENDPOINTS ====================
 
   @Post('subscriptions')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Create a new subscription' })
   @ApiResponse({
     status: 201,
@@ -69,7 +74,7 @@ export class PaymentsController {
   }
 
   @Get('subscriptions')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({
     summary: 'Get all subscriptions with pagination and filtering',
   })
@@ -129,7 +134,7 @@ export class PaymentsController {
   }
 
   @Get('subscriptions/stats')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get subscription statistics and analytics' })
   @ApiResponse({
     status: 200,
@@ -145,7 +150,7 @@ export class PaymentsController {
   }
 
   @Get('subscriptions/:id')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get a specific subscription by ID' })
   @ApiResponse({
     status: 200,
@@ -162,7 +167,7 @@ export class PaymentsController {
   }
 
   @Patch('subscriptions/:id')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Update an existing subscription' })
   @ApiResponse({
     status: 200,
@@ -185,28 +190,70 @@ export class PaymentsController {
     return this.paymentsService.updateSubscription(id, updateSubscriptionDto);
   }
 
-  @Delete('subscriptions/:id')
-  @Roles(UserRole.ADMIN)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete a subscription' })
+  @Post('subscriptions/:id/cancel')
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
+  @ApiOperation({ summary: 'Cancel an existing subscription' })
   @ApiResponse({
-    status: 204,
-    description: 'Subscription deleted successfully',
+    status: 200,
+    description: 'Subscription cancelled successfully',
   })
-  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({
+    status: 404,
+    description: 'Subscription not found',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - invalid subscription data',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - invalid or missing JWT token',
+  })
   @ApiResponse({
     status: 403,
-    description: 'Forbidden - Insufficient permissions',
+    description: 'Forbidden - insufficient permissions',
   })
-  @ApiResponse({ status: 404, description: 'Subscription not found' })
-  async removeSubscription(@Param('id') id: string) {
-    return this.paymentsService.removeSubscription(id);
+  async cancelSubscription(
+    @Param('id') id: string,
+    @Request() req: any,
+  ): Promise<{ message: string }> {
+    // Update subscription status to cancelled
+    await this.paymentsService.updateSubscription(id, { status: SubscriptionStatus.CANCELLED });
+    return { message: 'Subscription cancelled successfully' };
+  }
+
+  @Delete('subscriptions/:id')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Delete an existing subscription' })
+  @ApiResponse({
+    status: 200,
+    description: 'Subscription deleted successfully',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Subscription not found',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - invalid or missing JWT token',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - insufficient permissions',
+  })
+  @HttpCode(HttpStatus.OK)
+  async deleteSubscription(
+    @Param('id') id: string,
+    @Request() req: any,
+  ): Promise<{ message: string }> {
+    await this.paymentsService.removeSubscription(id);
+    return { message: 'Subscription deleted successfully' };
   }
 
   // ==================== PAYMENT TRANSACTION ENDPOINTS ====================
 
   @Post('transactions')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Create a new payment transaction' })
   @ApiResponse({
     status: 201,
@@ -230,7 +277,7 @@ export class PaymentsController {
   }
 
   @Get('transactions')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({
     summary: 'Get all payment transactions with pagination and filtering',
   })
@@ -290,7 +337,7 @@ export class PaymentsController {
   }
 
   @Get('transactions/stats')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get payment transaction statistics and analytics' })
   @ApiResponse({
     status: 200,
@@ -306,7 +353,7 @@ export class PaymentsController {
   }
 
   @Get('transactions/:id')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get a specific payment transaction by ID' })
   @ApiResponse({
     status: 200,
@@ -323,7 +370,7 @@ export class PaymentsController {
   }
 
   @Patch('transactions/:id')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Update an existing payment transaction' })
   @ApiResponse({
     status: 200,

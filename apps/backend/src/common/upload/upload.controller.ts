@@ -10,6 +10,8 @@ import {
   Get,
   Query,
   BadRequestException,
+  Request,
+  Res,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
@@ -20,6 +22,7 @@ import {
   ApiConsumes,
   ApiBody,
   ApiQuery,
+  ApiParam,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../modules/auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../../modules/auth/guards/roles.guard';
@@ -29,6 +32,7 @@ import {
   UploadService,
   UploadedFile as UploadedFileInterface,
 } from './upload.service';
+import { Response } from 'express';
 
 @ApiTags('upload')
 @Controller('upload')
@@ -37,9 +41,8 @@ import {
 export class UploadController {
   constructor(private readonly uploadService: UploadService) {}
 
-  @Post()
+  @Post('upload')
   @UseInterceptors(FileInterceptor('file'))
-  @ApiOperation({ summary: 'Upload a file' })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -51,14 +54,14 @@ export class UploadController {
         },
         folder: {
           type: 'string',
-          description: 'Folder to upload to (optional)',
+          description: 'Folder to upload file to',
         },
       },
     },
   })
   @ApiResponse({ status: 201, description: 'File uploaded successfully' })
   @ApiResponse({ status: 400, description: 'Bad request - invalid file' })
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF, UserRole.VENDOR)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   async uploadFile(
     @UploadedFile() file: Express.Multer.File,
     @Body('folder') folder?: string,
@@ -74,7 +77,7 @@ export class UploadController {
   @ApiOperation({ summary: 'Delete a file' })
   @ApiResponse({ status: 200, description: 'File deleted successfully' })
   @ApiResponse({ status: 404, description: 'File not found' })
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN)
   async deleteFile(@Param('key') key: string): Promise<{ message: string }> {
     await this.uploadService.deleteFile(key);
     return { message: 'File deleted successfully' };
@@ -92,7 +95,7 @@ export class UploadController {
     required: false,
     description: 'URL expiration time in seconds (default: 3600)',
   })
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF, UserRole.VENDOR)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   async getFileUrl(
     @Param('key') key: string,
     @Query('expiresIn') expiresIn?: string,
@@ -115,7 +118,7 @@ export class UploadController {
     required: false,
     description: 'Maximum number of files to return (default: 100)',
   })
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   async listFiles(
     @Query('prefix') prefix?: string,
     @Query('maxKeys') maxKeys?: string,
@@ -132,7 +135,7 @@ export class UploadController {
     description: 'File metadata retrieved successfully',
   })
   @ApiResponse({ status: 404, description: 'File not found' })
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   async getFileMetadata(@Param('key') key: string): Promise<any> {
     return await this.uploadService.getFileMetadata(key);
   }
@@ -153,7 +156,7 @@ export class UploadController {
       required: ['destinationKey'],
     },
   })
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN)
   async copyFile(
     @Param('key') sourceKey: string,
     @Body('destinationKey') destinationKey: string,

@@ -3,25 +3,22 @@ import {
   ApiTags,
   ApiOperation,
   ApiResponse,
-  ApiBearerAuth,
   ApiQuery,
 } from '@nestjs/swagger';
-import { AnalyticsService } from './analytics.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { TenantGuard } from '../auth/guards/tenant.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UserRole } from '../users/schemas/user.schema';
+import { AnalyticsService } from './analytics.service';
 
 @ApiTags('analytics')
 @Controller('analytics')
-@UseGuards(JwtAuthGuard, TenantGuard, RolesGuard)
-@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, RolesGuard)
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
 
   @Get('dashboard')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get comprehensive dashboard statistics' })
   @ApiResponse({
     status: 200,
@@ -30,7 +27,7 @@ export class AnalyticsController {
   @ApiQuery({
     name: 'vendorId',
     required: false,
-    description: 'Filter by vendor ID',
+    description: 'Vendor ID for filtering',
   })
   @ApiQuery({
     name: 'startDate',
@@ -42,7 +39,7 @@ export class AnalyticsController {
     required: false,
     description: 'End date for filtering (ISO string)',
   })
-  getDashboardStats(
+  async getDashboardStats(
     @Query('vendorId') vendorId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
@@ -53,48 +50,8 @@ export class AnalyticsController {
     return this.analyticsService.getDashboardStats(vendorId, start, end);
   }
 
-  @Get('trends')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
-  @ApiOperation({ summary: 'Get trend data for various metrics' })
-  @ApiResponse({
-    status: 200,
-    description: 'Trend data retrieved successfully',
-  })
-  @ApiQuery({
-    name: 'vendorId',
-    required: false,
-    description: 'Filter by vendor ID',
-  })
-  @ApiQuery({
-    name: 'period',
-    required: false,
-    description: 'Time period (7d, 30d, 90d, 1y)',
-  })
-  getTrends(
-    @Query('vendorId') vendorId?: string,
-    @Query('period') period: string = '30d',
-  ) {
-    return this.analyticsService.getTrends(vendorId, period);
-  }
-
-  @Get('kpi')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
-  @ApiOperation({ summary: 'Get KPI report with month-over-month changes' })
-  @ApiResponse({
-    status: 200,
-    description: 'KPI report retrieved successfully',
-  })
-  @ApiQuery({
-    name: 'vendorId',
-    required: false,
-    description: 'Filter by vendor ID',
-  })
-  getKPIReport(@Query('vendorId') vendorId?: string) {
-    return this.analyticsService.getKPIReport(vendorId);
-  }
-
   @Get('orders')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get order-specific analytics' })
   @ApiResponse({
     status: 200,
@@ -103,7 +60,7 @@ export class AnalyticsController {
   @ApiQuery({
     name: 'vendorId',
     required: false,
-    description: 'Filter by vendor ID',
+    description: 'Vendor ID for filtering',
   })
   @ApiQuery({
     name: 'startDate',
@@ -115,7 +72,7 @@ export class AnalyticsController {
     required: false,
     description: 'End date for filtering (ISO string)',
   })
-  getOrderAnalytics(
+  async getOrderAnalytics(
     @Query('vendorId') vendorId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
@@ -129,7 +86,7 @@ export class AnalyticsController {
   }
 
   @Get('payments')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get payment-specific analytics' })
   @ApiResponse({
     status: 200,
@@ -138,7 +95,7 @@ export class AnalyticsController {
   @ApiQuery({
     name: 'vendorId',
     required: false,
-    description: 'Filter by vendor ID',
+    description: 'Vendor ID for filtering',
   })
   @ApiQuery({
     name: 'startDate',
@@ -150,7 +107,7 @@ export class AnalyticsController {
     required: false,
     description: 'End date for filtering (ISO string)',
   })
-  getPaymentAnalytics(
+  async getPaymentAnalytics(
     @Query('vendorId') vendorId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
@@ -164,7 +121,7 @@ export class AnalyticsController {
   }
 
   @Get('suppliers')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get supplier-specific analytics' })
   @ApiResponse({
     status: 200,
@@ -173,7 +130,7 @@ export class AnalyticsController {
   @ApiQuery({
     name: 'vendorId',
     required: false,
-    description: 'Filter by vendor ID',
+    description: 'Vendor ID for filtering',
   })
   @ApiQuery({
     name: 'startDate',
@@ -185,7 +142,7 @@ export class AnalyticsController {
     required: false,
     description: 'End date for filtering (ISO string)',
   })
-  getSupplierAnalytics(
+  async getSupplierAnalytics(
     @Query('vendorId') vendorId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
@@ -199,7 +156,7 @@ export class AnalyticsController {
   }
 
   @Get('forecasts')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get forecast-specific analytics' })
   @ApiResponse({
     status: 200,
@@ -208,7 +165,7 @@ export class AnalyticsController {
   @ApiQuery({
     name: 'vendorId',
     required: false,
-    description: 'Filter by vendor ID',
+    description: 'Vendor ID for filtering',
   })
   @ApiQuery({
     name: 'startDate',
@@ -220,7 +177,7 @@ export class AnalyticsController {
     required: false,
     description: 'End date for filtering (ISO string)',
   })
-  getForecastAnalytics(
+  async getForecastAnalytics(
     @Query('vendorId') vendorId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
@@ -234,7 +191,7 @@ export class AnalyticsController {
   }
 
   @Get('notifications')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get notification-specific analytics' })
   @ApiResponse({
     status: 200,
@@ -243,7 +200,7 @@ export class AnalyticsController {
   @ApiQuery({
     name: 'vendorId',
     required: false,
-    description: 'Filter by vendor ID',
+    description: 'Vendor ID for filtering',
   })
   @ApiQuery({
     name: 'startDate',
@@ -255,7 +212,7 @@ export class AnalyticsController {
     required: false,
     description: 'End date for filtering (ISO string)',
   })
-  getNotificationAnalytics(
+  async getNotificationAnalytics(
     @Query('vendorId') vendorId?: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,

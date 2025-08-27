@@ -36,7 +36,7 @@ export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Create a new order' })
   @ApiResponse({
     status: 201,
@@ -63,7 +63,7 @@ export class OrdersController {
   }
 
   @Get()
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get all orders with pagination and filtering' })
   @ApiQuery({
     name: 'page',
@@ -152,7 +152,7 @@ export class OrdersController {
   }
 
   @Get('stats')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get order statistics and analytics' })
   @ApiQuery({
     name: 'startDate',
@@ -199,7 +199,7 @@ export class OrdersController {
   }
 
   @Get('vendor/:vendorId')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get all orders for a specific vendor' })
   @ApiQuery({
     name: 'page',
@@ -243,7 +243,7 @@ export class OrdersController {
   }
 
   @Get('supplier/:supplierId')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get all orders for a specific supplier' })
   @ApiQuery({
     name: 'page',
@@ -287,7 +287,7 @@ export class OrdersController {
   }
 
   @Get(':id')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get a specific order by ID' })
   @ApiResponse({
     status: 200,
@@ -314,7 +314,7 @@ export class OrdersController {
   }
 
   @Get('id/:orderId')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get a specific order by order ID' })
   @ApiResponse({
     status: 200,
@@ -341,7 +341,7 @@ export class OrdersController {
   }
 
   @Patch(':id')
-  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Update an existing order' })
   @ApiResponse({
     status: 200,
@@ -375,7 +375,7 @@ export class OrdersController {
   }
 
   @Patch(':id/status')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Update order status with workflow validation' })
   @ApiResponse({
     status: 200,

@@ -35,7 +35,7 @@ export class ForecastingController {
   constructor(private readonly forecastingService: ForecastingService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Create a new forecast' })
   @ApiResponse({ status: 201, description: 'Forecast created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
@@ -44,7 +44,7 @@ export class ForecastingController {
   }
 
   @Get()
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get all forecasts with filtering' })
   @ApiResponse({ status: 200, description: 'Forecasts retrieved successfully' })
   @ApiQuery({
@@ -73,7 +73,7 @@ export class ForecastingController {
   }
 
   @Get('stats')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get forecasting statistics' })
   @ApiResponse({
     status: 200,
@@ -89,7 +89,7 @@ export class ForecastingController {
   }
 
   @Get('cost-forecast')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Generate cost forecast' })
   @ApiResponse({
     status: 200,
@@ -121,7 +121,7 @@ export class ForecastingController {
   }
 
   @Get('inventory-forecast')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Generate inventory forecast' })
   @ApiResponse({
     status: 200,
@@ -153,7 +153,7 @@ export class ForecastingController {
   }
 
   @Get(':id')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get forecast by ID' })
   @ApiResponse({ status: 200, description: 'Forecast retrieved successfully' })
   @ApiResponse({ status: 404, description: 'Forecast not found' })
@@ -162,7 +162,7 @@ export class ForecastingController {
   }
 
   @Patch(':id')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Update forecast' })
   @ApiResponse({ status: 200, description: 'Forecast updated successfully' })
   @ApiResponse({ status: 404, description: 'Forecast not found' })
@@ -183,7 +183,7 @@ export class ForecastingController {
   }
 
   @Post(':id/regenerate')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Regenerate forecast' })
   @ApiResponse({
     status: 200,

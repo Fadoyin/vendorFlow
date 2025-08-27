@@ -4,8 +4,7 @@ import { Document, Types } from 'mongoose';
 export enum UserRole {
   ADMIN = 'admin',
   VENDOR = 'vendor',
-  MANAGER = 'manager',
-  STAFF = 'staff',
+  SUPPLIER = 'supplier',
 }
 
 export enum UserStatus {

@@ -17,27 +17,25 @@ import {
   ApiResponse,
   ApiParam,
   ApiQuery,
-  ApiBearerAuth,
   ApiBody,
 } from '@nestjs/swagger';
-import { SuppliersService } from './suppliers.service';
-import { CreateSupplierDto } from './dto/create-supplier.dto';
-import { UpdateSupplierDto } from './dto/update-supplier.dto';
-import { Supplier } from '../../common/schemas/supplier.schema';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UserRole } from '../users/schemas/user.schema';
+import { SuppliersService } from './suppliers.service';
+import { CreateSupplierDto } from './dto/create-supplier.dto';
+import { UpdateSupplierDto } from './dto/update-supplier.dto';
+import { Supplier } from '../../common/schemas/supplier.schema';
 
 @ApiTags('suppliers')
 @Controller('suppliers')
 @UseGuards(JwtAuthGuard, RolesGuard)
-@ApiBearerAuth()
 export class SuppliersController {
   constructor(private readonly suppliersService: SuppliersService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR)
   @ApiOperation({ summary: 'Create a new supplier' })
   @ApiBody({ type: CreateSupplierDto })
   @ApiResponse({
@@ -47,7 +45,7 @@ export class SuppliersController {
   })
   @ApiResponse({
     status: 400,
-    description: 'Bad request - validation error or duplicate supplier code',
+    description: 'Bad request - invalid data',
   })
   @ApiResponse({
     status: 401,
@@ -64,7 +62,7 @@ export class SuppliersController {
   }
 
   @Get()
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get all suppliers with pagination and filtering' })
   @ApiQuery({
     name: 'page',
@@ -79,7 +77,7 @@ export class SuppliersController {
   @ApiQuery({
     name: 'search',
     required: false,
-    description: 'Search term for name, code, or email',
+    description: 'Search term for supplier name, code, or email',
   })
   @ApiQuery({
     name: 'category',
@@ -90,11 +88,6 @@ export class SuppliersController {
     name: 'status',
     required: false,
     description: 'Filter by supplier status',
-  })
-  @ApiQuery({
-    name: 'isActive',
-    required: false,
-    description: 'Filter by active status',
   })
   @ApiQuery({
     name: 'sortBy',
@@ -123,12 +116,18 @@ export class SuppliersController {
     return this.suppliersService.findAll(query);
   }
 
-  @Get('stats')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
-  @ApiOperation({ summary: 'Get supplier statistics and analytics' })
+  @Get('search')
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
+  @ApiOperation({ summary: 'Search suppliers by term' })
+  @ApiQuery({ name: 'q', required: true, description: 'Search term' })
   @ApiResponse({
     status: 200,
-    description: 'Supplier statistics retrieved successfully',
+    description: 'Suppliers found successfully',
+    type: [Supplier],
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - search term required',
   })
   @ApiResponse({
     status: 401,
@@ -138,27 +137,6 @@ export class SuppliersController {
     status: 403,
     description: 'Forbidden - insufficient permissions',
   })
-  async getStats(): Promise<any> {
-    return this.suppliersService.getSupplierStats();
-  }
-
-  @Get('search')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
-  @ApiOperation({ summary: 'Search suppliers by term' })
-  @ApiQuery({ name: 'q', required: true, description: 'Search term' })
-  @ApiResponse({
-    status: 200,
-    description: 'Search results retrieved successfully',
-    type: [Supplier],
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Bad request - missing search term',
-  })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - invalid or missing JWT token',
-  })
   async searchSuppliers(@Query('q') searchTerm: string): Promise<Supplier[]> {
     if (!searchTerm || searchTerm.trim().length === 0) {
       throw new Error('Search term is required');
@@ -167,7 +145,7 @@ export class SuppliersController {
   }
 
   @Get('category/:category')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get suppliers by category' })
   @ApiParam({ name: 'category', description: 'Supplier category' })
   @ApiResponse({
@@ -190,17 +168,13 @@ export class SuppliersController {
   }
 
   @Get(':id')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get supplier by ID' })
   @ApiParam({ name: 'id', description: 'Supplier ID' })
   @ApiResponse({
     status: 200,
     description: 'Supplier retrieved successfully',
     type: Supplier,
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Bad request - invalid ID format',
   })
   @ApiResponse({
     status: 404,
@@ -218,35 +192,8 @@ export class SuppliersController {
     return this.suppliersService.findOne(id);
   }
 
-  @Get('code/:supplierCode')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
-  @ApiOperation({ summary: 'Get supplier by supplier code' })
-  @ApiParam({ name: 'supplierCode', description: 'Supplier code' })
-  @ApiResponse({
-    status: 200,
-    description: 'Supplier retrieved successfully',
-    type: Supplier,
-  })
-  @ApiResponse({
-    status: 404,
-    description: 'Supplier not found',
-  })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - invalid or missing JWT token',
-  })
-  @ApiResponse({
-    status: 403,
-    description: 'Forbidden - insufficient permissions',
-  })
-  async findByCode(
-    @Param('supplierCode') supplierCode: string,
-  ): Promise<Supplier> {
-    return this.suppliersService.findByCode(supplierCode);
-  }
-
   @Patch(':id')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR)
   @ApiOperation({ summary: 'Update supplier by ID' })
   @ApiParam({ name: 'id', description: 'Supplier ID' })
   @ApiBody({ type: UpdateSupplierDto })
@@ -257,7 +204,7 @@ export class SuppliersController {
   })
   @ApiResponse({
     status: 400,
-    description: 'Bad request - validation error or duplicate supplier code',
+    description: 'Bad request - invalid data',
   })
   @ApiResponse({
     status: 404,
@@ -278,59 +225,6 @@ export class SuppliersController {
     return this.suppliersService.update(id, updateSupplierDto);
   }
 
-  @Patch(':id/rating')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.STAFF)
-  @ApiOperation({ summary: 'Update supplier rating' })
-  @ApiParam({ name: 'id', description: 'Supplier ID' })
-  @ApiBody({
-    schema: {
-      type: 'object',
-      properties: {
-        rating: { type: 'number', minimum: 0, maximum: 5 },
-        qualityRating: { type: 'number', minimum: 0, maximum: 5 },
-        reliabilityScore: { type: 'number', minimum: 0, maximum: 5 },
-      },
-      required: ['rating'],
-    },
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Supplier rating updated successfully',
-    type: Supplier,
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Bad request - invalid rating values',
-  })
-  @ApiResponse({
-    status: 404,
-    description: 'Supplier not found',
-  })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - invalid or missing JWT token',
-  })
-  @ApiResponse({
-    status: 403,
-    description: 'Forbidden - insufficient permissions',
-  })
-  async updateRating(
-    @Param('id') id: string,
-    @Body()
-    ratingData: {
-      rating: number;
-      qualityRating?: number;
-      reliabilityScore?: number;
-    },
-  ): Promise<Supplier> {
-    return this.suppliersService.updateSupplierRating(
-      id,
-      ratingData.rating,
-      ratingData.qualityRating,
-      ratingData.reliabilityScore,
-    );
-  }
-
   @Delete(':id')
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Delete supplier by ID' })
@@ -338,10 +232,6 @@ export class SuppliersController {
   @ApiResponse({
     status: 204,
     description: 'Supplier deleted successfully',
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Bad request - invalid ID format',
   })
   @ApiResponse({
     status: 404,

@@ -6,37 +6,37 @@ import {
   Patch,
   Param,
   Delete,
-  UseGuards,
   Query,
+  UseGuards,
   Request,
 } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
   ApiResponse,
-  ApiBearerAuth,
+  ApiParam,
   ApiQuery,
+  ApiBody,
 } from '@nestjs/swagger';
-import { NotificationsService } from './notifications.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { TenantGuard } from '../auth/guards/tenant.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { NotificationsService } from './notifications.service';
 import { UserRole } from '../users/schemas/user.schema';
 import {
   NotificationType,
+  NotificationPriority,
   NotificationStatus,
 } from './schemas/notification.schema';
 
 @ApiTags('notifications')
 @Controller('notifications')
-@UseGuards(JwtAuthGuard, TenantGuard, RolesGuard)
-@ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
   @Get()
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get all notifications with filtering' })
   @ApiResponse({
     status: 200,
@@ -74,7 +74,7 @@ export class NotificationsController {
   }
 
   @Get('stats')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get notification statistics' })
   @ApiResponse({
     status: 200,
@@ -85,7 +85,7 @@ export class NotificationsController {
   }
 
   @Get('unread')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get unread notifications' })
   @ApiResponse({
     status: 200,
@@ -101,7 +101,7 @@ export class NotificationsController {
   }
 
   @Get(':id')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Get notification by ID' })
   @ApiResponse({
     status: 200,
@@ -113,7 +113,7 @@ export class NotificationsController {
   }
 
   @Patch(':id/read')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Mark notification as read' })
   @ApiResponse({
     status: 200,
@@ -125,31 +125,41 @@ export class NotificationsController {
   }
 
   @Patch('mark-all-read')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Mark all notifications as read' })
   @ApiResponse({
     status: 200,
     description: 'All notifications marked as read successfully',
   })
-  markAllAsRead(@Request() req: any) {
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
+  async markAllAsRead(@Request() req: any) {
     return this.notificationsService.markAllAsRead(req.user.id);
   }
 
   @Delete(':id')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER, UserRole.VENDOR, UserRole.STAFF)
+  @Roles(UserRole.ADMIN, UserRole.VENDOR, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Delete notification' })
   @ApiResponse({
     status: 200,
     description: 'Notification deleted successfully',
   })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden - Insufficient permissions',
+  })
   @ApiResponse({ status: 404, description: 'Notification not found' })
-  remove(@Param('id') id: string) {
+  async remove(@Param('id') id: string) {
     return this.notificationsService.remove(id);
   }
 
   // Admin endpoints for sending notifications
   @Post('send-order-status')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Send order status notification' })
   @ApiResponse({
     status: 201,
@@ -173,7 +183,7 @@ export class NotificationsController {
   }
 
   @Post('send-payment')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Send payment notification' })
   @ApiResponse({
     status: 201,
@@ -199,7 +209,7 @@ export class NotificationsController {
   }
 
   @Post('send-forecast')
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPPLIER)
   @ApiOperation({ summary: 'Send forecast notification' })
   @ApiResponse({
     status: 201,

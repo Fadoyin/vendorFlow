@@ -6,14 +6,12 @@ export default function Footer() {
           {/* Logo and Copyright */}
           <div className="flex flex-col items-start space-y-4">
             <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-revtrack-primary rounded-lg flex items-center justify-center">
-                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
-                </svg>
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center">
+                <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
               </div>
-              <span className="text-revtrack-text-primary text-xl font-semibold">RevTrack</span>
+              <span className="text-revtrack-text-primary text-xl font-semibold">Vendor Management</span>
             </div>
-            <p className="text-revtrack-text-secondary">© 2024 RevTrack. All rights reserved.</p>
+            <p className="text-revtrack-text-secondary">© 2024 Vendor Management Platform. All rights reserved.</p>
           </div>
 
           {/* Navigation Links */}

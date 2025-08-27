@@ -6,7 +6,7 @@ import {
   IsOptional,
   IsEnum,
 } from 'class-validator';
-import { UserRole } from '../../users/schemas/user.schema';
+import { UserRole } from '../../../common/schemas/user.schema';
 
 export class RegisterDto {
   @IsEmail({}, { message: 'Please provide a valid email address' })
@@ -31,12 +31,20 @@ export class RegisterDto {
   companyName: string;
 
   @IsOptional()
-  @IsEnum(UserRole, { message: 'Role must be either admin or vendor' })
+  @IsEnum(UserRole, { message: 'Role must be a valid user role' })
   role?: UserRole;
 
   @IsOptional()
   @IsString({ message: 'Phone must be a string' })
   phone?: string;
+
+  @IsOptional()
+  @IsString({ message: 'Job title must be a string' })
+  jobTitle?: string;
+
+  @IsOptional()
+  @IsString({ message: 'Department must be a string' })
+  department?: string;
 
   @IsOptional()
   @IsString({ message: 'Address must be a string' })
@@ -51,7 +59,7 @@ export class RegisterDto {
   state?: string;
 
   @IsOptional()
-  @IsString({ message: 'Zip code must be a string' })
+  @IsString({ message: 'ZIP code must be a string' })
   zipCode?: string;
 
   @IsOptional()

@@ -5,8 +5,8 @@ import { BaseDocument, BaseSchema } from './base.schema';
 export enum UserRole {
   SUPER_ADMIN = 'super_admin',
   ADMIN = 'admin',
-  MANAGER = 'manager',
-  STAFF = 'staff',
+  VENDOR = 'vendor',
+  SUPPLIER = 'supplier',
 }
 
 export enum UserStatus {
@@ -33,7 +33,7 @@ export class User extends BaseDocument {
   @Prop({ required: true, trim: true })
   password: string;
 
-  @Prop({ type: String, enum: UserRole, default: UserRole.STAFF })
+  @Prop({ type: String, enum: UserRole, default: UserRole.VENDOR })
   role: UserRole;
 
   @Prop({ type: String, enum: UserStatus, default: UserStatus.PENDING })

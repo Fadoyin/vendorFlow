@@ -60,19 +60,19 @@ export default function UserManagement() {
     {
       name: 'Diana Miller',
       email: 'diana.m@example.com',
-      role: 'Viewer',
+      role: 'Admin',
       status: 'Active'
     },
     {
       name: 'Ethan Davis',
       email: 'ethan.d@example.com',
-      role: 'Admin',
+      role: 'Vendor',
       status: 'Active'
     },
     {
       name: 'Fiona Clark',
       email: 'fiona.c@example.com',
-      role: 'Vendor',
+      role: 'Supplier',
       status: 'Inactive'
     }
   ]
@@ -85,8 +85,6 @@ export default function UserManagement() {
         return 'bg-green-100 text-green-800'
       case 'Supplier':
         return 'bg-purple-100 text-purple-800'
-      case 'Viewer':
-        return 'bg-gray-100 text-gray-800'
       default:
         return 'bg-gray-100 text-gray-800'
     }
@@ -217,7 +215,6 @@ export default function UserManagement() {
                     <option>Admin</option>
                     <option>Vendor</option>
                     <option>Supplier</option>
-                    <option>Viewer</option>
                   </select>
                   <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                     <span className="text-gray-400">▼</span>

@@ -11,9 +11,8 @@ import {
 
 export enum UserRole {
   ADMIN = 'admin',
-  MANAGER = 'manager',
-  STAFF = 'staff',
   VENDOR = 'vendor',
+  SUPPLIER = 'supplier',
 }
 
 export enum UserPermission {

@@ -110,4 +110,9 @@ export class AuthController {
   async testAuthenticatedRoute() {
     return { message: 'Authenticated access granted!' };
   }
+
+  @Get('test')
+  async testRoute() {
+    return { message: 'Auth module is working!', timestamp: new Date().toISOString() };
+  }
 }

@@ -9,7 +9,8 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import * as bcrypt from 'bcrypt';
 
-import { User, UserRole, UserStatus } from '../users/schemas/user.schema';
+import { User, UserRole, UserStatus } from '../../common/schemas/user.schema';
+import { Tenant } from '../../common/schemas/tenant.schema';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { JwtPayload } from './interfaces/jwt-payload.interface';
@@ -18,6 +19,7 @@ import { JwtPayload } from './interfaces/jwt-payload.interface';
 export class AuthService {
   constructor(
     @InjectModel(User.name) private userModel: Model<User>,
+    @InjectModel(Tenant.name) private tenantModel: Model<Tenant>,
     private jwtService: JwtService,
   ) {}
 
@@ -41,7 +43,7 @@ export class AuthService {
     }
 
     // Check if user is active
-    if (!user.isActive || user.status !== UserStatus.ACTIVE) {
+    if (user.status !== UserStatus.ACTIVE) {
       throw new UnauthorizedException('Account is not active');
     }
 
@@ -62,7 +64,7 @@ export class AuthService {
       sub: user._id.toString(),
       email: user.email,
       role: user.role,
-      companyName: user.companyName,
+      tenantId: user.tenantId?.toString(),
     };
 
     const token = this.jwtService.sign(payload);
@@ -75,15 +77,27 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
         role: user.role,
-        companyName: user.companyName,
         status: user.status,
+        tenantId: user.tenantId,
       },
     };
   }
 
   async register(registerDto: RegisterDto) {
-    const { email, password, firstName, lastName, companyName, role } =
-      registerDto;
+    const { 
+      email, 
+      password, 
+      firstName, 
+      lastName, 
+      role, 
+      companyName,
+      phone,
+      address,
+      city,
+      state,
+      zipCode,
+      country
+    } = registerDto;
 
     // Check if user already exists
     const existingUser = await this.userModel.findOne({
@@ -93,22 +107,46 @@ export class AuthService {
       throw new ConflictException('User with this email already exists');
     }
 
+    // Create tenant first
+    const tenant = new this.tenantModel({
+      name: companyName,
+      subdomain: companyName.toLowerCase().replace(/[^a-z0-9]/g, ''),
+      domain: `${companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}.vendormgmt.com`,
+      companyName: companyName,
+      contactInfo: {
+        name: `${firstName} ${lastName}`,
+        email: email.toLowerCase(),
+        phone: phone || '',
+        address: {
+          street: address || '',
+          city: city || '',
+          state: state || '',
+          zipCode: zipCode || '',
+          country: country || '',
+        },
+      },
+    });
+
+    const savedTenant = await tenant.save();
+
     // Hash password
     const saltRounds = 12;
     const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-    // Create new user
+    // Create new user with the tenant ID
     const newUser = new this.userModel({
       email: email.toLowerCase(),
       password: hashedPassword,
       firstName,
       lastName,
-      companyName,
-      role: role || UserRole.VENDOR,
-      status: UserStatus.PENDING,
-      isActive: true,
+      role: role || UserRole.VENDOR, // First user becomes vendor by default
+      status: UserStatus.ACTIVE, // First user is active by default
+      tenantId: savedTenant._id,
       emailVerified: false,
       permissions: [],
+      phone: phone || '',
+      jobTitle: 'Owner',
+      department: 'Management',
     });
 
     const savedUser = await newUser.save();
@@ -118,7 +156,7 @@ export class AuthService {
       sub: savedUser._id.toString(),
       email: savedUser.email,
       role: savedUser.role,
-      companyName: savedUser.companyName,
+      tenantId: savedUser.tenantId?.toString(),
     };
 
     const token = this.jwtService.sign(payload);
@@ -131,16 +169,17 @@ export class AuthService {
         firstName: savedUser.firstName,
         lastName: savedUser.lastName,
         role: savedUser.role,
-        companyName: savedUser.companyName,
         status: savedUser.status,
+        tenantId: savedUser.tenantId,
+        companyName: companyName,
       },
-      message: 'User registered successfully. Please wait for admin approval.',
+      message: 'User registered successfully. Welcome to your new tenant!',
     };
   }
 
   async refreshToken(userId: string) {
     const user = await this.userModel.findById(userId);
-    if (!user || !user.isActive) {
+    if (!user || user.status !== UserStatus.ACTIVE) {
       throw new UnauthorizedException('User not found or inactive');
     }
 
@@ -148,7 +187,7 @@ export class AuthService {
       sub: user._id.toString(),
       email: user.email,
       role: user.role,
-      companyName: user.companyName,
+      tenantId: user.tenantId?.toString(),
     };
 
     return {

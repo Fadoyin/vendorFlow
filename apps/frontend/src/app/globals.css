@@ -9,28 +9,36 @@
   }
   
   body {
-    @apply bg-revtrack-background text-revtrack-text-primary antialiased;
+    @apply bg-vendor-background text-vendor-text-primary antialiased;
   }
 }
 
 @layer components {
-  .revtrack-card {
-    @apply bg-revtrack-card rounded-lg shadow-card border border-revtrack-border;
+  .vendor-card {
+    @apply bg-vendor-card rounded-lg shadow-card border border-vendor-border;
+  }
+  
+  .vendor-button-primary {
+    @apply bg-vendor-primary text-white px-4 py-2 rounded-lg hover:bg-vendor-secondary transition-colors font-medium;
+  }
+  
+  .vendor-button-secondary {
+    @apply bg-white text-vendor-text-primary px-4 py-2 rounded-lg border border-vendor-border hover:bg-vendor-background transition-colors font-medium;
+  }
+  
+  .vendor-nav-item {
+    @apply flex items-center space-x-3 px-4 py-2 text-vendor-text-secondary hover:text-vendor-primary transition-colors;
+  }
+  
+  .vendor-nav-item-active {
+    @apply text-vendor-primary bg-vendor-primary/5 border-r-2 border-vendor-primary;
   }
   
   .revtrack-button-primary {
-    @apply bg-revtrack-primary text-white px-4 py-2 rounded-lg hover:bg-revtrack-secondary transition-colors font-medium;
+    @apply bg-revtrack-primary text-white px-6 py-3 rounded-lg hover:bg-revtrack-secondary transition-colors font-medium shadow-elevated;
   }
   
   .revtrack-button-secondary {
-    @apply bg-white text-revtrack-text-primary px-4 py-2 rounded-lg border border-revtrack-border hover:bg-revtrack-background transition-colors font-medium;
-  }
-  
-  .revtrack-nav-item {
-    @apply flex items-center space-x-3 px-4 py-2 text-revtrack-text-secondary hover:text-revtrack-primary transition-colors;
-  }
-  
-  .revtrack-nav-item-active {
-    @apply text-revtrack-primary bg-revtrack-primary/5 border-r-2 border-revtrack-primary;
+    @apply bg-white text-revtrack-text-primary px-6 py-3 rounded-lg border border-revtrack-border hover:bg-revtrack-background transition-colors font-medium;
   }
 }

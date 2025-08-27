@@ -6,19 +6,17 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <header className="bg-white shadow-sm border-b border-revtrack-border">
+    <header className="bg-white shadow-sm border-b border-vendor-border">
       <nav className="mx-auto flex max-w-7xl items-center justify-between p-6 lg:px-8" aria-label="Global">
         {/* Logo */}
         <div className="flex lg:flex-1">
           <a href="#" className="-m-1.5 p-1.5">
-            <span className="sr-only">RevTrack</span>
+            <span className="sr-only">Vendor Management Platform</span>
             <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-revtrack-primary rounded-lg flex items-center justify-center">
-                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
-                </svg>
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center">
+                <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
               </div>
-              <span className="text-revtrack-text-primary text-xl font-semibold">RevTrack</span>
+              <span className="text-revtrack-text-primary text-xl font-semibold">Vendor Management</span>
             </div>
           </a>
         </div>
@@ -70,14 +68,12 @@ export default function Header() {
           <div className="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white px-6 py-6 sm:max-w-sm sm:ring-1 sm:ring-revtrack-border">
             <div className="flex items-center justify-between">
               <a href="#" className="-m-1.5 p-1.5">
-                <span className="sr-only">RevTrack</span>
+                <span className="sr-only">Vendor Management Platform</span>
                 <div className="flex items-center space-x-2">
-                  <div className="w-8 h-8 bg-revtrack-primary rounded-lg flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
-                    </svg>
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center">
+                    <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
                   </div>
-                  <span className="text-revtrack-text-primary text-xl font-semibold">RevTrack</span>
+                  <span className="text-revtrack-text-primary text-xl font-semibold">Vendor Management</span>
                 </div>
               </a>
               <button

@@ -1,31 +1,12 @@
-import { Module, Logger } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { MongooseModule } from '@nestjs/mongoose';
 
-// Feature Modules
+// Essential Modules
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
-import { VendorsModule } from './modules/vendors/vendors.module';
-import { InventoryModule } from './modules/inventory/inventory.module';
-import { PurchaseOrdersModule } from './modules/purchase-orders/purchase-orders.module';
-import { ForecastingModule } from './modules/forecasting/forecasting.module';
-import { HealthModule } from './modules/health/health.module';
-import { SuppliersModule } from './modules/suppliers/suppliers.module';
-import { OrdersModule } from './modules/orders/orders.module';
-import { PaymentsModule } from './modules/payments/payments.module';
-import { NotificationsModule } from './modules/notifications/notifications.module';
-import { AnalyticsModule } from './modules/analytics/analytics.module';
-
-// Common Modules
 import { DatabaseModule } from './common/database/database.module';
-import { AwsModule } from './common/aws/aws.module';
-import { RedisModule } from './common/redis/redis.module';
-import { UploadModule } from './common/upload/upload.module';
-import { EmailModule } from './common/email/email.module';
-import { CronModule } from './common/cron/cron.module';
-import { WebsocketModule } from './common/websocket/websocket.module';
-import { LoggingModule } from './common/logging/logging.module';
 
 @Module({
   imports: [
@@ -33,6 +14,17 @@ import { LoggingModule } from './common/logging/logging.module';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: ['.env', '.env.development'],
+    }),
+
+    // MongoDB Atlas Connection
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        uri: configService.get<string>('MONGODB_URI'),
+        useNewUrlParser: true,
+        useUnifiedTopology: true,
+      }),
+      inject: [ConfigService],
     }),
 
     // Rate limiting
@@ -43,64 +35,12 @@ import { LoggingModule } from './common/logging/logging.module';
       },
     ]),
 
-    // Database - Try MongoDB first, fallback to mock
-    MongooseModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => {
-        const uri = configService.get<string>(
-          'MONGODB_URI',
-          'mongodb://localhost:27017/vendor-management',
-        );
-        const logger = new Logger('DatabaseConnection');
-
-        return {
-          uri,
-          connectionFactory: (connection: any) => {
-            connection.on('connected', () => {
-              logger.log('Successfully connected to MongoDB');
-            });
-            connection.on('error', (error: any) => {
-              logger.error('MongoDB connection error:', error);
-              logger.warn('Using mock database for development');
-            });
-            connection.on('disconnected', () => {
-              logger.warn('MongoDB disconnected');
-            });
-            return connection;
-          },
-        };
-      },
-      inject: [ConfigService],
-    }),
-
-    // Feature Modules
+    // Essential Modules
     DatabaseModule,
-    AwsModule,
-    RedisModule,
-    UploadModule,
-    EmailModule,
-    CronModule,
-    WebsocketModule,
-    LoggingModule,
     AuthModule,
     UsersModule,
-    VendorsModule,
-    InventoryModule,
-    PurchaseOrdersModule,
-    ForecastingModule,
-    HealthModule,
-    SuppliersModule,
-    OrdersModule,
-    PaymentsModule,
-    NotificationsModule,
-    AnalyticsModule,
   ],
   controllers: [],
   providers: [],
 })
-export class AppModule {
-  constructor() {
-    const logger = new Logger('AppModule');
-    logger.log('Application modules loaded successfully');
-  }
-}
+export class AppModule {}
