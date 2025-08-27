@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function VendorProfile() {
   const [activeTab, setActiveTab] = useState('profile')
@@ -9,6 +11,13 @@ export default function VendorProfile() {
   const [notificationsEnabled, setNotificationsEnabled] = useState(true)
   const [emailNotifications, setEmailNotifications] = useState(true)
   const [smsNotifications, setSmsNotifications] = useState(false)
+  const router = useRouter()
+  const { user, logout } = useAuth()
+
+  const handleLogout = async () => {
+    await logout()
+    router.push('/auth')
+  }
 
   const navigationItems = [
     { 
@@ -130,9 +139,13 @@ export default function VendorProfile() {
             <div className="relative group">
               <button className="flex items-center space-x-2 p-1 rounded-lg hover:bg-gray-50 transition-colors">
                 <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-                  <span className="text-white font-semibold text-xs">JD</span>
+                  <span className="text-white font-semibold text-xs">
+                    {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
+                  </span>
                 </div>
-                <span className="text-gray-700 font-medium text-sm">John Doe</span>
+                <span className="text-gray-700 font-medium text-sm">
+                  {user?.firstName} {user?.lastName}
+                </span>
                 <svg className="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
@@ -148,7 +161,10 @@ export default function VendorProfile() {
                     Settings
                   </Link>
                   <hr className="my-1" />
-                  <button className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                  <button
+                    onClick={handleLogout}
+                    className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                  >
                     Sign Out
                   </button>
                 </div>
