@@ -107,8 +107,8 @@ export default function VendorDashboard() {
       <header className="bg-white shadow-sm">
         <div className="flex items-center justify-between px-6 py-4">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center">
-              <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
+            <div className="w-10 h-10 rounded-lg flex items-center justify-center">
+              <img src="/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
             </div>
             <span className="text-gray-800 text-xl font-semibold">Vendor Flow</span>
           </div>
@@ -181,8 +181,8 @@ export default function VendorDashboard() {
         <aside className="w-64 bg-white shadow-sm min-h-screen">
           <div className="p-6">
             <div className="flex items-center space-x-3 mb-8">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center">
-                <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
+              <div className="w-10 h-10 rounded-lg flex items-center justify-center">
+                <img src="/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
               </div>
               <span className="text-blue-600 text-xl font-semibold">Vendor Flow</span>
             </div>
