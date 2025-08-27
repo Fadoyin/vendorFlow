@@ -104,34 +104,34 @@ export default function VendorDashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Top Header - White */}
-      <header className="bg-white shadow-sm">
-        <div className="flex items-center justify-between px-6 py-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-lg flex items-center justify-center">
-              <img src="/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
+      <header className="bg-white shadow-sm border-b border-gray-100">
+        <div className="flex items-center justify-between px-4 py-3">
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center">
+              <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
             </div>
-            <span className="text-gray-800 text-xl font-semibold">Vendor Flow</span>
+            <span className="text-gray-800 text-lg font-semibold">Vendor Flow</span>
           </div>
           
-          <div className="flex-1 max-w-md mx-8">
+          <div className="flex-1 max-w-sm mx-6">
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search RevTrack..."
-                className="w-full px-4 py-2 pl-10 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent bg-gray-700 text-white placeholder-gray-300"
+                placeholder="Search..."
+                className="w-full px-3 py-1.5 pl-9 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50 text-gray-700 placeholder-gray-400 text-sm"
               />
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
             </div>
           </div>
           
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3">
             <div className="relative">
-              <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5z" />
                 </svg>
               </button>
@@ -139,16 +139,16 @@ export default function VendorDashboard() {
             
             {/* User Menu */}
             <div className="relative group">
-              <button className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 transition-colors">
-                <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-                  <span className="text-white font-semibold text-sm">
+              <button className="flex items-center space-x-2 p-1 rounded-lg hover:bg-gray-50 transition-colors">
+                <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                  <span className="text-white font-semibold text-xs">
                     {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                   </span>
                 </div>
-                <span className="text-gray-800 font-medium">
+                <span className="text-gray-700 font-medium text-sm">
                   {user?.firstName} {user?.lastName}
                 </span>
-                <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -178,38 +178,38 @@ export default function VendorDashboard() {
 
       <div className="flex">
         {/* Left Sidebar */}
-        <aside className="w-64 bg-white shadow-sm min-h-screen">
-          <div className="p-6">
-            <div className="flex items-center space-x-3 mb-8">
-              <div className="w-10 h-10 rounded-lg flex items-center justify-center">
-                <img src="/logo.png" alt="Logo" className="w-10 h-10 object-contain" />
+        <aside className="w-60 bg-white shadow-sm border-r border-gray-100 min-h-screen">
+          <div className="p-4">
+            <div className="flex items-center space-x-2 mb-6">
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center">
+                <img src="/logo.png" alt="Logo" className="w-7 h-7 object-contain" />
               </div>
-              <span className="text-blue-600 text-xl font-semibold">Vendor Flow</span>
+              <span className="text-blue-600 text-lg font-semibold">Vendor Flow</span>
             </div>
           </div>
           
-          <nav>
+          <nav className="px-2">
             {navigationItems.map((item) => (
               <Link
                 key={item.id}
                 href={item.href}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center space-x-3 px-6 py-3 text-left hover:bg-blue-50 transition-colors ${
+                className={`flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-left transition-colors ${
                   item.id === activeTab 
-                    ? 'bg-gray-100 text-gray-900 border-l-4 border-blue-500' 
-                    : 'text-gray-700'
+                    ? 'bg-blue-50 text-blue-700 border-l-4 border-blue-500' 
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                 }`}
               >
-                <span className="text-lg">{item.icon}</span>
-                <span className="font-medium">{item.name}</span>
+                <span className="text-base">{item.icon}</span>
+                <span className="font-medium text-sm">{item.name}</span>
               </Link>
             ))}
           </nav>
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-8">Vendor Dashboard</h1>
+        <main className="flex-1 p-6">
+          <h1 className="text-2xl font-bold text-gray-900 mb-6">Vendor Dashboard</h1>
 
           {/* Top Row - Key Metrics (3 Cards) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
