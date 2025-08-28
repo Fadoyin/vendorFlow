@@ -28,7 +28,7 @@ export default function SupplierProfilePage() {
             <div className="w-8 h-8 rounded-lg flex items-center justify-center">
               <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
             </div>
-            <span className="text-gray-800 text-lg font-semibold">Vendor Flow</span>
+            <span className="text-gray-800 text-lg font-semibold">Supplier Flow</span>
           </div>
           
           <div className="flex-1 max-w-sm mx-6">
@@ -77,9 +77,6 @@ export default function SupplierProfilePage() {
                   <Link href="/dashboard/supplier/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                     Profile
                   </Link>
-                  <Link href="/dashboard/supplier/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                    Settings
-                  </Link>
                   <hr className="my-1" />
                   <button
                     onClick={handleLogout}
@@ -102,7 +99,7 @@ export default function SupplierProfilePage() {
               <div className="w-7 h-7 rounded-lg flex items-center justify-center">
                 <img src="/logo.png" alt="Logo" className="w-7 h-7 object-contain" />
               </div>
-              <span className="text-blue-600 text-lg font-semibold">Vendor Flow</span>
+              <span className="text-blue-600 text-lg font-semibold">Supplier Flow</span>
             </div>
           </div>
           

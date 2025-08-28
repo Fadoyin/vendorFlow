@@ -4,11 +4,13 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
+import { useNavigationHistory } from '@/hooks/useNavigationHistory'
 
 export default function VendorDashboard() {
   const [activeTab, setActiveTab] = useState('dashboard')
   const router = useRouter()
   const { user, logout } = useAuth()
+  const { goBack } = useNavigationHistory()
 
   const handleLogout = async () => {
     await logout()
@@ -158,9 +160,6 @@ export default function VendorDashboard() {
                 <div className="py-1">
                   <Link href="/dashboard/vendor/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                     Profile
-                  </Link>
-                  <Link href="/dashboard/vendor/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                    Settings
                   </Link>
                   <hr className="my-1" />
                   <button

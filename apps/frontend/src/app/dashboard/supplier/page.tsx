@@ -4,11 +4,13 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
+import { useNavigationHistory } from '@/hooks/useNavigationHistory'
 
 export default function SupplierDashboard() {
   const [activeTab, setActiveTab] = useState('dashboard')
   const router = useRouter()
   const { user, logout } = useAuth()
+  const { goBack } = useNavigationHistory()
 
   const handleLogout = async () => {
     await logout()
@@ -121,24 +123,21 @@ export default function SupplierDashboard() {
                 </svg>
               </button>
               
-              {/* Dropdown Menu */}
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                <div className="py-1">
-                  <Link href="/dashboard/supplier/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                    Profile
-                  </Link>
-                  <Link href="/dashboard/supplier/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                    Settings
-                  </Link>
-                  <hr className="my-1" />
-                  <button
-                    onClick={handleLogout}
-                    className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                  >
-                    Sign Out
-                  </button>
-                </div>
-              </div>
+                             {/* Dropdown Menu */}
+               <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                 <div className="py-1">
+                   <Link href="/dashboard/supplier/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                     Profile
+                   </Link>
+                   <hr className="my-2" />
+                   <button
+                     onClick={handleLogout}
+                     className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                   >
+                     Sign Out
+                   </button>
+                 </div>
+               </div>
             </div>
           </div>
         </div>
@@ -152,7 +151,7 @@ export default function SupplierDashboard() {
               <div className="w-7 h-7 rounded-lg flex items-center justify-center">
                 <img src="/logo.png" alt="Logo" className="w-7 h-7 object-contain" />
               </div>
-              <span className="text-blue-600 text-lg font-semibold">Vendor Flow</span>
+              <span className="text-blue-600 text-lg font-semibold">Supplier Flow</span>
             </div>
           </div>
           

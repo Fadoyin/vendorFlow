@@ -166,9 +166,6 @@ export default function VendorPayments() {
                   <Link href="/dashboard/vendor/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                     Profile
                   </Link>
-                  <Link href="/dashboard/vendor/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                    Settings
-                  </Link>
                   <hr className="my-1" />
                   <button
                     onClick={handleLogout}

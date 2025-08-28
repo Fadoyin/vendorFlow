@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useNavigationHistory } from '@/hooks/useNavigationHistory'
 
 export default function Error({
   error,
@@ -9,6 +10,8 @@ export default function Error({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  const { goBack } = useNavigationHistory()
+
   useEffect(() => {
     console.error(error)
   }, [error])
@@ -31,10 +34,10 @@ export default function Error({
             Try again
           </button>
           <button
-            onClick={() => window.location.href = '/dashboard'}
+            onClick={goBack}
             className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
           >
-            Go to Dashboard
+            Go Back
           </button>
         </div>
       </div>

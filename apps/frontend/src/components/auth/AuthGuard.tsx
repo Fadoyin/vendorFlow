@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
+import { useNavigationHistory } from '@/hooks/useNavigationHistory'
 
 interface AuthGuardProps {
   children: React.ReactNode
@@ -18,6 +19,7 @@ export default function AuthGuard({
   const { isAuthenticated, user, isLoading } = useAuth()
   const router = useRouter()
   const [isAuthorized, setIsAuthorized] = useState(false)
+  const { getDashboardType } = useNavigationHistory()
 
   useEffect(() => {
     if (!isLoading) {
@@ -27,13 +29,32 @@ export default function AuthGuard({
       }
 
       if (requiredRole && user?.role !== requiredRole) {
-        // Redirect to appropriate dashboard based on user role
+        // Get the current path to determine which dashboard to redirect to
+        const currentPath = window.location.pathname
+        const currentDashboardType = getDashboardType(currentPath)
+        
+        // Redirect to appropriate dashboard based on user role, but respect current dashboard type
         if (user?.role === 'admin') {
-          router.push('/dashboard')
+          // If user is admin but on vendor/supplier dashboard, redirect to admin dashboard
+          if (currentDashboardType === 'vendor' || currentDashboardType === 'supplier') {
+            router.push('/dashboard')
+          } else {
+            router.push('/dashboard')
+          }
         } else if (user?.role === 'vendor') {
-          router.push('/dashboard/vendor')
+          // If user is vendor but on admin/supplier dashboard, redirect to vendor dashboard
+          if (currentDashboardType === 'admin' || currentDashboardType === 'supplier') {
+            router.push('/dashboard/vendor')
+          } else {
+            router.push('/dashboard/vendor')
+          }
         } else if (user?.role === 'supplier') {
-          router.push('/dashboard/supplier')
+          // If user is supplier but on admin/vendor dashboard, redirect to supplier dashboard
+          if (currentDashboardType === 'admin' || currentDashboardType === 'vendor') {
+            router.push('/dashboard/supplier')
+          } else {
+            router.push('/dashboard/supplier')
+          }
         } else {
           router.push('/dashboard')
         }
@@ -42,7 +63,7 @@ export default function AuthGuard({
 
       setIsAuthorized(true)
     }
-  }, [isAuthenticated, user, requiredRole, isLoading, router, redirectTo])
+  }, [isAuthenticated, user, requiredRole, isLoading, router, redirectTo, getDashboardType])
 
   // Show loading state
   if (isLoading) {

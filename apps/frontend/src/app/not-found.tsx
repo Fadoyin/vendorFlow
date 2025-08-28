@@ -1,6 +1,11 @@
+'use client'
+
 import Link from 'next/link'
+import { useNavigationHistory } from '@/hooks/useNavigationHistory'
 
 export default function NotFound() {
+  const { goBack } = useNavigationHistory()
+
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center">
       <div className="text-center max-w-md mx-auto p-6">
@@ -19,7 +24,7 @@ export default function NotFound() {
             Go to Dashboard
           </Link>
           <button
-            onClick={() => window.history.back()}
+            onClick={goBack}
             className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
           >
             Go Back
