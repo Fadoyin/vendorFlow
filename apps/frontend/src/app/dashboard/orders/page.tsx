@@ -13,11 +13,33 @@ export default function OrderManagement() {
   const [vendorFilter, setVendorFilter] = useState('')
   const [dateRangeFilter, setDateRangeFilter] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
+  
+  // Enhanced functionality state
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [selectedOrder, setSelectedOrder] = useState<any>(null)
+  const [selectedOrders, setSelectedOrders] = useState<string[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [sortBy, setSortBy] = useState('orderDate')
+  const [sortOrder, setSortOrder] = useState('desc')
+  const [showBulkActions, setShowBulkActions] = useState(false)
+  
+  // Form state for create/edit
+  const [orderForm, setOrderForm] = useState({
+    vendor: '',
+    items: 1,
+    expectedDelivery: '',
+    priority: 'medium',
+    notes: ''
+  })
 
   const handleLogout = async () => {
     await logout()
   }
 
+  // Sample orders data
   const orders = [
     {
       id: 'VF001',
@@ -26,7 +48,10 @@ export default function OrderManagement() {
       items: 5,
       totalAmount: 1250.00,
       status: 'Delivered',
-      progress: ['placed', 'confirmed', 'shipped', 'delivered']
+      progress: ['placed', 'confirmed', 'shipped', 'delivered'],
+      priority: 'high',
+      expectedDelivery: '2024-08-05',
+      notes: 'Priority delivery required'
     },
     {
       id: 'VF002',
@@ -35,7 +60,10 @@ export default function OrderManagement() {
       items: 3,
       totalAmount: 890.50,
       status: 'Shipped',
-      progress: ['placed', 'confirmed', 'shipped']
+      progress: ['placed', 'confirmed', 'shipped'],
+      priority: 'medium',
+      expectedDelivery: '2024-08-03',
+      notes: 'Standard delivery'
     },
     {
       id: 'VF003',
@@ -44,7 +72,10 @@ export default function OrderManagement() {
       items: 8,
       totalAmount: 2100.00,
       status: 'Confirmed',
-      progress: ['placed', 'confirmed']
+      progress: ['placed', 'confirmed'],
+      priority: 'low',
+      expectedDelivery: '2024-08-10',
+      notes: 'Bulk order'
     },
     {
       id: 'VF004',
@@ -53,7 +84,10 @@ export default function OrderManagement() {
       items: 2,
       totalAmount: 450.00,
       status: 'Placed',
-      progress: ['placed']
+      progress: ['placed'],
+      priority: 'medium',
+      expectedDelivery: '2024-08-02',
+      notes: 'Regular order'
     },
     {
       id: 'VF005',
@@ -62,7 +96,10 @@ export default function OrderManagement() {
       items: 6,
       totalAmount: 1800.00,
       status: 'Shipped',
-      progress: ['placed', 'confirmed', 'shipped']
+      progress: ['placed', 'confirmed', 'shipped'],
+      priority: 'high',
+      expectedDelivery: '2024-08-01',
+      notes: 'Urgent delivery'
     },
     {
       id: 'VF006',
@@ -71,7 +108,10 @@ export default function OrderManagement() {
       items: 4,
       totalAmount: 1200.00,
       status: 'Cancelled',
-      progress: []
+      progress: [],
+      priority: 'medium',
+      expectedDelivery: '2024-07-30',
+      notes: 'Cancelled due to stock issues'
     },
     {
       id: 'VF007',
@@ -80,7 +120,10 @@ export default function OrderManagement() {
       items: 7,
       totalAmount: 950.00,
       status: 'Delivered',
-      progress: ['placed', 'confirmed', 'shipped', 'delivered']
+      progress: ['placed', 'confirmed', 'shipped', 'delivered'],
+      priority: 'low',
+      expectedDelivery: '2024-07-29',
+      notes: 'Delivered on time'
     },
     {
       id: 'VF008',
@@ -89,9 +132,172 @@ export default function OrderManagement() {
       items: 3,
       totalAmount: 675.00,
       status: 'Confirmed',
-      progress: ['placed', 'confirmed']
+      progress: ['placed', 'confirmed'],
+      priority: 'medium',
+      expectedDelivery: '2024-08-04',
+      notes: 'Standard processing'
     }
   ]
+
+  // Enhanced functionality functions
+  const handleCreateOrder = async () => {
+    setIsLoading(true)
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      const newOrder = {
+        id: `VF${String(orders.length + 1).padStart(3, '0')}`,
+        orderDate: new Date().toISOString().split('T')[0],
+        vendor: orderForm.vendor,
+        items: 1, // Simplified for now
+        totalAmount: 0, // Will be calculated based on items
+        status: 'Placed',
+        progress: ['placed'],
+        priority: orderForm.priority,
+        expectedDelivery: orderForm.expectedDelivery,
+        notes: orderForm.notes
+      }
+      orders.unshift(newOrder)
+      setShowCreateModal(false)
+      setOrderForm({ vendor: '', items: [{ name: '', quantity: 1, price: 0 }], expectedDelivery: '', priority: 'medium', notes: '' })
+    } catch (error) {
+      console.error('Error creating order:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleEditOrder = async () => {
+    setIsLoading(true)
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      const orderIndex = orders.findIndex(o => o.id === selectedOrder.id)
+      if (orderIndex !== -1) {
+        orders[orderIndex] = { ...orders[orderIndex], ...orderForm }
+      }
+      setShowEditModal(false)
+      setSelectedOrder(null)
+    } catch (error) {
+      console.error('Error updating order:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleDeleteOrder = async () => {
+    setIsLoading(true)
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      const orderIndex = orders.findIndex(o => o.id === selectedOrder.id)
+      if (orderIndex !== -1) {
+        orders.splice(orderIndex, 1)
+      }
+      setShowDeleteModal(false)
+      setSelectedOrder(null)
+    } catch (error) {
+      console.error('Error deleting order:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleStatusUpdate = async (orderId: string, newStatus: string) => {
+    setIsLoading(true)
+    try {
+      await new Promise(resolve => setTimeout(resolve, 500))
+      const order = orders.find(o => o.id === orderId)
+      if (order) {
+        order.status = newStatus
+        // Update progress based on status
+        const statusOrder = ['placed', 'confirmed', 'shipped', 'delivered']
+        const statusIndex = statusOrder.indexOf(newStatus.toLowerCase())
+        order.progress = statusOrder.slice(0, statusIndex + 1)
+      }
+    } catch (error) {
+      console.error('Error updating status:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleBulkAction = async (action: string) => {
+    if (selectedOrders.length === 0) return
+    
+    setIsLoading(true)
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      
+      switch (action) {
+        case 'confirm':
+          selectedOrders.forEach(id => handleStatusUpdate(id, 'Confirmed'))
+          break
+        case 'ship':
+          selectedOrders.forEach(id => handleStatusUpdate(id, 'Shipped'))
+          break
+        case 'deliver':
+          selectedOrders.forEach(id => handleStatusUpdate(id, 'Delivered'))
+          break
+        case 'cancel':
+          selectedOrders.forEach(id => handleStatusUpdate(id, 'Cancelled'))
+          break
+        case 'delete':
+          selectedOrders.forEach(id => {
+            const orderIndex = orders.findIndex(o => o.id === id)
+            if (orderIndex !== -1) orders.splice(orderIndex, 1)
+          })
+          break
+      }
+      
+      setSelectedOrders([])
+      setShowBulkActions(false)
+    } catch (error) {
+      console.error('Error performing bulk action:', error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const toggleOrderSelection = (orderId: string) => {
+    setSelectedOrders(prev => 
+      prev.includes(orderId) 
+        ? prev.filter(id => id !== orderId)
+        : [...prev, orderId]
+    )
+  }
+
+  const selectAllOrders = () => {
+    if (selectedOrders.length === currentOrders.length) {
+      setSelectedOrders([])
+    } else {
+      setSelectedOrders(currentOrders.map(order => order.id))
+    }
+  }
+
+  const filteredOrders = orders.filter(order => {
+    const matchesSearch = order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         order.vendor.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesStatus = !statusFilter || order.status.toLowerCase() === statusFilter.toLowerCase()
+    const matchesVendor = !vendorFilter || order.vendor.toLowerCase().includes(vendorFilter.toLowerCase())
+    const matchesOrderId = !orderIdFilter || order.id.toLowerCase().includes(orderIdFilter.toLowerCase())
+    
+    return matchesSearch && matchesStatus && matchesVendor && matchesOrderId
+  })
+
+  const sortedOrders = [...filteredOrders].sort((a, b) => {
+    let aValue = a[sortBy]
+    let bValue = b[sortBy]
+    
+    if (sortBy === 'orderDate') {
+      aValue = new Date(aValue)
+      bValue = new Date(bValue)
+    }
+    
+    if (sortOrder === 'asc') {
+      return aValue > bValue ? 1 : -1
+    } else {
+      return aValue < bValue ? 1 : -1
+    }
+  })
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -136,10 +342,10 @@ export default function OrderManagement() {
   }
 
   const itemsPerPage = 8
-  const totalPages = Math.ceil(orders.length / itemsPerPage)
+  const totalPages = Math.ceil(sortedOrders.length / itemsPerPage)
   const startIndex = (currentPage - 1) * itemsPerPage
   const endIndex = startIndex + itemsPerPage
-  const currentOrders = orders.slice(startIndex, endIndex)
+  const currentOrders = sortedOrders.slice(startIndex, endIndex)
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -339,8 +545,31 @@ export default function OrderManagement() {
 
           {/* Order Filters */}
           <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Order Filters</h3>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Order Filters</h3>
+              <button 
+                onClick={() => setShowCreateModal(true)}
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+                <span>Create New Order</span>
+              </button>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Search</label>
+                <input
+                  type="text"
+                  placeholder="Search orders..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                />
+              </div>
+              
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Order ID</label>
                 <input
@@ -380,30 +609,60 @@ export default function OrderManagement() {
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
-                <input
-                  type="text"
-                  placeholder="Select date range"
-                  value={dateRangeFilter}
-                  onChange={(e) => setDateRangeFilter(e.target.value)}
+                <label className="block text-sm font-medium text-gray-700 mb-2">Sort By</label>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
-                />
+                >
+                  <option value="orderDate">Order Date</option>
+                  <option value="totalAmount">Total Amount</option>
+                  <option value="vendor">Vendor</option>
+                  <option value="status">Status</option>
+                </select>
               </div>
             </div>
             
-            <div className="flex space-x-3">
-              <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                <span>Apply Filters</span>
-              </button>
-              <button className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                <span>Clear Filters</span>
-              </button>
+            <div className="flex items-center justify-between">
+              <div className="flex space-x-3">
+                <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                  <span>Apply Filters</span>
+                </button>
+                <button 
+                  onClick={() => {
+                    setOrderIdFilter('')
+                    setStatusFilter('')
+                    setVendorFilter('')
+                    setSearchQuery('')
+                  }}
+                  className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  <span>Clear Filters</span>
+                </button>
+              </div>
+              
+              <div className="flex items-center space-x-2">
+                <button
+                  onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+                  className="p-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                  {sortOrder === 'asc' ? (
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+                    </svg>
+                  ) : (
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -411,23 +670,99 @@ export default function OrderManagement() {
           <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-semibold text-gray-900">All Orders</h3>
-              <button className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span>Export Data</span>
-              </button>
+              <div className="flex items-center space-x-3">
+                {selectedOrders.length > 0 && (
+                  <div className="flex items-center space-x-2">
+                    <span className="text-sm text-gray-600">{selectedOrders.length} selected</span>
+                    <button
+                      onClick={() => setShowBulkActions(!showBulkActions)}
+                      className="bg-blue-100 text-blue-700 px-3 py-2 rounded-lg hover:bg-blue-200 transition-colors text-sm"
+                    >
+                      Bulk Actions
+                    </button>
+                  </div>
+                )}
+                <button className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span>Export Data</span>
+                </button>
+              </div>
             </div>
+            
+            {/* Bulk Actions Dropdown */}
+            {showBulkActions && (
+              <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-blue-800">Bulk Actions for {selectedOrders.length} orders</span>
+                  <button
+                    onClick={() => setShowBulkActions(false)}
+                    className="text-blue-600 hover:text-blue-800"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2 mt-3">
+                  <button
+                    onClick={() => handleBulkAction('confirm')}
+                    disabled={isLoading}
+                    className="bg-green-600 text-white px-3 py-2 rounded-lg hover:bg-green-700 transition-colors text-sm disabled:opacity-50"
+                  >
+                    Confirm All
+                  </button>
+                  <button
+                    onClick={() => handleBulkAction('ship')}
+                    disabled={isLoading}
+                    className="bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm disabled:opacity-50"
+                  >
+                    Ship All
+                  </button>
+                  <button
+                    onClick={() => handleBulkAction('deliver')}
+                    disabled={isLoading}
+                    className="bg-emerald-600 text-white px-3 py-2 rounded-lg hover:bg-emerald-700 transition-colors text-sm disabled:opacity-50"
+                  >
+                    Mark Delivered
+                  </button>
+                  <button
+                    onClick={() => handleBulkAction('cancel')}
+                    disabled={isLoading}
+                    className="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm disabled:opacity-50"
+                  >
+                    Cancel All
+                  </button>
+                  <button
+                    onClick={() => handleBulkAction('delete')}
+                    disabled={isLoading}
+                    className="bg-red-800 text-white px-3 py-2 rounded-lg hover:bg-red-900 transition-colors text-sm disabled:opacity-50"
+                  >
+                    Delete All
+                  </button>
+                </div>
+              </div>
+            )}
             
             <div className="overflow-x-auto">
               <table className="min-w-full">
                 <thead>
                   <tr className="border-b border-gray-200">
+                    <th className="text-left py-3 px-4 font-medium text-gray-700">
+                      <input
+                        type="checkbox"
+                        checked={selectedOrders.length === currentOrders.length && currentOrders.length > 0}
+                        onChange={selectAllOrders}
+                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      />
+                    </th>
                     <th className="text-left py-3 px-4 font-medium text-gray-700">Order ID</th>
                     <th className="text-left py-3 px-4 font-medium text-gray-700">Order Date</th>
                     <th className="text-left py-3 px-4 font-medium text-gray-700">Vendor/Supplier</th>
                     <th className="text-left py-3 px-4 font-medium text-gray-700">Items</th>
                     <th className="text-left py-3 px-4 font-medium text-gray-700">Total Amount</th>
+                    <th className="text-left py-3 px-4 font-medium text-gray-700">Priority</th>
                     <th className="text-left py-3 px-4 font-medium text-gray-700">Status</th>
                     <th className="text-left py-3 px-4 font-medium text-gray-700">Progress</th>
                     <th className="text-left py-3 px-4 font-medium text-gray-700">Actions</th>
@@ -435,16 +770,42 @@ export default function OrderManagement() {
                 </thead>
                 <tbody>
                   {currentOrders.map((order) => (
-                    <tr key={order.id} className="border-b border-gray-100">
+                    <tr key={order.id} className="border-b border-gray-100 hover:bg-gray-50">
+                      <td className="py-3 px-4">
+                        <input
+                          type="checkbox"
+                          checked={selectedOrders.includes(order.id)}
+                          onChange={() => toggleOrderSelection(order.id)}
+                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        />
+                      </td>
                       <td className="py-3 px-4 font-medium text-gray-900">{order.id}</td>
                       <td className="py-3 px-4 text-gray-700">{order.orderDate}</td>
                       <td className="py-3 px-4 text-gray-700">{order.vendor}</td>
                       <td className="py-3 px-4 text-gray-700">{order.items}</td>
                       <td className="py-3 px-4 text-gray-700">${order.totalAmount.toFixed(2)}</td>
                       <td className="py-3 px-4">
-                        <span className={`inline-flex px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(order.status)}`}>
-                          {order.status}
+                        <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                          order.priority === 'high' ? 'bg-red-100 text-red-800' :
+                          order.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-green-100 text-green-800'
+                        }`}>
+                          {order.priority}
                         </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <select
+                          value={order.status}
+                          onChange={(e) => handleStatusUpdate(order.id, e.target.value)}
+                          disabled={isLoading}
+                          className={`px-3 py-1 text-xs font-medium rounded-full border-0 focus:ring-2 focus:ring-blue-500 disabled:opacity-50 ${getStatusColor(order.status)}`}
+                        >
+                          <option value="Placed">Placed</option>
+                          <option value="Confirmed">Confirmed</option>
+                          <option value="Shipped">Shipped</option>
+                          <option value="Delivered">Delivered</option>
+                          <option value="Cancelled">Cancelled</option>
+                        </select>
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex space-x-1">
@@ -471,14 +832,31 @@ export default function OrderManagement() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex space-x-2">
-                          <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
-                            View Detail
+                          <button 
+                            onClick={() => {
+                              setSelectedOrder(order)
+                              setOrderForm({
+                                vendor: order.vendor,
+                                items: [{ name: '', quantity: 1, price: 0 }],
+                                expectedDelivery: order.expectedDelivery || '',
+                                priority: order.priority || 'medium',
+                                notes: order.notes || ''
+                              })
+                              setShowEditModal(true)
+                            }}
+                            className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                          >
+                            Edit
                           </button>
-                          {order.status !== 'Cancelled' && (
-                            <button className="text-gray-600 hover:text-gray-800 text-sm font-medium">
-                              Manage
-                            </button>
-                          )}
+                          <button 
+                            onClick={() => {
+                              setSelectedOrder(order)
+                              setShowDeleteModal(true)
+                            }}
+                            className="text-red-600 hover:text-red-800 text-sm font-medium"
+                          >
+                            Delete
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -490,7 +868,7 @@ export default function OrderManagement() {
             {/* Pagination */}
             <div className="flex items-center justify-between mt-6">
               <div className="text-sm text-gray-600">
-                Showing {startIndex + 1}-{endIndex} of {orders.length} orders
+                Showing {startIndex + 1}-{endIndex} of {sortedOrders.length} orders
               </div>
               
               <div className="flex items-center space-x-2">
@@ -564,6 +942,207 @@ export default function OrderManagement() {
           </div>
         </div>
       </footer>
+
+      {/* Create Order Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Create New Order</h3>
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Vendor/Supplier</label>
+                <input
+                  type="text"
+                  value={orderForm.vendor}
+                  onChange={(e) => setOrderForm({...orderForm, vendor: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  placeholder="Enter vendor name"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Expected Delivery Date</label>
+                <input
+                  type="date"
+                  value={orderForm.expectedDelivery}
+                  onChange={(e) => setOrderForm({...orderForm, expectedDelivery: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+                <select
+                  value={orderForm.priority}
+                  onChange={(e) => setOrderForm({...orderForm, priority: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                >
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                <textarea
+                  value={orderForm.notes}
+                  onChange={(e) => setOrderForm({...orderForm, notes: e.target.value})}
+                  rows={3}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  placeholder="Enter order notes"
+                />
+              </div>
+            </div>
+            
+            <div className="flex justify-end space-x-3 mt-6">
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleCreateOrder}
+                disabled={isLoading || !orderForm.vendor}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+              >
+                {isLoading ? 'Creating...' : 'Create Order'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Order Modal */}
+      {showEditModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Edit Order</h3>
+              <button
+                onClick={() => setShowEditModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Vendor/Supplier</label>
+                <input
+                  type="text"
+                  value={orderForm.vendor}
+                  onChange={(e) => setOrderForm({...orderForm, vendor: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Expected Delivery Date</label>
+                <input
+                  type="date"
+                  value={orderForm.expectedDelivery}
+                  onChange={(e) => setOrderForm({...orderForm, expectedDelivery: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+                <select
+                  value={orderForm.priority}
+                  onChange={(e) => setOrderForm({...orderForm, priority: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                >
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                <textarea
+                  value={orderForm.notes}
+                  onChange={(e) => setOrderForm({...orderForm, notes: e.target.value})}
+                  rows={3}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                />
+              </div>
+            </div>
+            
+            <div className="flex justify-end space-x-3 mt-6">
+              <button
+                onClick={() => setShowEditModal(false)}
+                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleEditOrder}
+                disabled={isLoading}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+              >
+                {isLoading ? 'Updating...' : 'Update Order'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Delete Order</h3>
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <p className="text-gray-600 mb-6">
+              Are you sure you want to delete order <strong>{selectedOrder?.id}</strong>? This action cannot be undone.
+            </p>
+            
+            <div className="flex justify-end space-x-3">
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteOrder}
+                disabled={isLoading}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+              >
+                {isLoading ? 'Deleting...' : 'Delete Order'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
