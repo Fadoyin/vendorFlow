@@ -2,9 +2,17 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function PaymentsOverview() {
+  const router = useRouter()
+  const { user, logout } = useAuth()
   const [activeTab, setActiveTab] = useState('payments')
+
+  const handleLogout = async () => {
+    await logout()
+  }
 
   const navigationItems = [
     { id: 'dashboard', name: 'Dashboard', icon: (
@@ -60,42 +68,68 @@ export default function PaymentsOverview() {
   ]
 
   return (
-    <div className="min-h-screen bg-revtrack-background">
-      {/* Top Header */}
-      <header className="bg-white shadow-sm border-b border-revtrack-border">
-        <div className="flex items-center justify-between px-6 py-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
-              </svg>
+    <div className="min-h-screen bg-gray-50">
+      {/* Top Header - White */}
+      <header className="bg-white shadow-sm border-b border-gray-100">
+        <div className="flex items-center justify-between px-4 py-3">
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center">
+              <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
             </div>
-            <span className="text-blue-600 text-xl font-semibold">RevTrack</span>
+            <span className="text-gray-800 text-lg font-semibold">Vendor Flow</span>
           </div>
           
-          <div className="flex-1 max-w-md mx-8">
+          <div className="flex-1 max-w-sm mx-6">
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search Payment History..."
-                className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                placeholder="Search..."
+                className="w-full px-3 py-1.5 pl-9 border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50 text-gray-700 placeholder-gray-400 text-sm"
               />
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
             </div>
           </div>
           
-          <div className="flex items-center space-x-4">
-            <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path fillRule="evenodd" d="M18.685 19.097A9.723 9.723 0 0021.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 003.065 7.097A9.716 9.716 0 0012 21.75a9.716 9.716 0 008.685-2.653zm-12.54-1.285A7.486 7.486 0 0112 15a7.486 7.486 0 015.855 2.812A8.224 8.224 0 0112 20.25a8.224 8.224 0 01-5.855-2.438zM15.75 9a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" clipRule="evenodd" />
+          <div className="flex items-center space-x-3">
+            <button className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM4.5 19.5a2.5 2.5 0 01-2.5-2.5V5a2.5 2.5 0 012.5-2.5h11a2.5 2.5 0 012.5 2.5v12a2.5 2.5 0 01-2.5 2.5h-11z" />
               </svg>
+            </button>
+            <button className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            </button>
+            
+            {/* User Profile Section */}
+            <div className="relative">
+              <button className="flex items-center space-x-2 p-1 hover:bg-gray-100 rounded-lg transition-colors">
+                <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                  {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
+                </div>
+                <span className="text-gray-700 text-sm font-medium">{user?.firstName} {user?.lastName}</span>
+                <svg className="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+              </button>
+              
+              {/* Dropdown Menu */}
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-10">
+                <Link href="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  Profile
+                </Link>
+                <Link href="/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  Settings
+                </Link>
+                <button onClick={handleLogout} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  Sign Out
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -103,66 +137,101 @@ export default function PaymentsOverview() {
 
       <div className="flex">
         {/* Left Sidebar */}
-        <aside className="w-64 bg-white shadow-sm min-h-screen border-r border-revtrack-border">
-          <div className="flex items-center space-x-3 px-6 py-4">
-            <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
-              </svg>
+        <aside className="w-60 bg-white shadow-sm border-r border-gray-100 min-h-screen">
+          <div className="p-4">
+            <div className="flex items-center space-x-3 mb-6">
+              <img src="/logo.png" alt="Logo" className="w-7 h-7 object-contain" />
+              <span className="text-blue-600 text-lg font-semibold">Vendor Flow</span>
             </div>
-            <span className="text-blue-600 text-xl font-semibold">RevTrack</span>
           </div>
-          <nav className="mt-4">
-            {navigationItems.map((item) => (
-              <Link
-                key={item.id}
-                href={item.href}
-                onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center space-x-3 px-6 py-3 text-left hover:bg-blue-50 transition-colors ${
-                  item.id === activeTab ? 'bg-blue-50 text-blue-600 border-r-2 border-blue-600' : 'text-gray-700'
-                }`}
-              >
-                <span className="text-lg">{item.icon}</span>
-                <span className="font-medium">{item.name}</span>
+          
+          <nav className="px-2">
+            <Link href="/dashboard" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+              <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+              <span className="font-medium text-sm">Dashboard</span>
+            </Link>
+            <Link href="/dashboard/users" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+              <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span className="font-medium text-sm">Vendor Management</span>
+            </Link>
+            <Link href="/dashboard/users" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+              <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              <span className="font-medium text-sm">Supplier Management</span>
+            </Link>
+            <Link href="/dashboard/inventory" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+              <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+              <span className="font-medium text-sm">Inventory</span>
+            </Link>
+            <Link href="/dashboard/orders" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+              <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span className="font-medium text-sm">Orders</span>
+            </Link>
+            <Link href="/dashboard/payments" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg bg-blue-50 text-blue-700 border-l-4 border-blue-500">
+              <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+              </svg>
+              <span className="font-medium text-sm">Payments</span>
+            </Link>
+            <Link href="/dashboard/forecasting" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+              <svg className="w-5 h-5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+              </svg>
+              <span className="font-medium text-sm">Forecasting</span>
+            </Link>
+            <Link href="/dashboard/settings" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors">
+              <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span className="font-medium text-sm">Settings</span>
               </Link>
-            ))}
           </nav>
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 p-8">
-          <h1 className="text-3xl font-bold text-revtrack-text-primary mb-8">Payments Overview</h1>
+        <main className="flex-1 p-6">
+          <h1 className="text-2xl font-bold text-gray-900 mb-6">Payments Overview</h1>
 
           {/* Current Subscription Section */}
-          <div className="revtrack-card p-6 mb-8">
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6">
             <div className="flex items-center mb-4">
               <svg className="w-6 h-6 text-gray-700 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
               </svg>
-              <h2 className="text-xl font-bold text-revtrack-text-primary">Current Subscription</h2>
+              <h2 className="text-xl font-bold text-gray-900">Current Subscription</h2>
             </div>
-                            <p className="text-sm text-revtrack-text-light mb-6">Your current plan and billing information.</p>
+            <p className="text-sm text-gray-600 mb-6">Your current plan and billing information.</p>
 
             <div className="grid grid-cols-2 gap-y-4 gap-x-8 mb-8">
               <div className="col-span-1">
-                <p className="text-sm text-revtrack-text-light">Plan:</p>
-                <p className="text-base font-medium text-revtrack-text-primary">Enterprise Pro</p>
+                <p className="text-sm text-gray-600">Plan:</p>
+                <p className="text-base font-medium text-gray-900">Enterprise Pro</p>
               </div>
               <div className="col-span-1 text-right">
-                <p className="text-sm text-revtrack-text-light">Billing Cycle:</p>
-                <p className="text-base font-medium text-revtrack-text-primary">Monthly</p>
+                <p className="text-sm text-gray-600">Billing Cycle:</p>
+                <p className="text-base font-medium text-gray-900">Monthly</p>
               </div>
               <div className="col-span-1">
-                <p className="text-sm text-revtrack-text-light">Renewal Date:</p>
-                <p className="text-base font-medium text-revtrack-text-primary">August 15, 2024</p>
+                <p className="text-sm text-gray-600">Renewal Date:</p>
+                <p className="text-base font-medium text-gray-900">August 15, 2024</p>
               </div>
               <div className="col-span-1 text-right">
-                <p className="text-sm text-revtrack-text-light">Monthly Price:</p>
-                <p className="text-base font-bold text-revtrack-text-primary">$499.00</p>
+                <p className="text-sm text-gray-600">Monthly Price:</p>
+                <p className="text-base font-bold text-gray-900">$499.00</p>
               </div>
             </div>
 
-            <button className="revtrack-button-primary flex items-center justify-center px-6 py-2">
+            <button className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center">
               <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
@@ -171,15 +240,15 @@ export default function PaymentsOverview() {
           </div>
 
           {/* Payment History Section */}
-          <div className="revtrack-card p-6">
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center">
                 <svg className="w-6 h-6 text-gray-700 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                 </svg>
-                                 <h2 className="text-xl font-bold text-revtrack-text-primary">Payment History</h2>
+                <h2 className="text-xl font-bold text-gray-900">Payment History</h2>
               </div>
-              <button className="revtrack-button-secondary px-4 py-2 text-sm font-medium">
+              <button className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium">
                 View All
               </button>
             </div>
@@ -187,12 +256,12 @@ export default function PaymentsOverview() {
             <div className="overflow-x-auto">
               <table className="min-w-full">
                 <thead>
-                  <tr className="border-b border-revtrack-border">
-                                         <th className="text-left py-3 px-4 font-medium text-revtrack-text-secondary">Transaction ID</th>
-                     <th className="text-left py-3 px-4 font-medium text-revtrack-text-secondary">Date</th>
-                     <th className="text-left py-3 px-4 font-medium text-revtrack-text-secondary">Amount</th>
-                     <th className="text-left py-3 px-4 font-medium text-revtrack-text-secondary">Status</th>
-                     <th className="text-left py-3 px-4 font-medium text-revtrack-text-secondary">Invoice</th>
+                  <tr className="border-b border-gray-200">
+                    <th className="text-left py-3 px-4 font-medium text-gray-700">Transaction ID</th>
+                    <th className="text-left py-3 px-4 font-medium text-gray-700">Date</th>
+                    <th className="text-left py-3 px-4 font-medium text-gray-700">Amount</th>
+                    <th className="text-left py-3 px-4 font-medium text-gray-700">Status</th>
+                                         <th className="text-left py-3 px-4 font-medium text-gray-700">Invoice</th>
                   </tr>
                 </thead>
                 <tbody>

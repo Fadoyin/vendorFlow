@@ -2,10 +2,18 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function AccountSettings() {
+  const router = useRouter()
+  const { user, logout } = useAuth()
   const [activeTab, setActiveTab] = useState('account')
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(true)
+
+  const handleLogout = async () => {
+    await logout()
+  }
 
   const navigationItems = [
     { id: 'account', name: 'Account Settings', icon: (
@@ -38,26 +46,59 @@ export default function AccountSettings() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Top Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="flex items-center justify-between px-6 py-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
-              </svg>
+      {/* Top Header - White */}
+      <header className="bg-white shadow-sm border-b border-gray-100">
+        <div className="flex items-center justify-between px-4 py-3">
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center">
+              <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
             </div>
-            <span className="text-gray-900 text-xl font-semibold">RevTrack</span>
+            <span className="text-gray-800 text-lg font-semibold">Vendor Flow</span>
           </div>
           
-          <div className="flex items-center space-x-4">
-            <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
+          <div className="flex items-center space-x-3">
+            <div className="relative">
+              <button className="p-1.5 text-gray-400 hover:text-gray-600 transition-colors">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </button>
+            </div>
+            
+            {/* User Menu */}
+            <div className="relative group">
+              <button className="flex items-center space-x-2 p-1 rounded-lg hover:bg-gray-50 transition-colors">
+                <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                  <span className="text-white font-semibold text-xs">
+                    {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
+                  </span>
+                </div>
+                <span className="text-gray-700 font-medium text-sm">
+                  {user?.firstName} {user?.lastName}
+                </span>
+                <svg className="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              
+              {/* Dropdown Menu */}
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                <div className="py-1">
+                  <Link href="/dashboard/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                    Profile
+                  </Link>
+                  <Link href="/dashboard/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                    Settings
+                  </Link>
+                  <hr className="my-1" />
+                  <button
+                    onClick={handleLogout}
+                    className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -65,61 +106,59 @@ export default function AccountSettings() {
 
       <div className="flex">
         {/* Left Sidebar */}
-        <aside className="w-64 bg-white shadow-sm min-h-screen border-r border-gray-200">
-          <div className="p-6">
-            <div className="flex items-center space-x-3 mb-8">
-              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
-                </svg>
+        <aside className="w-60 bg-white shadow-sm border-r border-gray-100 min-h-screen">
+          <div className="p-4">
+            <div className="flex items-center space-x-2 mb-6">
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center">
+                <img src="/logo.png" alt="Logo" className="w-7 h-7 object-contain" />
               </div>
-              <span className="text-gray-900 text-xl font-semibold">RevTrack</span>
+              <span className="text-blue-600 text-lg font-semibold">Vendor Flow</span>
             </div>
           </div>
           
-          <nav>
+          <nav className="px-2">
             {/* Main Admin Dashboard Navigation */}
-            <Link href="/dashboard" className="flex items-center space-x-3 px-6 py-3 text-gray-700 hover:bg-blue-50 transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <Link href="/dashboard" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50 hover:text-gray-900">
+              <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
-              <span className="font-medium">Dashboard</span>
+              <span className="font-medium text-sm">Dashboard</span>
             </Link>
-            <Link href="/dashboard/users" className="flex items-center space-x-3 px-6 py-3 text-gray-700 hover:bg-blue-50 transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <Link href="/dashboard/users" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50 hover:text-gray-900">
+              <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
-              <span className="font-medium">Vendor Management</span>
+              <span className="font-medium text-sm">Vendor Management</span>
             </Link>
-            <Link href="/dashboard/users" className="flex items-center space-x-3 px-6 py-3 text-gray-700 hover:bg-blue-50 transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <Link href="/dashboard/users" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50 hover:text-gray-900">
+              <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
               </svg>
-              <span className="font-medium">Supplier Management</span>
+              <span className="font-medium text-sm">Supplier Management</span>
             </Link>
-            <Link href="/dashboard/inventory" className="flex items-center space-x-3 px-6 py-3 text-gray-700 hover:bg-blue-50 transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <Link href="/dashboard/inventory" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50 hover:text-gray-900">
+              <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
               </svg>
-              <span className="font-medium">Inventory</span>
+              <span className="font-medium text-sm">Inventory</span>
             </Link>
-            <Link href="/dashboard/orders" className="flex items-center space-x-3 px-6 py-3 text-gray-700 hover:bg-blue-50 transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <Link href="/dashboard/orders" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50 hover:text-gray-900">
+              <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              <span className="font-medium">Orders</span>
+              <span className="font-medium text-sm">Orders</span>
             </Link>
-            <Link href="/dashboard/payments" className="flex items-center space-x-3 px-6 py-3 text-gray-700 hover:bg-blue-50 transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <Link href="/dashboard/payments" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50 hover:text-gray-900">
+              <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
               </svg>
-              <span className="font-medium">Payments</span>
+              <span className="font-medium text-sm">Payments</span>
             </Link>
-            <Link href="/dashboard/forecasting" className="flex items-center space-x-3 px-6 py-3 text-gray-700 hover:bg-blue-50 transition-colors">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <Link href="/dashboard/forecasting" className="flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg text-left transition-colors text-gray-600 hover:bg-gray-50 hover:text-gray-900">
+              <svg className="w-5 h-5 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
               </svg>
-              <span className="font-medium">Forecasting</span>
+              <span className="font-medium text-sm">Forecasting</span>
             </Link>
             
             {/* Settings Section Divider */}
@@ -151,8 +190,8 @@ export default function AccountSettings() {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-8">Account Settings</h1>
+        <main className="flex-1 p-6">
+          <h1 className="text-2xl font-bold text-gray-900 mb-6">Account Settings</h1>
 
           {/* Profile Information Section */}
           <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-8">

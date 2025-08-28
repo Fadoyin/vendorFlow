@@ -2,34 +2,42 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function SystemPreferences() {
+  const router = useRouter()
+  const { user, logout } = useAuth()
   const [activeTab, setActiveTab] = useState('system')
+
+  const handleLogout = async () => {
+    await logout()
+  }
 
   const navigationItems = [
     { id: 'account', name: 'Account Settings', icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
       </svg>
     ), href: '/dashboard/settings' },
     { id: 'organization', name: 'Organization Settings', icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
       </svg>
     ), href: '/dashboard/settings/organization' },
     { id: 'users', name: 'User Management', icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
       </svg>
     ), href: '/dashboard/settings/users' },
     { id: 'system', name: 'System Preferences', icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 0 11-6 0 3 3 0 016 0z" />
       </svg>
     ), href: '/dashboard/settings/system' },
     { id: 'notifications', name: 'Notification Settings', icon: (
-      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM4.5 19.5a2.5 2.5 0 01-2.5-2.5V5a2.5 2.5 0 012.5-2.5h11a2.5 2.5 0 012.5 2.5v12a2.5 2.5 0 01-2.5 2.5h-11z" />
       </svg>
     ), href: '/dashboard/settings/notifications' }
@@ -37,26 +45,50 @@ export default function SystemPreferences() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Top Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="flex items-center justify-between px-6 py-4">
+      {/* Top Header - White */}
+      <header className="bg-white shadow-sm border-b border-gray-100">
+        <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
-              </svg>
-            </div>
-            <span className="text-gray-900 text-xl font-semibold">RevTrack</span>
+            <img src="/logo.png" alt="Logo" className="w-8 h-8 object-contain" />
+            <span className="text-gray-800 text-lg font-semibold">Vendor Flow</span>
           </div>
           
-          <div className="flex items-center space-x-4">
-            <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          <div className="flex items-center space-x-3">
+            <button className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM4.5 19.5a2.5 2.5 0 01-2.5-2.5V5a2.5 2.5 0 012.5-2.5h11a2.5 2.5 0 012.5 2.5v12a2.5 2.5 0 01-2.5 2.5h-11z" />
               </svg>
+            </button>
+            <button className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </button>
+            
+            {/* User Profile Section */}
+            <div className="relative">
+              <button className="flex items-center space-x-2 p-1 hover:bg-gray-100 rounded-lg transition-colors">
+                <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                  {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
+                </div>
+                <span className="text-gray-700 text-sm font-medium">{user?.firstName} {user?.lastName}</span>
+                <svg className="w-3 h-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              
+              {/* Dropdown Menu */}
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-10">
+                <Link href="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  Profile
+                </Link>
+                <Link href="/settings" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  Settings
+                </Link>
+                <button onClick={handleLogout} className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  Sign Out
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -64,45 +96,41 @@ export default function SystemPreferences() {
 
       <div className="flex">
         {/* Left Sidebar */}
-        <aside className="w-64 bg-white shadow-sm min-h-screen border-r border-gray-200">
-          <div className="p-6">
-            <div className="flex items-center space-x-3 mb-8">
-              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <span className="text-gray-900 text-xl font-semibold">RevTrack</span>
+        <aside className="w-60 bg-white shadow-sm border-r border-gray-100 min-h-screen">
+          <div className="p-4">
+            <div className="flex items-center space-x-3 mb-6">
+              <img src="/logo.png" alt="Logo" className="w-7 h-7 object-contain" />
+              <span className="text-blue-600 text-lg font-semibold">Vendor Flow</span>
             </div>
           </div>
           
-          <nav>
+          <nav className="px-2">
             {navigationItems.map((item) => (
               <Link
                 key={item.id}
                 href={item.href}
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center space-x-3 px-6 py-3 text-left hover:bg-blue-50 transition-colors ${
+                className={`flex items-center space-x-3 px-3 py-2.5 mx-2 mb-1 rounded-lg transition-colors ${
                   item.id === activeTab 
-                    ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' 
-                    : 'text-gray-700'
+                    ? 'bg-blue-50 text-blue-700 border-l-4 border-blue-500' 
+                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                 }`}
               >
-                <span className={`text-lg ${item.id === activeTab ? 'text-blue-600' : 'text-gray-600'}`}>
+                <span className={`w-5 h-5 ${item.id === activeTab ? 'text-blue-600' : 'text-gray-600'}`}>
                   {item.icon}
                 </span>
-                <span className="font-medium">{item.name}</span>
+                <span className="font-medium text-sm">{item.name}</span>
               </Link>
             ))}
           </nav>
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 p-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-8">System Preferences</h1>
+        <main className="flex-1 p-6">
+          <h1 className="text-2xl font-bold text-gray-900 mb-6">System Preferences</h1>
 
           {/* General Settings Section */}
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-8">
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-6">General Settings</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -136,7 +164,7 @@ export default function SystemPreferences() {
           </div>
 
           {/* Inventory & Reporting Section */}
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-8">
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-6">Inventory & Reporting</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -161,7 +189,7 @@ export default function SystemPreferences() {
           </div>
 
           {/* Data Export Section */}
-          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-8">
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-6">Data Export</h2>
             
             <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
@@ -189,7 +217,7 @@ export default function SystemPreferences() {
       </div>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-gray-200 py-6 px-8">
+      <footer className="bg-white border-t border-gray-100 py-4 px-6">
         <div className="flex items-center justify-between">
           <div className="flex space-x-6 text-sm text-gray-600">
             <Link href="#" className="hover:text-blue-600">Company</Link>
