@@ -11,9 +11,137 @@ export default function InventoryManagement() {
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
+  const [showAddModal, setShowAddModal] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [selectedItem, setSelectedItem] = useState<any>(null)
+  const [formData, setFormData] = useState({
+    name: '',
+    sku: '',
+    stock: 0,
+    unitCost: 0,
+    category: '',
+    description: ''
+  })
+
+  // Admin role check
+  if (user && user.role !== 'admin') {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h2>
+          <p className="text-gray-600">You don't have permission to access this page.</p>
+          <button 
+            onClick={() => router.push('/dashboard')}
+            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+          >
+            Go to Dashboard
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   const handleLogout = async () => {
     await logout()
+  }
+
+  // CRUD Operations
+  const handleAddItem = () => {
+    setFormData({
+      name: '',
+      sku: '',
+      stock: 0,
+      unitCost: 0,
+      category: '',
+      description: ''
+    })
+    setShowAddModal(true)
+  }
+
+  const handleEditItem = (item: any) => {
+    setSelectedItem(item)
+    setFormData({
+      name: item.name,
+      sku: item.sku,
+      stock: item.stock,
+      unitCost: item.unitCost,
+      category: item.category,
+      description: item.description || ''
+    })
+    setShowEditModal(true)
+  }
+
+  const handleDeleteItem = (item: any) => {
+    setSelectedItem(item)
+    setShowDeleteModal(true)
+  }
+
+  const submitForm = () => {
+    if (showAddModal) {
+      // Add new item
+      const newItem = {
+        id: Date.now(),
+        ...formData,
+        status: formData.stock > 20 ? 'In Stock' : 
+                formData.stock === 0 ? 'Out of Stock' : 'Low Stock',
+        image: (
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        )
+      }
+      inventoryItems.push(newItem)
+      setShowAddModal(false)
+    } else if (showEditModal && selectedItem) {
+      // Update existing item
+      const index = inventoryItems.findIndex(item => item.id === selectedItem.id)
+      if (index !== -1) {
+        inventoryItems[index] = {
+          ...inventoryItems[index],
+          ...formData,
+          status: formData.stock > 20 ? 'In Stock' : 
+                  formData.stock === 0 ? 'Out of Stock' : 'Low Stock'
+        }
+      }
+      setShowEditModal(false)
+      setSelectedItem(null)
+    }
+  }
+
+  const confirmDelete = () => {
+    if (selectedItem) {
+      const index = inventoryItems.findIndex(item => item.id === selectedItem.id)
+      if (index !== -1) {
+        inventoryItems.splice(index, 1)
+      }
+      setShowDeleteModal(false)
+      setSelectedItem(null)
+    }
+  }
+
+  // Export functionality
+  const exportToCSV = () => {
+    const headers = ['Name', 'SKU', 'Category', 'Stock', 'Unit Cost', 'Status']
+    const csvContent = [
+      headers.join(','),
+      ...inventoryItems.map(item => [
+        item.name,
+        item.sku,
+        item.category,
+        item.stock,
+        item.unitCost,
+        item.status
+      ].join(','))
+    ].join('\n')
+
+    const blob = new Blob([csvContent], { type: 'text/csv' })
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `inventory-${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    window.URL.revokeObjectURL(url)
   }
 
   const inventoryItems = [
@@ -116,11 +244,20 @@ export default function InventoryManagement() {
     }
   }
 
+  // Filter and search logic
+  const filteredItems = inventoryItems.filter(item => {
+    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         item.sku.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesCategory = categoryFilter === 'all' || item.category === categoryFilter
+    
+    return matchesSearch && matchesCategory
+  })
+
   const itemsPerPage = 6
-  const totalPages = Math.ceil(inventoryItems.length / itemsPerPage)
+  const totalPages = Math.ceil(filteredItems.length / itemsPerPage)
   const startIndex = (currentPage - 1) * itemsPerPage
   const endIndex = startIndex + itemsPerPage
-  const currentItems = inventoryItems.slice(startIndex, endIndex)
+  const currentItems = filteredItems.slice(startIndex, endIndex)
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -137,6 +274,8 @@ export default function InventoryManagement() {
               <input
                 type="text"
                 placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full px-3 py-2 pl-9 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50"
               />
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -153,9 +292,13 @@ export default function InventoryManagement() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM4.5 19.5a2.5 2.5 0 01-2.5-2.5V5a2.5 2.5 0 012.5-2.5h11a2.5 2.5 0 012.5 2.5v12a2.5 2.5 0 01-2.5 2.5h-11z" />
               </svg>
             </button>
-            <button className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+            <button 
+              onClick={exportToCSV}
+              className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              title="Export to CSV"
+            >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </button>
             
@@ -280,11 +423,10 @@ export default function InventoryManagement() {
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                 >
                   <option value="all">All Categories</option>
-                  <option value="electronics">Electronics</option>
-                  <option value="apparel">Apparel</option>
-                  <option value="home-goods">Home Goods</option>
-                  <option value="books">Books</option>
-                  <option value="services">Services</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Office Supplies">Office Supplies</option>
+                  <option value="Furniture">Furniture</option>
+                  <option value="Clothing">Clothing</option>
                 </select>
                 
                 <button className="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors">
@@ -293,14 +435,20 @@ export default function InventoryManagement() {
               </div>
               
               <div className="flex space-x-3">
-                <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+                <button 
+                  onClick={handleAddItem}
+                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
+                >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                   </svg>
                   <span>Add New Item</span>
                 </button>
                 
-                <button className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2">
+                <button 
+                  onClick={exportToCSV}
+                  className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2"
+                >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
@@ -308,6 +456,7 @@ export default function InventoryManagement() {
                 </button>
               </div>
             </div>
+
           </div>
 
           {/* Current Inventory Overview */}
@@ -350,12 +499,20 @@ export default function InventoryManagement() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex space-x-2">
-                          <button className="text-gray-400 hover:text-blue-600 p-1">
+                          <button 
+                            onClick={() => handleEditItem(item)}
+                            className="text-gray-400 hover:text-blue-600 p-1"
+                            title="Edit"
+                          >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                             </svg>
                           </button>
-                          <button className="text-gray-400 hover:text-red-600 p-1">
+                          <button 
+                            onClick={() => handleDeleteItem(item)}
+                            className="text-gray-400 hover:text-red-600 p-1"
+                            title="Delete"
+                          >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>
@@ -371,7 +528,7 @@ export default function InventoryManagement() {
             {/* Pagination */}
             <div className="flex items-center justify-between mt-6">
               <div className="text-sm text-gray-600">
-                Showing {startIndex + 1}-{endIndex} of {inventoryItems.length} items
+                Showing {startIndex + 1}-{endIndex} of {filteredItems.length} items
               </div>
               
               <div className="flex items-center space-x-2">
@@ -411,6 +568,138 @@ export default function InventoryManagement() {
           </div>
         </main>
       </div>
+
+      {/* Add/Edit Item Modal */}
+      {(showAddModal || showEditModal) && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div className="mt-3">
+              <h3 className="text-lg font-medium text-gray-900 mb-4">
+                {showAddModal ? 'Add New Item' : 'Edit Item'}
+              </h3>
+              <form onSubmit={(e) => { e.preventDefault(); submitForm(); }}>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Name</label>
+                    <input
+                      type="text"
+                      value={formData.name}
+                      onChange={(e) => setFormData({...formData, name: e.target.value})}
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">SKU</label>
+                    <input
+                      type="text"
+                      value={formData.sku}
+                      onChange={(e) => setFormData({...formData, sku: e.target.value})}
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Description</label>
+                    <textarea
+                      value={formData.description}
+                      onChange={(e) => setFormData({...formData, description: e.target.value})}
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                      rows={3}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Category</label>
+                    <select
+                      value={formData.category}
+                      onChange={(e) => setFormData({...formData, category: e.target.value})}
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                      required
+                    >
+                      <option value="">Select Category</option>
+                      <option value="Electronics">Electronics</option>
+                      <option value="Office Supplies">Office Supplies</option>
+                      <option value="Furniture">Furniture</option>
+                      <option value="Clothing">Clothing</option>
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">Stock</label>
+                      <input
+                        type="number"
+                        value={formData.stock}
+                        onChange={(e) => setFormData({...formData, stock: parseInt(e.target.value) || 0})}
+                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">Unit Cost</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={formData.unitCost}
+                        onChange={(e) => setFormData({...formData, unitCost: parseFloat(e.target.value) || 0})}
+                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                        required
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex justify-end space-x-3 mt-6">
+                  <button
+                    type="button"
+                    onClick={() => { setShowAddModal(false); setShowEditModal(false); }}
+                    className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-blue-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-blue-700"
+                  >
+                    {showAddModal ? 'Add Item' : 'Update Item'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && selectedItem && (
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+          <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div className="mt-3 text-center">
+              <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                <svg className="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-medium text-gray-900 mt-4">Delete Item</h3>
+              <p className="text-sm text-gray-500 mt-2">
+                Are you sure you want to delete "{selectedItem.name}"? This action cannot be undone.
+              </p>
+              <div className="flex justify-center space-x-3 mt-6">
+                <button
+                  onClick={() => setShowDeleteModal(false)}
+                  className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={confirmDelete}
+                  className="px-4 py-2 bg-red-600 border border-transparent rounded-md text-sm font-medium text-white hover:bg-red-700"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 py-6 px-8">
