@@ -1,10 +1,12 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import apiService from '@/lib/api'
 
 export default function InventoryManagement() {
+  const router = useRouter()
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
@@ -107,10 +109,39 @@ export default function InventoryManagement() {
     }
   ])
 
-  // Load inventory items from database on component mount
+  // Check authentication on component mount
   useEffect(() => {
-    loadInventoryItems()
+    checkAuthAndLoadData()
   }, [])
+
+  const checkAuthAndLoadData = () => {
+    const token = localStorage.getItem('authToken')
+    const userData = localStorage.getItem('userData')
+    
+    if (!token || !userData) {
+      console.log('No authentication found, redirecting to login')
+      router.push('/auth')
+      return
+    }
+
+    // Try to load inventory data
+    loadInventoryItems()
+  }
+
+  const logout = () => {
+    localStorage.removeItem('authToken')
+    localStorage.removeItem('userData')
+    router.push('/auth')
+  }
+
+  const getCurrentUser = () => {
+    try {
+      const userData = localStorage.getItem('userData')
+      return userData ? JSON.parse(userData) : null
+    } catch {
+      return null
+    }
+  }
 
   const loadInventoryItems = async () => {
     try {
@@ -139,9 +170,19 @@ export default function InventoryManagement() {
         }))
         setInventoryItems(transformedItems)
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to load inventory items:', error)
-      // Keep using sample data if API fails
+      
+      // If it's an authentication error, redirect to login
+      if (error.message?.includes('Unauthorized') || error.message?.includes('Invalid or expired access token')) {
+        console.log('Authentication failed, redirecting to login')
+        localStorage.removeItem('authToken')
+        localStorage.removeItem('userData')
+        router.push('/auth')
+        return
+      }
+      
+      // Keep using sample data if API fails for other reasons
     }
   }
 
@@ -177,6 +218,7 @@ export default function InventoryManagement() {
       const token = localStorage.getItem('authToken')
       if (!token) {
         alert('Please log in to add inventory items')
+        router.push('/auth')
         return
       }
 
@@ -234,8 +276,18 @@ export default function InventoryManagement() {
       
       // Show success message
       alert('Item added successfully and saved to database!')
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to add item:', error)
+      
+      // Handle authentication errors
+      if (error.message?.includes('Unauthorized') || error.message?.includes('Invalid or expired access token')) {
+        alert('Your session has expired. Please log in again.')
+        localStorage.removeItem('authToken')
+        localStorage.removeItem('userData')
+        router.push('/auth')
+        return
+      }
+      
       alert('Failed to add item. Please try again.')
     } finally {
       setIsLoading(false)
@@ -401,7 +453,23 @@ export default function InventoryManagement() {
                 </button>
               </div>
               
-              <div className="flex space-x-3">
+              <div className="flex items-center space-x-4">
+                {/* User Info */}
+                <div className="text-sm text-gray-600">
+                  {getCurrentUser() && (
+                    <span>Welcome, {getCurrentUser().firstName || getCurrentUser().email}</span>
+                  )}
+                </div>
+                
+                {/* Logout Button */}
+                <button
+                  onClick={logout}
+                  className="px-3 py-1 text-sm text-red-600 hover:text-red-800 transition-colors"
+                >
+                  Logout
+                </button>
+                
+                {/* Add New Item Button */}
                 <button 
                   onClick={() => setShowAddModal(true)}
                   className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
