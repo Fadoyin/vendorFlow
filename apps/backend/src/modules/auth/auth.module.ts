@@ -11,9 +11,14 @@ import { AuthService } from './auth.service';
   imports: [
     PassportModule,
     UsersModule,
-    JwtModule.register({
-      secret: 'fallback-secret', // Will be overridden at runtime
-      signOptions: { expiresIn: '24h' },
+    ConfigModule,
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        secret: configService.get<string>('JWT_SECRET') || 'fallback-secret',
+        signOptions: { expiresIn: '24h' },
+      }),
+      inject: [ConfigService],
     }),
   ],
   controllers: [AuthController],
