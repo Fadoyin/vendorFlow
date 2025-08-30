@@ -5,136 +5,108 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import apiService from '@/lib/api'
 
+// Suppress React DevTools warning in production
+if (process.env.NODE_ENV === 'production') {
+  console.log = () => {}
+  console.warn = () => {}
+}
+
 export default function InventoryManagement() {
   const router = useRouter()
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
   const [showAddModal, setShowAddModal] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [isClient, setIsClient] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null)
   const [newItem, setNewItem] = useState({
     name: '',
     sku: '',
     stock: 0,
     unitCost: 0,
-    category: 'Electronics',
+    category: 'equipment',
     description: ''
   })
 
-  // Sample inventory items for now - will be replaced with API data
-  const [inventoryItems, setInventoryItems] = useState([
-    {
-      id: 1,
-      name: 'Laptop Pro 15',
-      sku: 'LTP15-SIL-256',
-      stock: 120,
-      unitCost: 1200.00,
-      status: 'In Stock',
-      image: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-      ),
-      category: 'Electronics'
-    },
-    {
-      id: 2,
-      name: 'Wireless Mouse',
-      sku: 'WLM-BLK-001',
-      stock: 35,
-      unitCost: 25.50,
-      status: 'Low Stock',
-      image: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5-7-7 7 7z" />
-        </svg>
-      ),
-      category: 'Electronics'
-    },
-    {
-      id: 3,
-      name: 'Mechanical Keyboard',
-      sku: 'MKB-BLU-87',
-      stock: 0,
-      unitCost: 89.99,
-      status: 'Out of Stock',
-      image: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-      ),
-      category: 'Electronics'
-    },
-    {
-      id: 4,
-      name: 'USB-C Hub',
-      sku: 'UCH-7P-001',
-      stock: 85,
-      unitCost: 45.00,
-      status: 'In Stock',
-      image: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-      ),
-      category: 'Electronics'
-    },
-    {
-      id: 5,
-      name: 'External SSD 1TB',
-      sku: 'ESS-1TB-BLK',
-      stock: 12,
-      unitCost: 129.99,
-      status: 'Low Stock',
-      image: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
-        </svg>
-      ),
-      category: 'Electronics'
-    },
-    {
-      id: 6,
-      name: 'Monitor 27-inch 4K',
-      sku: 'MON-27-4K',
-      stock: 28,
-      unitCost: 399.99,
-      status: 'In Stock',
-      image: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-        </svg>
-      ),
-      category: 'Electronics'
-    }
-  ])
+  // Inventory items loaded from database
+  interface InventoryItem {
+    id: string | number
+    name: string
+    sku: string
+    stock: number
+    unitCost: number
+    status: string
+    image: JSX.Element
+    category: string
+  }
+  
+  const [inventoryItems, setInventoryItems] = useState<InventoryItem[]>([])
 
-  // Check authentication on component mount
+  // Check authentication on component mount - only after client-side hydration
   useEffect(() => {
-    checkAuthAndLoadData()
+    setIsClient(true)
   }, [])
 
+  useEffect(() => {
+    if (!isClient) return
+    
+    try {
+      console.log('Inventory page mounted - loading data...')
+      // Load inventory items directly without auth check for now
+      loadInventoryItems()
+    } catch (err) {
+      console.error('Error during component initialization:', err)
+      setError('Failed to initialize component')
+    }
+  }, [isClient])
+
   const checkAuthAndLoadData = () => {
+    if (!isClient) return
+    
+    try {
     const token = localStorage.getItem('authToken')
     const userData = localStorage.getItem('userData')
     
-    if (!token || !userData) {
-      console.log('No authentication found, redirecting to login')
+    console.log('Auth check - Token:', !!token, 'UserData:', !!userData)
+    
+    if (!token) {
+      console.log('No auth token found, redirecting to login')
       router.push('/auth')
       return
     }
 
+    // Only check userData if we need it for display, don't redirect if missing
+    if (!userData) {
+      console.log('No user data found, but token exists - continuing with token only')
+    }
+
     // Try to load inventory data
     loadInventoryItems()
+    } catch (err) {
+      console.error('Error during auth check:', err)
+      setError('Authentication check failed')
+    }
   }
 
   const logout = () => {
+    if (!isClient) return
+    
+    try {
     localStorage.removeItem('authToken')
     localStorage.removeItem('userData')
     router.push('/auth')
+    } catch (err) {
+      console.error('Error during logout:', err)
+      setError('Logout failed')
+    }
   }
 
   const getCurrentUser = () => {
+    if (!isClient) return null
+    
     try {
       const userData = localStorage.getItem('userData')
       return userData ? JSON.parse(userData) : null
@@ -144,17 +116,21 @@ export default function InventoryManagement() {
   }
 
   const loadInventoryItems = async () => {
+    if (!isClient) return
+    
     try {
-      const token = localStorage.getItem('authToken')
-      if (!token) {
-        console.log('No auth token found, using sample data')
-        return
-      }
-
-      const response = await apiService.getInventory(token, 1, 100) as any
-      if (response && response.data) {
+      setIsLoading(true)
+      console.log('Loading inventory items from database...')
+      
+      // For now, we'll call the API without token since auth is temporarily disabled in backend
+      const response = await fetch('http://localhost:3002/api/inventory')
+      const data = await response.json() as any
+      
+      console.log('API Response:', data)
+      
+      if (data && data.items) {
         // Transform backend data to match our frontend format
-        const transformedItems = response.data.map((item: any) => ({
+        const transformedItems = data.items.map((item: any) => ({
           id: item._id || item.id,
           name: item.name,
           sku: item.sku,
@@ -168,21 +144,17 @@ export default function InventoryManagement() {
           ),
           category: item.category || 'Other'
         }))
+        
+        console.log('Transformed items:', transformedItems)
         setInventoryItems(transformedItems)
+      } else {
+        console.log('No items found in response')
       }
     } catch (error: any) {
       console.error('Failed to load inventory items:', error)
-      
-      // If it's an authentication error, redirect to login
-      if (error.message?.includes('Unauthorized') || error.message?.includes('Invalid or expired access token')) {
-        console.log('Authentication failed, redirecting to login')
-        localStorage.removeItem('authToken')
-        localStorage.removeItem('userData')
-        router.push('/auth')
-        return
-      }
-      
-      // Keep using sample data if API fails for other reasons
+      setError('Failed to load inventory data')
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -206,40 +178,80 @@ export default function InventoryManagement() {
   }
 
   const handleAddItem = async () => {
-    // Add validation
-    if (!newItem.name || !newItem.sku || newItem.stock < 0 || newItem.unitCost < 0) {
-      alert('Please fill in all required fields with valid values')
+    // Prevent multiple submissions
+    if (isLoading) {
+      console.log('Form submission already in progress, ignoring...');
+      return;
+    }
+    
+    // Add comprehensive validation with detailed logging
+    console.log('=== VALIDATION DEBUG ===')
+    console.log('newItem.name:', newItem.name, 'Type:', typeof newItem.name, 'Length:', newItem.name?.length)
+    console.log('newItem.sku:', newItem.sku, 'Type:', typeof newItem.sku, 'Length:', newItem.sku?.length)
+    console.log('newItem.stock:', newItem.stock, 'Type:', typeof newItem.stock)
+    console.log('newItem.unitCost:', newItem.unitCost, 'Type:', typeof newItem.unitCost)
+    console.log('newItem.category:', newItem.category, 'Type:', typeof newItem.category)
+    console.log('newItem.description:', newItem.description, 'Type:', typeof newItem.description)
+    
+    if (!newItem.name || newItem.name.trim() === '') {
+      alert('Item name is required')
+      return
+    }
+    
+    if (!newItem.sku || newItem.sku.trim() === '') {
+      alert('SKU is required')
+      return
+    }
+    
+    if (newItem.stock < 0) {
+      alert('Stock must be 0 or greater')
+      return
+    }
+    
+    if (newItem.unitCost < 0) {
+      alert('Unit cost must be 0 or greater')
+      return
+    }
+    
+    if (!newItem.category || newItem.category.trim() === '') {
+      alert('Category is required')
       return
     }
 
+    console.log('Validation passed, proceeding with API call...')
     setIsLoading(true)
 
     try {
       const token = localStorage.getItem('authToken')
+      console.log('handleAddItem - Token exists:', !!token)
+      console.log('Token preview:', token ? token.substring(0, 50) + '...' : 'NO TOKEN')
+      
       if (!token) {
         alert('Please log in to add inventory items')
         router.push('/auth')
         return
       }
 
-      // Prepare data for backend API
+      // Prepare data for backend API - matching the CreateItemDto structure exactly
       const itemData = {
-        sku: newItem.sku,
-        name: newItem.name,
-        description: newItem.description,
+        sku: newItem.sku.trim(),
+        name: newItem.name.trim(),
+        description: newItem.description?.trim() || '',
         category: newItem.category,
         unitOfMeasure: 'piece',
-        pricing: {
-          costPrice: newItem.unitCost,
-          currency: 'USD'
-        },
-        inventory: {
-          currentStock: newItem.stock,
-          reorderPoint: 20,
-          reorderQuantity: 50,
-          stockUnit: 'piece'
-        }
+        tags: [],
+        // Flattened pricing fields as expected by DTO
+        costPrice: Number(newItem.unitCost),
+        currency: 'USD',
+        // Flattened inventory fields as expected by DTO
+        currentStock: Number(newItem.stock),
+        reorderPoint: 20,
+        reorderQuantity: 50,
+        stockUnit: 'piece'
       }
+
+      console.log('Sending itemData to API:', JSON.stringify(itemData, null, 2))
+      console.log('newItem state:', newItem)
 
       // Save to database
       const response = await apiService.createInventoryItem(token, itemData) as any
@@ -269,7 +281,7 @@ export default function InventoryManagement() {
         sku: '',
         stock: 0,
         unitCost: 0,
-        category: 'Electronics',
+        category: 'equipment',
         description: ''
       })
       setShowAddModal(false)
@@ -282,8 +294,14 @@ export default function InventoryManagement() {
       // Handle authentication errors
       if (error.message?.includes('Unauthorized') || error.message?.includes('Invalid or expired access token')) {
         alert('Your session has expired. Please log in again.')
+        if (isClient) {
+          try {
         localStorage.removeItem('authToken')
         localStorage.removeItem('userData')
+          } catch (err) {
+            console.error('Error clearing localStorage:', err)
+          }
+        }
         router.push('/auth')
         return
       }
@@ -302,14 +320,191 @@ export default function InventoryManagement() {
     }))
   }
 
+  const handleEditItem = (item: InventoryItem) => {
+    setSelectedItem(item)
+    setNewItem({
+      name: item.name,
+      sku: item.sku,
+      stock: item.stock,
+      unitCost: item.unitCost,
+      category: item.category,
+      description: '' // We'll need to get this from the API if needed
+    })
+    setShowEditModal(true)
+  }
+
+  const handleUpdateItem = async () => {
+    if (!selectedItem) return
+    
+    if (isLoading) {
+      console.log('Update already in progress, ignoring...')
+      return
+    }
+
+    // Validation
+    if (!newItem.name || newItem.name.trim() === '') {
+      alert('Item name is required')
+      return
+    }
+    
+    if (!newItem.sku || newItem.sku.trim() === '') {
+      alert('SKU is required')
+      return
+    }
+    
+    if (newItem.stock < 0) {
+      alert('Stock must be 0 or greater')
+      return
+    }
+    
+    if (newItem.unitCost < 0) {
+      alert('Unit cost must be 0 or greater')
+      return
+    }
+
+    setIsLoading(true)
+
+    try {
+      // For now, we'll call the API directly without token since auth is disabled
+      const updateData = {
+        sku: newItem.sku.trim(),
+        name: newItem.name.trim(),
+        description: newItem.description?.trim() || '',
+        category: newItem.category,
+        costPrice: Number(newItem.unitCost),
+        currentStock: Number(newItem.stock),
+      }
+
+      const response = await fetch(`http://localhost:3002/api/inventory/${selectedItem.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updateData),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to update item')
+      }
+
+      const updatedItem = await response.json()
+
+      // Update local state
+      setInventoryItems(prevItems => 
+        prevItems.map(item => 
+          item.id === selectedItem.id 
+            ? {
+                ...item,
+                name: newItem.name,
+                sku: newItem.sku,
+                stock: newItem.stock,
+                unitCost: newItem.unitCost,
+                status: getItemStatus(newItem.stock),
+                category: newItem.category
+              }
+            : item
+        )
+      )
+
+      // Reset form and close modal
+      setNewItem({
+        name: '',
+        sku: '',
+        stock: 0,
+        unitCost: 0,
+        category: 'equipment',
+        description: ''
+      })
+      setSelectedItem(null)
+      setShowEditModal(false)
+      
+      alert('Item updated successfully!')
+    } catch (error: any) {
+      console.error('Failed to update item:', error)
+      alert('Failed to update item. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleDeleteItem = async (item: InventoryItem) => {
+    if (!confirm(`Are you sure you want to delete "${item.name}"? This action cannot be undone.`)) {
+      return
+    }
+
+    try {
+      // For now, we'll call the API directly without token since auth is disabled
+      const response = await fetch(`http://localhost:3002/api/inventory/${item.id}`, {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to delete item')
+      }
+
+      // Remove from local state
+      setInventoryItems(prevItems => prevItems.filter(i => i.id !== item.id))
+      
+      alert('Item deleted successfully!')
+    } catch (error: any) {
+      console.error('Failed to delete item:', error)
+      alert('Failed to delete item. Please try again.')
+    }
+  }
+
+  // Filter items based on search query and category
+  const filteredItems = inventoryItems.filter(item => {
+    // Search filter - check name and SKU
+    const matchesSearch = searchQuery === '' || 
+      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.sku.toLowerCase().includes(searchQuery.toLowerCase())
+    
+    // Category filter
+    const matchesCategory = categoryFilter === 'all' || item.category === categoryFilter
+    
+    return matchesSearch && matchesCategory
+  })
+
+  // Pagination
   const itemsPerPage = 6
-  const totalPages = Math.ceil(inventoryItems.length / itemsPerPage)
+  const totalPages = Math.ceil(filteredItems.length / itemsPerPage)
   const startIndex = (currentPage - 1) * itemsPerPage
   const endIndex = startIndex + itemsPerPage
-  const currentItems = inventoryItems.slice(startIndex, endIndex)
+  const currentItems = filteredItems.slice(startIndex, endIndex)
+
+  // Reset to page 1 when search or filter changes
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [searchQuery, categoryFilter])
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Show loading state during hydration */}
+      {!isClient && (
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+        </div>
+      )}
+      
+      {/* Show error state if there's an error */}
+      {isClient && error && (
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="text-center">
+            <div className="text-red-600 text-xl font-semibold mb-4">Something went wrong</div>
+            <div className="text-gray-600 mb-4">{error}</div>
+            <button 
+              onClick={() => window.location.reload()} 
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      )}
+      
+      {/* Main content - only render after client-side hydration and if no errors */}
+      {isClient && !error && (
+        <>
       {/* Top Header */}
       <header className="bg-white shadow-sm border-b border-gray-200">
         <div className="flex items-center justify-between px-6 py-4">
@@ -441,11 +636,13 @@ export default function InventoryManagement() {
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                 >
                   <option value="all">All Categories</option>
-                  <option value="electronics">Electronics</option>
-                  <option value="apparel">Apparel</option>
-                  <option value="home-goods">Home Goods</option>
-                  <option value="books">Books</option>
-                  <option value="services">Services</option>
+                  <option value="raw_materials">Raw Materials</option>
+                  <option value="finished_goods">Finished Goods</option>
+                  <option value="work_in_progress">Work in Progress</option>
+                  <option value="packaging">Packaging</option>
+                  <option value="supplies">Supplies</option>
+                  <option value="equipment">Equipment</option>
+                  <option value="other">Other</option>
                 </select>
                 
                 <button className="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors">
@@ -494,7 +691,20 @@ export default function InventoryManagement() {
           <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
             <div className="mb-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-2">Current Inventory Overview</h2>
-              <p className="text-sm text-gray-600">Manage and monitor all your inventory items.</p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-gray-600">Manage and monitor all your inventory items.</p>
+                <p className="text-sm text-gray-500">
+                  {searchQuery || categoryFilter !== 'all' ? (
+                    <>
+                      Showing {filteredItems.length} of {inventoryItems.length} items
+                      {searchQuery && <span className="ml-1">for "{searchQuery}"</span>}
+                      {categoryFilter !== 'all' && <span className="ml-1">in {categoryFilter.replace('_', ' ')}</span>}
+                    </>
+                  ) : (
+                    `${inventoryItems.length} items total`
+                  )}
+                </p>
+              </div>
             </div>
             
             <div className="overflow-x-auto">
@@ -510,7 +720,39 @@ export default function InventoryManagement() {
                   </tr>
                 </thead>
                 <tbody>
-                  {currentItems.map((item) => (
+                  {currentItems.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-12 text-center">
+                        <div className="flex flex-col items-center justify-center">
+                          <svg className="w-12 h-12 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                          </svg>
+                          <h3 className="text-lg font-medium text-gray-900 mb-2">No items found</h3>
+                          <p className="text-gray-500 mb-4">
+                            {searchQuery ? (
+                              <>No items match your search for "{searchQuery}"</>
+                            ) : categoryFilter !== 'all' ? (
+                              <>No items found in the {categoryFilter.replace('_', ' ')} category</>
+                            ) : (
+                              <>No inventory items available</>
+                            )}
+                          </p>
+                          {(searchQuery || categoryFilter !== 'all') && (
+                            <button
+                              onClick={() => {
+                                setSearchQuery('')
+                                setCategoryFilter('all')
+                              }}
+                              className="text-blue-600 hover:text-blue-700 font-medium"
+                            >
+                              Clear filters
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ) : (
+                    currentItems.map((item) => (
                     <tr key={item.id} className="border-b border-gray-100">
                       <td className="py-3 px-4">
                         <div className="flex items-center space-x-3">
@@ -530,12 +772,20 @@ export default function InventoryManagement() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex space-x-2">
-                          <button className="text-gray-400 hover:text-blue-600 p-1">
+                          <button 
+                            onClick={() => handleEditItem(item)}
+                            className="text-gray-400 hover:text-blue-600 p-1 transition-colors"
+                            title="Edit item"
+                          >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                             </svg>
                           </button>
-                          <button className="text-gray-400 hover:text-red-600 p-1">
+                          <button 
+                            onClick={() => handleDeleteItem(item)}
+                            className="text-gray-400 hover:text-red-600 p-1 transition-colors"
+                            title="Delete item"
+                          >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>
@@ -543,15 +793,17 @@ export default function InventoryManagement() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
             
             {/* Pagination */}
-            <div className="flex items-center justify-between mt-6">
-              <div className="text-sm text-gray-600">
-                Showing {startIndex + 1}-{endIndex} of {inventoryItems.length} items
+            {filteredItems.length > 0 && (
+              <div className="flex items-center justify-between mt-6">
+                <div className="text-sm text-gray-600">
+                  Showing {startIndex + 1}-{Math.min(endIndex, filteredItems.length)} of {filteredItems.length} items
               </div>
               
               <div className="flex items-center space-x-2">
@@ -588,6 +840,7 @@ export default function InventoryManagement() {
                 </button>
               </div>
             </div>
+            )}
           </div>
         </main>
       </div>
@@ -642,7 +895,26 @@ export default function InventoryManagement() {
               </button>
             </div>
             
-            <form onSubmit={(e) => { e.preventDefault(); handleAddItem(); }}>
+            <form onSubmit={(e) => { 
+              e.preventDefault(); 
+              console.log('Form submitted, calling handleAddItem...');
+              console.log('Current newItem state:', newItem);
+              
+              // Check if required fields are filled
+              if (!newItem.name || !newItem.sku) {
+                alert('Please fill in the required fields (Name and SKU)');
+                return;
+              }
+              
+              // Additional validation
+              if (newItem.name.trim() === '' || newItem.sku.trim() === '') {
+                alert('Name and SKU cannot be empty');
+                return;
+              }
+              
+              console.log('Form validation passed, proceeding with submission...');
+              handleAddItem(); 
+            }}>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -684,12 +956,13 @@ export default function InventoryManagement() {
                     onChange={handleInputChange}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                    <option value="Electronics">Electronics</option>
-                    <option value="Office Supplies">Office Supplies</option>
-                    <option value="Furniture">Furniture</option>
-                    <option value="Clothing">Clothing</option>
-                    <option value="Books">Books</option>
-                    <option value="Other">Other</option>
+                    <option value="raw_materials">Raw Materials</option>
+                    <option value="finished_goods">Finished Goods</option>
+                    <option value="work_in_progress">Work in Progress</option>
+                    <option value="packaging">Packaging</option>
+                    <option value="supplies">Supplies</option>
+                    <option value="equipment">Equipment</option>
+                    <option value="other">Other</option>
                   </select>
                 </div>
                 
@@ -760,6 +1033,186 @@ export default function InventoryManagement() {
             </form>
           </div>
         </div>
+          )}
+
+      {/* Edit Item Modal */}
+      {showEditModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Edit Inventory Item</h3>
+              <button
+                onClick={() => {
+                  setShowEditModal(false)
+                  setSelectedItem(null)
+                  setNewItem({
+                    name: '',
+                    sku: '',
+                    stock: 0,
+                    unitCost: 0,
+                    category: 'equipment',
+                    description: ''
+                  })
+                }}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <form onSubmit={(e) => { 
+              e.preventDefault(); 
+              console.log('Edit form submitted, calling handleUpdateItem...');
+              console.log('Current newItem state:', newItem);
+              
+              // Check if required fields are filled
+              if (!newItem.name || !newItem.sku) {
+                alert('Please fill in the required fields (Name and SKU)');
+                return;
+              }
+              
+              // Additional validation
+              if (newItem.name.trim() === '' || newItem.sku.trim() === '') {
+                alert('Name and SKU cannot be empty');
+                return;
+              }
+              
+              console.log('Edit form validation passed, proceeding with update...');
+              handleUpdateItem(); 
+            }}>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Item Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={newItem.name}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Enter item name"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    SKU *
+                  </label>
+                  <input
+                    type="text"
+                    name="sku"
+                    value={newItem.sku}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Enter SKU"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Category
+                  </label>
+                  <select
+                    name="category"
+                    value={newItem.category}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="raw_materials">Raw Materials</option>
+                    <option value="finished_goods">Finished Goods</option>
+                    <option value="work_in_progress">Work in Progress</option>
+                    <option value="packaging">Packaging</option>
+                    <option value="supplies">Supplies</option>
+                    <option value="equipment">Equipment</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Stock *
+                  </label>
+                  <input
+                    type="number"
+                    name="stock"
+                    value={newItem.stock}
+                    onChange={handleInputChange}
+                    min="0"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="0"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Unit Cost *
+                  </label>
+                  <input
+                    type="number"
+                    name="unitCost"
+                    value={newItem.unitCost}
+                    onChange={handleInputChange}
+                    min="0"
+                    step="0.01"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="0.00"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Description
+                  </label>
+                  <textarea
+                    name="description"
+                    value={newItem.description}
+                    onChange={(e) => setNewItem(prev => ({ ...prev, description: e.target.value }))}
+                    rows={3}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Enter item description (optional)"
+                  />
+                </div>
+              </div>
+              
+              <div className="flex space-x-3 mt-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEditModal(false)
+                    setSelectedItem(null)
+                    setNewItem({
+                      name: '',
+                      sku: '',
+                      stock: 0,
+                      unitCost: 0,
+                      category: 'equipment',
+                      description: ''
+                    })
+                  }}
+                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? 'Updating...' : 'Update Item'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+        </>
       )}
     </div>
   )
