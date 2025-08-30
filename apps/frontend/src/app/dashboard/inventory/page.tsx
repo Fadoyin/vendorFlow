@@ -17,7 +17,7 @@ export default function InventoryManagement() {
     description: ''
   })
 
-  const inventoryItems = [
+  const [inventoryItems, setInventoryItems] = useState([
     {
       id: 1,
       name: 'Laptop Pro 15',
@@ -141,7 +141,7 @@ export default function InventoryManagement() {
     }
 
     // Add to inventory (in a real app, this would be an API call)
-    inventoryItems.push(newInventoryItem)
+    setInventoryItems(prevItems => [...prevItems, newInventoryItem])
     
     // Reset form and close modal
     setNewItem({
