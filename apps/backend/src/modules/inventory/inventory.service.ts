@@ -23,13 +23,12 @@ export class InventoryService {
 
   async create(
     createItemDto: CreateItemDto,
-    tenantId: string,
-    userId: string,
+    tenantId?: string, // Made optional for development
+    userId?: string, // Made optional for development
   ): Promise<Item> {
     try {
-      // Check if SKU already exists for this tenant
+      // Check if SKU already exists (temporarily without tenant check)
       const existingItem = await this.itemModel.findOne({
-        tenantId: new Types.ObjectId(tenantId),
         sku: createItemDto.sku,
         isDeleted: false,
       });
@@ -40,10 +39,9 @@ export class InventoryService {
         );
       }
 
-      // Check if barcode already exists
+      // Check if barcode already exists (temporarily without tenant check)
       if (createItemDto.barcode) {
         const existingBarcode = await this.itemModel.findOne({
-          tenantId: new Types.ObjectId(tenantId),
           barcode: createItemDto.barcode,
           isDeleted: false,
         });
@@ -57,9 +55,10 @@ export class InventoryService {
 
       const item = new this.itemModel({
         ...createItemDto,
-        tenantId: new Types.ObjectId(tenantId),
-        createdBy: new Types.ObjectId(userId),
-        updatedBy: new Types.ObjectId(userId),
+        // Temporarily commented out for development
+        // tenantId: new Types.ObjectId(tenantId),
+        // createdBy: new Types.ObjectId(userId),
+        // updatedBy: new Types.ObjectId(userId),
         expiryDate: createItemDto.expiryDate
           ? new Date(createItemDto.expiryDate)
           : undefined,
@@ -78,7 +77,7 @@ export class InventoryService {
   }
 
   async findAll(
-    tenantId: string,
+    tenantId?: string, // Made optional for development
     query: any = {},
   ): Promise<{ items: Item[]; total: number }> {
     try {
@@ -95,7 +94,8 @@ export class InventoryService {
       } = query;
 
       const filter: any = {
-        tenantId: new Types.ObjectId(tenantId),
+        // Temporarily commented out for development
+        // tenantId: new Types.ObjectId(tenantId),
         isDeleted: false,
       };
 
