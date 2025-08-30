@@ -102,7 +102,7 @@ export default function InventoryManagement() {
       ),
       category: 'Electronics'
     }
-  ]
+  ])
 
   const getStatusColor = (status: string) => {
     switch (status) {
