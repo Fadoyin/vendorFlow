@@ -3,7 +3,6 @@ import { MongooseModule } from '@nestjs/mongoose';
 
 // Import all schemas
 import { Tenant, TenantSchema } from '../schemas/tenant.schema';
-import { User, UserSchema } from '../schemas/user.schema';
 import { Vendor, VendorSchema } from '../schemas/vendor.schema';
 import { Item, ItemSchema } from '../schemas/item.schema';
 import {
@@ -16,7 +15,6 @@ import { Forecast, ForecastSchema } from '../schemas/forecast.schema';
   imports: [
     MongooseModule.forFeature([
       { name: Tenant.name, schema: TenantSchema },
-      { name: User.name, schema: UserSchema },
       { name: Vendor.name, schema: VendorSchema },
       { name: Item.name, schema: ItemSchema },
       { name: PurchaseOrder.name, schema: PurchaseOrderSchema },

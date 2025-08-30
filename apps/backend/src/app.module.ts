@@ -79,7 +79,7 @@ import { LoggingModule } from './common/logging/logging.module';
     RedisModule,
     UploadModule,
     EmailModule,
-    CronModule,
+    // CronModule, // Temporarily disabled due to crypto issue
     WebsocketModule,
     LoggingModule,
     AuthModule,

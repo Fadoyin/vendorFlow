@@ -2,28 +2,108 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import apiService from '@/lib/api'
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
+  const router = useRouter()
+  
   const [formData, setFormData] = useState({
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'vendor'
+    firstName: '',
+    lastName: '',
+    companyName: '',
+    role: 'vendor',
+    phone: '',
+    address: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    country: ''
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
     if (isLogin) {
       // Handle login
-      console.log('Login:', { email: formData.email, password: formData.password })
+      setIsLoading(true)
+      try {
+        const response = await apiService.login(formData.email, formData.password) as any
+        console.log('Login successful:', response)
+        
+        // Store authentication state in localStorage
+        localStorage.setItem('authToken', response.access_token)
+        localStorage.setItem('userData', JSON.stringify(response.user))
+        
+        // Redirect to dashboard
+        router.push('/dashboard')
+      } catch (error: any) {
+        console.error('Login failed:', error)
+        alert(error.message || 'Login failed')
+      } finally {
+        setIsLoading(false)
+      }
     } else {
       // Handle signup
       if (formData.password !== formData.confirmPassword) {
         alert('Passwords do not match!')
         return
       }
-      console.log('Signup:', formData)
+      
+      if (!formData.firstName || !formData.lastName || !formData.companyName) {
+        alert('Please fill in all required fields')
+        return
+      }
+
+      setIsLoading(true)
+      try {
+        const signupData = {
+          email: formData.email,
+          password: formData.password,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          companyName: formData.companyName,
+          role: formData.role,
+          phone: formData.phone || undefined,
+          address: formData.address || undefined,
+          city: formData.city || undefined,
+          state: formData.state || undefined,
+          zipCode: formData.zipCode || undefined,
+          country: formData.country || undefined
+        }
+
+        const response = await apiService.register(signupData)
+        console.log('Signup successful:', response)
+        alert('Account created successfully! You can now log in.')
+        
+        // Clear form and switch to login
+        setFormData({
+          email: '',
+          password: '',
+          confirmPassword: '',
+          firstName: '',
+          lastName: '',
+          companyName: '',
+          role: 'vendor',
+          phone: '',
+          address: '',
+          city: '',
+          state: '',
+          zipCode: '',
+          country: ''
+        })
+        setIsLogin(true)
+      } catch (error: any) {
+        console.error('Signup failed:', error)
+        alert(error.message || 'Signup failed')
+      } finally {
+        setIsLoading(false)
+      }
     }
   }
 
@@ -112,9 +192,10 @@ export default function AuthPage() {
                 <div className="mt-6">
                   <button
                     type="submit"
-                    className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                    disabled={isLoading}
+                    className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Login
+                    {isLoading ? 'Signing in...' : 'Login'}
                   </button>
                 </div>
               </div>
@@ -139,9 +220,69 @@ export default function AuthPage() {
               <div>
                 <h3 className="text-lg font-medium text-gray-900 mb-4">Create Your Account</h3>
                 
-                <div>
+                {/* Required Fields */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">
+                      First Name *
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        id="firstName"
+                        name="firstName"
+                        type="text"
+                        autoComplete="given-name"
+                        required
+                        value={formData.firstName}
+                        onChange={handleInputChange}
+                        className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white"
+                        placeholder="John"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">
+                      Last Name *
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        id="lastName"
+                        name="lastName"
+                        type="text"
+                        autoComplete="family-name"
+                        required
+                        value={formData.lastName}
+                        onChange={handleInputChange}
+                        className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white"
+                        placeholder="Doe"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <label htmlFor="companyName" className="block text-sm font-medium text-gray-700">
+                    Company Name *
+                  </label>
+                  <div className="mt-1">
+                    <input
+                      id="companyName"
+                      name="companyName"
+                      type="text"
+                      autoComplete="organization"
+                      required
+                      value={formData.companyName}
+                      onChange={handleInputChange}
+                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white"
+                      placeholder="Your Company Inc."
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4">
                   <label htmlFor="signup-email" className="block text-sm font-medium text-gray-700">
-                    Email
+                    Email *
                   </label>
                   <div className="mt-1">
                     <input
@@ -160,7 +301,7 @@ export default function AuthPage() {
 
                 <div className="mt-4">
                   <label htmlFor="signup-password" className="block text-sm font-medium text-gray-700">
-                    Password
+                    Password *
                   </label>
                   <div className="mt-1">
                     <input
@@ -179,7 +320,7 @@ export default function AuthPage() {
 
                 <div className="mt-4">
                   <label htmlFor="confirm-password" className="block text-sm font-medium text-gray-700">
-                    Confirm Password
+                    Confirm Password *
                   </label>
                   <div className="mt-1">
                     <input
@@ -198,20 +339,9 @@ export default function AuthPage() {
 
                 <div className="mt-4">
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Select Your Role
+                    Select Your Role *
                   </label>
                   <div className="space-y-2">
-                    <label className="flex items-center">
-                      <input
-                        type="radio"
-                        name="role"
-                        value="admin"
-                        checked={formData.role === 'admin'}
-                        onChange={handleInputChange}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                      />
-                      <span className="ml-2 text-sm text-gray-700">Admin</span>
-                    </label>
                     <label className="flex items-center">
                       <input
                         type="radio"
@@ -237,12 +367,124 @@ export default function AuthPage() {
                   </div>
                 </div>
 
+                {/* Optional Fields */}
+                <div className="mt-4">
+                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+                    Phone Number
+                  </label>
+                  <div className="mt-1">
+                    <input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white"
+                      placeholder="+1 (555) 123-4567"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <label htmlFor="address" className="block text-sm font-medium text-gray-700">
+                    Address
+                  </label>
+                  <div className="mt-1">
+                    <input
+                      id="address"
+                      name="address"
+                      type="text"
+                      autoComplete="street-address"
+                      value={formData.address}
+                      onChange={handleInputChange}
+                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white"
+                      placeholder="123 Main Street"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4 mt-4">
+                  <div>
+                    <label htmlFor="city" className="block text-sm font-medium text-gray-700">
+                      City
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        id="city"
+                        name="city"
+                        type="text"
+                        autoComplete="address-level2"
+                        value={formData.city}
+                        onChange={handleInputChange}
+                        className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white"
+                        placeholder="New York"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="state" className="block text-sm font-medium text-gray-700">
+                      State
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        id="state"
+                        name="state"
+                        type="text"
+                        autoComplete="address-level1"
+                        value={formData.state}
+                        onChange={handleInputChange}
+                        className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white"
+                        placeholder="NY"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="zipCode" className="block text-sm font-medium text-gray-700">
+                      ZIP Code
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        id="zipCode"
+                        name="zipCode"
+                        type="text"
+                        autoComplete="postal-code"
+                        value={formData.zipCode}
+                        onChange={handleInputChange}
+                        className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white"
+                        placeholder="10001"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <label htmlFor="country" className="block text-sm font-medium text-gray-700">
+                    Country
+                  </label>
+                  <div className="mt-1">
+                    <input
+                      id="country"
+                      name="country"
+                      type="text"
+                      autoComplete="country-name"
+                      value={formData.country}
+                      onChange={handleInputChange}
+                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white"
+                      placeholder="United States"
+                    />
+                  </div>
+                </div>
+
                 <div className="mt-6">
                   <button
                     type="submit"
-                    className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                    disabled={isLoading}
+                    className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Sign Up
+                    {isLoading ? 'Creating Account...' : 'Sign Up'}
                   </button>
                 </div>
               </div>

@@ -80,7 +80,7 @@ export class Notification extends Document {
     metadata?: Record<string, any>;
   };
 
-  @Prop({ type: [NotificationChannel] })
+  @Prop({ type: [String], enum: Object.values(NotificationChannel) })
   channels: NotificationChannel[];
 
   @Prop()

@@ -4,10 +4,10 @@ services:
   # MongoDB
   mongodb:
     image: mongo:7.0
-    container_name: vendor-mgmt-mongodb
+    container_name: vendor-mgmt-mongodb-new
     restart: unless-stopped
     ports:
-      - "27017:27017"
+      - "27018:27017"
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: password123
@@ -21,10 +21,10 @@ services:
   # Redis
   redis:
     image: redis:7-alpine
-    container_name: vendor-mgmt-redis
+    container_name: vendor-mgmt-redis-new
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "6380:6379"
     volumes:
       - redis_data:/data
     networks:
@@ -35,10 +35,10 @@ services:
     build:
       context: ./apps/backend
       dockerfile: Dockerfile.dev
-    container_name: vendor-mgmt-backend
+    container_name: vendor-mgmt-backend-new
     restart: unless-stopped
     ports:
-      - "3001:3001"
+      - "3002:3001"
     environment:
       NODE_ENV: development
       MONGODB_URI: mongodb://admin:password123@mongodb:27017/vendor_management?authSource=admin
@@ -61,10 +61,10 @@ services:
     build:
       context: ./apps/ml-service
       dockerfile: Dockerfile.dev
-    container_name: vendor-mgmt-ml
+    container_name: vendor-mgmt-ml-new
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "8001:8000"
     environment:
       MONGODB_URI: mongodb://admin:password123@mongodb:27017/vendor_management?authSource=admin
       REDIS_URL: redis://redis:6379
@@ -83,13 +83,13 @@ services:
     build:
       context: ./apps/frontend
       dockerfile: Dockerfile.dev
-    container_name: vendor-mgmt-frontend
+    container_name: vendor-mgmt-frontend-new
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "3003:3000"
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:3001
-      NEXT_PUBLIC_ML_URL: http://localhost:8000
+      NEXT_PUBLIC_API_URL: http://localhost:3002
+      NEXT_PUBLIC_ML_URL: http://localhost:8001
       NEXT_PUBLIC_COGNITO_REGION: us-east-1
       NEXT_PUBLIC_COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID}
       NEXT_PUBLIC_COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}

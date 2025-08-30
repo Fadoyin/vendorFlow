@@ -78,7 +78,7 @@ export class PaymentTransaction extends Document {
   @Prop()
   processedAt?: Date;
 
-  @Prop()
+  @Prop({ type: Object })
   metadata?: Record<string, any>;
 
   @Prop()
@@ -87,7 +87,7 @@ export class PaymentTransaction extends Document {
   @Prop()
   customerName?: string;
 
-  @Prop()
+  @Prop({ type: Object })
   billingAddress?: {
     line1: string;
     line2?: string;
@@ -97,7 +97,7 @@ export class PaymentTransaction extends Document {
     country: string;
   };
 
-  @Prop()
+  @Prop({ type: Object })
   shippingAddress?: {
     line1: string;
     line2?: string;
@@ -125,7 +125,7 @@ export class PaymentTransaction extends Document {
   @Prop()
   setupFutureUsage?: string;
 
-  @Prop()
+  @Prop({ type: Object })
   lastPaymentError?: {
     code: string;
     message: string;
@@ -133,7 +133,7 @@ export class PaymentTransaction extends Document {
     type: string;
   };
 
-  @Prop()
+  @Prop({ type: Object })
   nextAction?: {
     type: string;
     redirectToUrl?: string;
@@ -143,7 +143,7 @@ export class PaymentTransaction extends Document {
   @Prop({ default: true })
   isActive: boolean;
 
-  @Prop()
+  @Prop({ type: [String] })
   tags?: string[];
 }
 

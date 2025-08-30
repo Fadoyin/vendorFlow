@@ -105,7 +105,7 @@ export class AuthService {
       lastName,
       companyName,
       role: role || UserRole.VENDOR,
-      status: UserStatus.PENDING,
+      status: UserStatus.ACTIVE, // Changed from PENDING to ACTIVE for development
       isActive: true,
       emailVerified: false,
       permissions: [],
@@ -134,7 +134,7 @@ export class AuthService {
         companyName: savedUser.companyName,
         status: savedUser.status,
       },
-      message: 'User registered successfully. Please wait for admin approval.',
+      message: 'User registered successfully. You can now log in.',
     };
   }
 
