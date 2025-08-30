@@ -1,13 +1,15 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import apiService from '@/lib/api'
 
 export default function InventoryManagement() {
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
   const [showAddModal, setShowAddModal] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
   const [newItem, setNewItem] = useState({
     name: '',
     sku: '',
@@ -17,6 +19,7 @@ export default function InventoryManagement() {
     description: ''
   })
 
+  // Sample inventory items for now - will be replaced with API data
   const [inventoryItems, setInventoryItems] = useState([
     {
       id: 1,
@@ -104,6 +107,50 @@ export default function InventoryManagement() {
     }
   ])
 
+  // Load inventory items from database on component mount
+  useEffect(() => {
+    loadInventoryItems()
+  }, [])
+
+  const loadInventoryItems = async () => {
+    try {
+      const token = localStorage.getItem('authToken')
+      if (!token) {
+        console.log('No auth token found, using sample data')
+        return
+      }
+
+      const response = await apiService.getInventory(token, 1, 100) as any
+      if (response && response.data) {
+        // Transform backend data to match our frontend format
+        const transformedItems = response.data.map((item: any) => ({
+          id: item._id || item.id,
+          name: item.name,
+          sku: item.sku,
+          stock: item.inventory?.currentStock || item.stock || 0,
+          unitCost: item.pricing?.costPrice || item.unitCost || 0,
+          status: getItemStatus(item.inventory?.currentStock || item.stock || 0),
+          image: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          ),
+          category: item.category || 'Other'
+        }))
+        setInventoryItems(transformedItems)
+      }
+    } catch (error) {
+      console.error('Failed to load inventory items:', error)
+      // Keep using sample data if API fails
+    }
+  }
+
+  const getItemStatus = (stock: number) => {
+    if (stock === 0) return 'Out of Stock'
+    if (stock < 20) return 'Low Stock'
+    return 'In Stock'
+  }
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'In Stock':
@@ -117,45 +164,82 @@ export default function InventoryManagement() {
     }
   }
 
-  const handleAddItem = () => {
+  const handleAddItem = async () => {
     // Add validation
     if (!newItem.name || !newItem.sku || newItem.stock < 0 || newItem.unitCost < 0) {
       alert('Please fill in all required fields with valid values')
       return
     }
 
-    // Create new item with generated ID and status
-    const newInventoryItem = {
-      id: inventoryItems.length + 1,
-      name: newItem.name,
-      sku: newItem.sku,
-      stock: newItem.stock,
-      unitCost: newItem.unitCost,
-      status: newItem.stock > 0 ? (newItem.stock < 20 ? 'Low Stock' : 'In Stock') : 'Out of Stock',
-      image: (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-        </svg>
-      ),
-      category: newItem.category
-    }
+    setIsLoading(true)
 
-    // Add to inventory (in a real app, this would be an API call)
-    setInventoryItems(prevItems => [...prevItems, newInventoryItem])
-    
-    // Reset form and close modal
-    setNewItem({
-      name: '',
-      sku: '',
-      stock: 0,
-      unitCost: 0,
-      category: 'Electronics',
-      description: ''
-    })
-    setShowAddModal(false)
-    
-    // Show success message
-    alert('Item added successfully!')
+    try {
+      const token = localStorage.getItem('authToken')
+      if (!token) {
+        alert('Please log in to add inventory items')
+        return
+      }
+
+      // Prepare data for backend API
+      const itemData = {
+        sku: newItem.sku,
+        name: newItem.name,
+        description: newItem.description,
+        category: newItem.category,
+        unitOfMeasure: 'piece',
+        pricing: {
+          costPrice: newItem.unitCost,
+          currency: 'USD'
+        },
+        inventory: {
+          currentStock: newItem.stock,
+          reorderPoint: 20,
+          reorderQuantity: 50,
+          stockUnit: 'piece'
+        }
+      }
+
+      // Save to database
+      const response = await apiService.createInventoryItem(token, itemData) as any
+      
+      // Create new item for frontend display
+      const newInventoryItem = {
+        id: response._id || response.id || inventoryItems.length + 1,
+        name: newItem.name,
+        sku: newItem.sku,
+        stock: newItem.stock,
+        unitCost: newItem.unitCost,
+        status: getItemStatus(newItem.stock),
+        image: (
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        ),
+        category: newItem.category
+      }
+
+      // Add to local state
+      setInventoryItems(prevItems => [...prevItems, newInventoryItem])
+      
+      // Reset form and close modal
+      setNewItem({
+        name: '',
+        sku: '',
+        stock: 0,
+        unitCost: 0,
+        category: 'Electronics',
+        description: ''
+      })
+      setShowAddModal(false)
+      
+      // Show success message
+      alert('Item added successfully and saved to database!')
+    } catch (error) {
+      console.error('Failed to add item:', error)
+      alert('Failed to add item. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -599,9 +683,10 @@ export default function InventoryManagement() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                  disabled={isLoading}
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Add Item
+                  {isLoading ? 'Adding...' : 'Add Item'}
                 </button>
               </div>
             </form>
