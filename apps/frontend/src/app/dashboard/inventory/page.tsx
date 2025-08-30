@@ -477,6 +477,59 @@ export default function InventoryManagement() {
     setCurrentPage(1)
   }, [searchQuery, categoryFilter])
 
+  const handleExportData = () => {
+    try {
+      // Use filtered items for export (respects current search/filter)
+      const dataToExport = filteredItems.length > 0 ? filteredItems : inventoryItems
+
+      // Create CSV headers
+      const headers = ['Item Name', 'SKU', 'Category', 'Stock', 'Unit Cost', 'Total Value', 'Status']
+      
+      // Create CSV rows
+      const csvRows = [
+        headers.join(','), // Header row
+        ...dataToExport.map(item => [
+          `"${item.name}"`, // Wrap in quotes to handle commas in names
+          `"${item.sku}"`,
+          `"${item.category}"`,
+          item.stock,
+          item.unitCost.toFixed(2),
+          (item.stock * item.unitCost).toFixed(2),
+          `"${item.status}"`
+        ].join(','))
+      ]
+
+      // Create CSV content
+      const csvContent = csvRows.join('\n')
+      
+      // Create and download file
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+      const link = document.createElement('a')
+      
+      if (link.download !== undefined) {
+        const url = URL.createObjectURL(blob)
+        link.setAttribute('href', url)
+        
+        // Generate filename with current date
+        const currentDate = new Date().toISOString().split('T')[0]
+        const searchSuffix = searchQuery ? `_filtered_${searchQuery}` : ''
+        const categorySuffix = categoryFilter !== 'all' ? `_${categoryFilter}` : ''
+        link.setAttribute('download', `inventory_data_${currentDate}${searchSuffix}${categorySuffix}.csv`)
+        
+        link.style.visibility = 'hidden'
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        
+        // Show success message
+        alert(`Successfully exported ${dataToExport.length} inventory items to CSV!`)
+      }
+    } catch (error) {
+      console.error('Export failed:', error)
+      alert('Failed to export data. Please try again.')
+    }
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Show loading state during hydration */}
@@ -654,7 +707,11 @@ export default function InventoryManagement() {
                   <span>Add New Item</span>
                 </button>
                 
-                <button className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2">
+                <button 
+                  onClick={handleExportData}
+                  className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2"
+                  title="Export inventory data to CSV"
+                >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
