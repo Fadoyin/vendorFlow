@@ -1,0 +1,43 @@
+{
+  "paymentTerms": "net_30",
+  "creditLimit": 0,
+  "currentBalance": 0,
+  "certifications": [],
+  "capabilities": [],
+  "performance": {
+    "onTimeDeliveryRate": 0,
+    "qualityScore": 0,
+    "costCompetitiveness": 0,
+    "communicationScore": 0,
+    "overallScore": 0,
+    "totalOrders": 0,
+    "totalSpend": 0,
+    "_id": "68b3c8e0a6e3badf49a9a9cf"
+  },
+  "items": [],
+  "purchaseOrders": [],
+  "tags": [],
+  "_id": "68b3729cfb1e74308889b03e",
+  "name": "Tech Solutions Inc",
+  "vendorCode": "TS002",
+  "companyName": "Tech Solutions Inc",
+  "email": "info@techsolutions.com",
+  "phone": "555-0002",
+  "status": "active",
+  "isActive": true,
+  "createdAt": "2025-08-30T21:52:28.684Z",
+  "updatedAt": "2025-08-30T21:52:28.684Z",
+  "isDeleted": false,
+  "address": {
+    "street": "123 Business St",
+    "city": "Business City",
+    "state": "BC",
+    "zipCode": "12345",
+    "country": "USA",
+    "_id": "68b3c8e0a6e3badf49a9a9d0"
+  },
+  "contacts": [],
+  "documents": [],
+  "fullAddress": "123 Business St, Business City, BC 12345, USA",
+  "id": "68b3729cfb1e74308889b03e"
+}

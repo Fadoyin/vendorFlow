@@ -86,8 +86,8 @@ export class VendorsController {
     @Query() query: any,
     @Request() req: any,
   ): Promise<{ vendors: Vendor[]; total: number }> {
-    // Temporarily use a dummy tenantId for debugging
-    const tenantId = req.tenantId || '66b5f5e1c45e123456789012'; // Use the same one from our seed data
+    // Temporarily disable tenant filtering for debugging
+    const tenantId = '66b5f5e1c45e123456789012'; // Use the special value that disables filtering
     return this.vendorsService.findAll(tenantId, query);
   }
 

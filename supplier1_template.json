@@ -1,0 +1,22 @@
+{
+  "documents": [],
+  "vendors": [],
+  "inventory": [],
+  "orders": [],
+  "certifications": [],
+  "_id": "68b3729cfb1e74308889b03f",
+  "supplierName": "Global Supply Chain Ltd",
+  "supplierCode": "GSC001",
+  "category": "equipment",
+  "email": "alice@globalsupply.com",
+  "phone": "555-1001",
+  "address": "100 Supply Chain Ave",
+  "city": "Commerce City",
+  "state": "CO",
+  "zipCode": "80022",
+  "country": "USA",
+  "status": "active",
+  "isActive": true,
+  "createdAt": "2025-08-30T21:52:28.773Z",
+  "updatedAt": "2025-08-30T21:52:28.773Z"
+}

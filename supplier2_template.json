@@ -1,0 +1,22 @@
+{
+  "documents": [],
+  "vendors": [],
+  "inventory": [],
+  "orders": [],
+  "certifications": [],
+  "_id": "68b3729cfb1e74308889b040",
+  "supplierName": "Tech Components Inc",
+  "supplierCode": "TCI002",
+  "category": "equipment",
+  "email": "david@techcomponents.com",
+  "phone": "555-1002",
+  "address": "250 Tech Park Dr",
+  "city": "Silicon Valley",
+  "state": "CA",
+  "zipCode": "94043",
+  "country": "USA",
+  "status": "active",
+  "isActive": true,
+  "createdAt": "2025-08-30T21:52:28.773Z",
+  "updatedAt": "2025-08-30T21:52:28.773Z"
+}

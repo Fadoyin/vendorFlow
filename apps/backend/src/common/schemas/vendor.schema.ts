@@ -207,7 +207,17 @@ VendorSchema.index({ 'performance.lastOrderDate': -1 });
 // Virtual for full address
 VendorSchema.virtual('fullAddress').get(function () {
   const addr = this.address;
-  return `${addr.street}, ${addr.city}, ${addr.state} ${addr.zipCode}, ${addr.country}`;
+  if (!addr) return '';
+  
+  const parts = [];
+  if (addr.street) parts.push(addr.street);
+  if (addr.city) parts.push(addr.city);
+  if (addr.state && addr.zipCode) parts.push(`${addr.state} ${addr.zipCode}`);
+  else if (addr.state) parts.push(addr.state);
+  else if (addr.zipCode) parts.push(addr.zipCode);
+  if (addr.country) parts.push(addr.country);
+  
+  return parts.join(', ');
 });
 
 // Ensure virtual fields are serialized

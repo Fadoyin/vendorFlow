@@ -181,10 +181,6 @@ export class OrdersService {
 
       const order = await this.orderModel
         .findById(id)
-        .populate('vendorId', 'companyName vendorCode')
-        .populate('supplierId', 'supplierName supplierCode')
-        .populate('createdBy', 'firstName lastName email')
-        .populate('approvedBy', 'firstName lastName email')
         .exec();
 
       if (!order) {

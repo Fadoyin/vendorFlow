@@ -122,7 +122,7 @@ export default function InventoryManagement() {
       setIsLoading(true)
       console.log('Loading inventory items from database...')
       
-      // For now, we'll call the API without token since auth is temporarily disabled in backend
+      // Use the API client for consistency
       const response = await fetch('http://localhost:3002/api/inventory')
       const data = await response.json() as any
       

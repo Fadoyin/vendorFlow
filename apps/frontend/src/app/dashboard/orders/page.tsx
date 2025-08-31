@@ -34,6 +34,9 @@ export default function OrderManagement() {
     deliveryDate: '',
     notes: ''
   })
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
+  const [showDetailModal, setShowDetailModal] = useState(false)
+  const [showManageModal, setShowManageModal] = useState(false)
 
   // Check authentication and load data
   useEffect(() => {
@@ -109,6 +112,47 @@ export default function OrderManagement() {
     } catch (error) {
       console.error('Error loading inventory:', error)
     }
+  }
+
+  const handleViewDetail = async (order: Order) => {
+    try {
+      const response = await ordersApi.getById(order._id)
+      if (response.data) {
+        setSelectedOrder(response.data)
+        setShowDetailModal(true)
+      }
+    } catch (error) {
+      console.error('Error loading order details:', error)
+    }
+  }
+
+  const handleManageOrder = (order: Order) => {
+    setSelectedOrder(order)
+    setShowManageModal(true)
+  }
+
+  const handleStatusUpdate = async (orderId: string, newStatus: string, notes?: string) => {
+    try {
+      await ordersApi.updateStatus(orderId, newStatus, notes)
+      // Reload orders to reflect changes
+      loadOrders()
+      setShowManageModal(false)
+    } catch (error) {
+      console.error('Error updating order status:', error)
+    }
+  }
+
+  const handleApplyFilters = () => {
+    // Reset to first page when applying filters
+    setCurrentPage(1)
+  }
+
+  const handleClearFilters = () => {
+    setOrderIdFilter('')
+    setStatusFilter('')
+    setVendorFilter('')
+    setDateRangeFilter('')
+    setCurrentPage(1)
   }
 
   const getStatusColor = (status: string) => {
@@ -271,11 +315,48 @@ export default function OrderManagement() {
     return statusOrder.slice(0, currentIndex + 1)
   }
 
+  // Filter orders based on filter criteria
+  const filteredOrders = orders.filter(order => {
+    const matchesOrderId = orderIdFilter === '' || 
+      order.orderId?.toLowerCase().includes(orderIdFilter.toLowerCase())
+    
+    const matchesStatus = statusFilter === '' || 
+      order.status?.toLowerCase() === statusFilter.toLowerCase()
+    
+    const matchesVendor = vendorFilter === '' || 
+      (order.vendorId && order.vendorId.toString().toLowerCase().includes(vendorFilter.toLowerCase()))
+    
+    // For date filtering, convert order date to match the filter
+    const matchesDate = dateRangeFilter === '' || 
+      (order.orderDate && new Date(order.orderDate).toLocaleDateString().includes(dateRangeFilter))
+    
+    return matchesOrderId && matchesStatus && matchesVendor && matchesDate
+  })
+
+  // Calculate order statistics
+  const totalOrders = orders.length
+  const pendingConfirmationOrders = orders.filter(order => 
+    order.status?.toLowerCase() === 'placed' || order.status?.toLowerCase() === 'pending'
+  ).length
+  const inTransitOrders = orders.filter(order => 
+    order.status?.toLowerCase() === 'shipped' || order.status?.toLowerCase() === 'in_transit'
+  ).length
+  
+  // Calculate delivered today (orders delivered in the last 24 hours)
+  const today = new Date()
+  const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
+  const deliveredTodayOrders = orders.filter(order => {
+    if (order.status?.toLowerCase() !== 'delivered') return false
+    if (!order.orderDate) return false
+    const orderDate = new Date(order.orderDate)
+    return orderDate >= yesterday && orderDate <= today
+  }).length
+
   const itemsPerPage = 8
-  const totalPages = Math.ceil(orders.length / itemsPerPage)
+  const totalPages = Math.ceil(filteredOrders.length / itemsPerPage)
   const startIndex = (currentPage - 1) * itemsPerPage
   const endIndex = startIndex + itemsPerPage
-  const currentOrders = orders.slice(startIndex, endIndex)
+  const currentOrders = filteredOrders.slice(startIndex, endIndex)
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -413,8 +494,8 @@ export default function OrderManagement() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Total Orders</p>
-                  <p className="text-3xl font-bold text-gray-900">128</p>
-                  <p className="text-sm text-green-600">+20.1% from last month</p>
+                  <p className="text-3xl font-bold text-gray-900">{totalOrders}</p>
+                  <p className="text-sm text-gray-600">All orders in the system</p>
                 </div>
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
                   <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -428,7 +509,7 @@ export default function OrderManagement() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Pending Confirmation</p>
-                  <p className="text-3xl font-bold text-gray-900">1</p>
+                  <p className="text-3xl font-bold text-gray-900">{pendingConfirmationOrders}</p>
                   <p className="text-sm text-gray-600">Awaiting vendor confirmation</p>
                 </div>
                 <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
@@ -443,7 +524,7 @@ export default function OrderManagement() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">In Transit</p>
-                  <p className="text-3xl font-bold text-gray-900">1</p>
+                  <p className="text-3xl font-bold text-gray-900">{inTransitOrders}</p>
                   <p className="text-sm text-gray-600">Currently on the way to destination</p>
                 </div>
                 <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -458,7 +539,7 @@ export default function OrderManagement() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-gray-600">Delivered Today</p>
-                  <p className="text-3xl font-bold text-gray-900">1</p>
+                  <p className="text-3xl font-bold text-gray-900">{deliveredTodayOrders}</p>
                   <p className="text-sm text-gray-600">Successfully completed orders</p>
                 </div>
                 <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -525,13 +606,19 @@ export default function OrderManagement() {
             </div>
             
             <div className="flex space-x-3">
-              <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+              <button 
+                onClick={handleApplyFilters}
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
+              >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
                 <span>Apply Filters</span>
               </button>
-              <button className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2">
+              <button 
+                onClick={handleClearFilters}
+                className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2"
+              >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
@@ -610,11 +697,17 @@ export default function OrderManagement() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex space-x-2">
-                          <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                          <button 
+                            onClick={() => handleViewDetail(order)}
+                            className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                          >
                             View Detail
                           </button>
                           {order.status !== 'cancelled' && (
-                            <button className="text-gray-600 hover:text-gray-800 text-sm font-medium">
+                            <button 
+                              onClick={() => handleManageOrder(order)}
+                              className="text-gray-600 hover:text-gray-800 text-sm font-medium"
+                            >
                               Manage
                             </button>
                           )}
@@ -629,7 +722,10 @@ export default function OrderManagement() {
             {/* Pagination */}
             <div className="flex items-center justify-between mt-6">
               <div className="text-sm text-gray-600">
-                Showing {startIndex + 1}-{endIndex} of {orders.length} orders
+                Showing {startIndex + 1}-{Math.min(endIndex, filteredOrders.length)} of {filteredOrders.length} orders
+                {filteredOrders.length !== orders.length && (
+                  <span className="text-gray-500"> (filtered from {orders.length} total)</span>
+                )}
               </div>
               
               <div className="flex items-center space-x-2">
@@ -905,6 +1001,121 @@ export default function OrderManagement() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Order Detail Modal */}
+      {showDetailModal && selectedOrder && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold">Order Details</h3>
+                <button
+                  onClick={() => setShowDetailModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  ✕
+                </button>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">Order ID</label>
+                    <p className="text-sm text-gray-900">{selectedOrder.orderId}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">Status</label>
+                    <p className="text-sm text-gray-900">
+                      <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedOrder.status)}`}>
+                        {selectedOrder.status}
+                      </span>
+                    </p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">Order Date</label>
+                    <p className="text-sm text-gray-900">{new Date(selectedOrder.orderDate).toLocaleDateString()}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">Total Amount</label>
+                    <p className="text-sm text-gray-900">${selectedOrder.totalAmount}</p>
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="text-sm font-medium text-gray-700">Items</label>
+                  <div className="mt-2 space-y-2">
+                    {selectedOrder.items?.map((item, index) => (
+                      <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                        <div>
+                          <p className="text-sm font-medium">{item.stockName || item.itemName}</p>
+                          <p className="text-xs text-gray-500">SKU: {item.sku}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm">Qty: {item.quantity}</p>
+                          <p className="text-sm font-medium">${item.totalPrice}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                
+                {selectedOrder.notes && (
+                  <div>
+                    <label className="text-sm font-medium text-gray-700">Notes</label>
+                    <p className="text-sm text-gray-900 mt-1">{selectedOrder.notes}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Order Management Modal */}
+      {showManageModal && selectedOrder && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg max-w-md w-full">
+            <div className="p-6">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold">Manage Order</h3>
+                <button
+                  onClick={() => setShowManageModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  ✕
+                </button>
+              </div>
+              
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm text-gray-700">Order ID: <span className="font-medium">{selectedOrder.orderId}</span></p>
+                  <p className="text-sm text-gray-700">Current Status: <span className="font-medium">{selectedOrder.status}</span></p>
+                </div>
+                
+                <div>
+                  <label className="text-sm font-medium text-gray-700">Update Status</label>
+                  <div className="mt-2 space-y-2">
+                    {['placed', 'confirmed', 'shipped', 'delivered', 'cancelled'].map((status) => (
+                      <button
+                        key={status}
+                        onClick={() => handleStatusUpdate(selectedOrder._id, status)}
+                        className={`w-full text-left px-3 py-2 rounded border ${
+                          selectedOrder.status === status
+                            ? 'bg-blue-50 border-blue-200 text-blue-700'
+                            : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                        }`}
+                        disabled={selectedOrder.status === status}
+                      >
+                        {status.charAt(0).toUpperCase() + status.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
