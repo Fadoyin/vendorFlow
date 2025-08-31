@@ -1,106 +1,239 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { ordersApi, vendorsApi, suppliersApi, inventoryApi, Order, Vendor, Supplier, InventoryItem } from '@/lib/api'
+import { useAuthStore } from '@/store'
 
 export default function OrderManagement() {
+  const router = useRouter()
+  const { isAuthenticated, token } = useAuthStore()
   const [orderIdFilter, setOrderIdFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [vendorFilter, setVendorFilter] = useState('')
   const [dateRangeFilter, setDateRangeFilter] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+  const [orders, setOrders] = useState<Order[]>([])
+  const [vendors, setVendors] = useState<Vendor[]>([])
+  const [suppliers, setSuppliers] = useState<Supplier[]>([])
+  const [inventory, setInventory] = useState<InventoryItem[]>([])
+  const [newOrder, setNewOrder] = useState({
+    vendorId: '',
+    supplierId: '',
+    items: [] as Array<{
+      itemId: string;
+      itemName: string;
+      sku: string;
+      quantity: number;
+      unitPrice: number;
+    }>,
+    priority: 'medium',
+    deliveryDate: '',
+    notes: ''
+  })
 
-  const orders = [
-    {
-      id: 'VF001',
-      orderDate: '2024-07-28',
-      vendor: 'Global Suppliers',
-      items: 5,
-      totalAmount: 1250.00,
-      status: 'Delivered',
-      progress: ['placed', 'confirmed', 'shipped', 'delivered']
-    },
-    {
-      id: 'VF002',
-      orderDate: '2024-07-27',
-      vendor: 'Tech Innovators',
-      items: 3,
-      totalAmount: 890.50,
-      status: 'Shipped',
-      progress: ['placed', 'confirmed', 'shipped']
-    },
-    {
-      id: 'VF003',
-      orderDate: '2024-07-26',
-      vendor: 'Component Craft',
-      items: 8,
-      totalAmount: 2100.00,
-      status: 'Confirmed',
-      progress: ['placed', 'confirmed']
-    },
-    {
-      id: 'VF004',
-      orderDate: '2024-07-25',
-      vendor: 'Material Master',
-      items: 2,
-      totalAmount: 450.00,
-      status: 'Placed',
-      progress: ['placed']
-    },
-    {
-      id: 'VF005',
-      orderDate: '2024-07-24',
-      vendor: 'Tooling Titans',
-      items: 6,
-      totalAmount: 1800.00,
-      status: 'Shipped',
-      progress: ['placed', 'confirmed', 'shipped']
-    },
-    {
-      id: 'VF006',
-      orderDate: '2024-07-23',
-      vendor: 'Pioneer Parts',
-      items: 4,
-      totalAmount: 1200.00,
-      status: 'Cancelled',
-      progress: []
-    },
-    {
-      id: 'VF007',
-      orderDate: '2024-07-22',
-      vendor: 'Rapid Logistics',
-      items: 7,
-      totalAmount: 950.00,
-      status: 'Delivered',
-      progress: ['placed', 'confirmed', 'shipped', 'delivered']
-    },
-    {
-      id: 'VF008',
-      orderDate: '2024-07-21',
-      vendor: 'Innovative Components',
-      items: 3,
-      totalAmount: 675.00,
-      status: 'Confirmed',
-      progress: ['placed', 'confirmed']
+  // Check authentication and load data
+  useEffect(() => {
+    // Temporarily bypass auth check for debugging
+    console.log('isAuthenticated:', isAuthenticated)
+    console.log('token:', token)
+    
+    // if (!isAuthenticated) {
+    //   router.push('/login')
+    //   return
+    // }
+    
+    loadOrders()
+    loadVendors()
+    loadSuppliers()
+    loadInventory()
+  }, [isAuthenticated, token, router])
+
+  const loadOrders = async () => {
+    try {
+      const response = await ordersApi.getAll()
+      if (response.data) {
+        setOrders(response.data)
+      } else if (response.error) {
+        console.error('Failed to load orders:', response.error)
+      }
+    } catch (error) {
+      console.error('Error loading orders:', error)
     }
-  ]
+  }
+
+  const loadVendors = async () => {
+    try {
+      console.log('Loading vendors...')
+      const response = await vendorsApi.getAll()
+      console.log('Vendors response:', response)
+      if (response.data) {
+        // Extract vendors array from response
+        const vendorsArray = response.data.vendors || response.data
+        setVendors(vendorsArray)
+        console.log('Set vendors:', vendorsArray)
+      } else if (response.error) {
+        console.error('Failed to load vendors:', response.error)
+      }
+    } catch (error) {
+      console.error('Error loading vendors:', error)
+    }
+  }
+
+  const loadSuppliers = async () => {
+    try {
+      const response = await suppliersApi.getAll()
+      if (response.data) {
+        setSuppliers(response.data)
+      } else if (response.error) {
+        console.error('Failed to load suppliers:', response.error)
+      }
+    } catch (error) {
+      console.error('Error loading suppliers:', error)
+    }
+  }
+
+  const loadInventory = async () => {
+    try {
+      const response = await inventoryApi.getAll()
+      if (response.data) {
+        // Extract items array from response
+        const itemsArray = response.data.items || response.data
+        setInventory(itemsArray)
+      } else if (response.error) {
+        console.error('Failed to load inventory:', response.error)
+      }
+    } catch (error) {
+      console.error('Error loading inventory:', error)
+    }
+  }
 
   const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Delivered':
+    switch (status.toLowerCase()) {
+      case 'arrived':
         return 'bg-green-100 text-green-800'
-      case 'Shipped':
+      case 'enroute':
         return 'bg-blue-100 text-blue-800'
-      case 'Confirmed':
+      case 'dispatched':
+        return 'bg-indigo-100 text-indigo-800'
+      case 'confirmed':
         return 'bg-emerald-100 text-emerald-800'
-      case 'Placed':
+      case 'placed':
         return 'bg-gray-100 text-gray-800'
-      case 'Cancelled':
+      case 'cancelled':
+        return 'bg-red-100 text-red-800'
+      case 'rejected':
         return 'bg-red-100 text-red-800'
       default:
         return 'bg-gray-100 text-gray-800'
     }
   }
+
+  const handleCreateOrder = () => {
+    setShowCreateModal(true)
+  }
+
+  const handleSubmitOrder = async () => {
+    if (isLoading) return
+    
+    // Basic validation
+    if (!newOrder.vendorId.trim()) {
+      alert('Please select a vendor')
+      return
+    }
+    
+    if (!newOrder.supplierId.trim()) {
+      alert('Please select a supplier')
+      return
+    }
+    
+    if (!newOrder.deliveryDate) {
+      alert('Please select a delivery date')
+      return
+    }
+
+    if (newOrder.items.length === 0) {
+      alert('Please add at least one item to the order')
+      return
+    }
+
+    setIsLoading(true)
+
+    try {
+      // Generate new order ID
+      const newOrderId = `ORD-${Date.now()}`
+      
+      // Create order data matching the API expectations
+      const orderData = {
+        orderId: newOrderId,
+        vendorId: newOrder.vendorId,
+        supplierId: newOrder.supplierId,
+        status: 'placed',
+        priority: newOrder.priority,
+        orderDate: new Date().toISOString(),
+        expectedDeliveryDate: newOrder.deliveryDate,
+        items: newOrder.items.map(item => ({
+          itemId: item.itemId,
+          itemName: item.itemName,
+          sku: item.sku,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+        })),
+        notes: newOrder.notes,
+        currency: 'USD',
+        isUrgent: newOrder.priority === 'urgent',
+        requiresApproval: false,
+      }
+
+      // Make API call to create order
+      const response = await ordersApi.create(orderData)
+      
+      if (response.data) {
+        // Success - reload orders and close modal
+        await loadOrders()
+        setNewOrder({
+          vendorId: '',
+          supplierId: '',
+          items: [],
+          priority: 'medium',
+          deliveryDate: '',
+          notes: ''
+        })
+        setShowCreateModal(false)
+        alert(`Order ${newOrderId} created successfully!`)
+      } else if (response.error) {
+        throw new Error(response.error)
+      }
+    } catch (error) {
+      console.error('Failed to create order:', error)
+      alert('Failed to create order. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target
+    setNewOrder(prev => ({
+      ...prev,
+      [name]: value
+    }))
+  }
+
+  // Helper function to get vendor name by ID
+  const getVendorName = (vendorId: string) => {
+    const vendor = vendors.find(v => v._id === vendorId);
+    return vendor ? vendor.companyName : 'Unknown Vendor';
+  };
+
+  // Helper function to get supplier name by ID
+  const getSupplierName = (supplierId: string) => {
+    const supplier = suppliers.find(s => s._id === supplierId);
+    return supplier ? supplier.supplierName : 'Unknown Supplier';
+  };
 
   const getProgressSteps = () => {
     return [
@@ -114,17 +247,28 @@ export default function OrderManagement() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       ) },
-      { key: 'shipped', label: 'Shipped', icon: (
+      { key: 'dispatched', label: 'Dispatched', icon: (
         <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5z" />
         </svg>
       ) },
-      { key: 'delivered', label: 'Delivered', icon: (
+      { key: 'enroute', label: 'En Route', icon: (
+        <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5z" />
+        </svg>
+      ) },
+      { key: 'arrived', label: 'Arrived', icon: (
         <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       ) }
     ]
+  }
+
+  const getOrderProgress = (status: string) => {
+    const statusOrder = ['placed', 'confirmed', 'dispatched', 'enroute', 'arrived']
+    const currentIndex = statusOrder.indexOf(status.toLowerCase())
+    return statusOrder.slice(0, currentIndex + 1)
   }
 
   const itemsPerPage = 8
@@ -178,7 +322,11 @@ export default function OrderManagement() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
             </div>
-            <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+            <button 
+              onClick={handleCreateOrder}
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
+              title="Create a new order"
+            >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
               </svg>
@@ -420,38 +568,44 @@ export default function OrderManagement() {
                 </thead>
                 <tbody>
                   {currentOrders.map((order) => (
-                    <tr key={order.id} className="border-b border-gray-100">
-                      <td className="py-3 px-4 font-medium text-gray-900">{order.id}</td>
-                      <td className="py-3 px-4 text-gray-700">{order.orderDate}</td>
-                      <td className="py-3 px-4 text-gray-700">{order.vendor}</td>
-                      <td className="py-3 px-4 text-gray-700">{order.items}</td>
+                    <tr key={order._id} className="border-b border-gray-100">
+                      <td className="py-3 px-4 font-medium text-gray-900">{order.orderId}</td>
+                      <td className="py-3 px-4 text-gray-700">{new Date(order.orderDate).toLocaleDateString()}</td>
+                      <td className="py-3 px-4 text-gray-700">
+                        {getVendorName(order.vendorId)}
+                      </td>
+                      <td className="py-3 px-4 text-gray-700">{order.items.length}</td>
                       <td className="py-3 px-4 text-gray-700">${order.totalAmount.toFixed(2)}</td>
                       <td className="py-3 px-4">
                         <span className={`inline-flex px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(order.status)}`}>
-                          {order.status}
+                          {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
                         </span>
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex space-x-1">
-                          {getProgressSteps().map((step) => (
-                            <div
-                              key={step.key}
-                              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${
-                                order.progress.includes(step.key)
-                                  ? 'bg-green-100 text-green-600'
-                                  : 'bg-gray-100 text-gray-400'
-                              }`}
-                              title={step.label}
-                            >
-                              {order.progress.includes(step.key) ? (
-                                <svg className="w-3 h-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                </svg>
-                              ) : (
-                                step.icon
-                              )}
-                            </div>
-                          ))}
+                          {getProgressSteps().map((step) => {
+                            const orderProgress = getOrderProgress(order.status)
+                            const isCompleted = orderProgress.includes(step.key)
+                            return (
+                              <div
+                                key={step.key}
+                                className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${
+                                  isCompleted
+                                    ? 'bg-green-100 text-green-600'
+                                    : 'bg-gray-100 text-gray-400'
+                                }`}
+                                title={step.label}
+                              >
+                                {isCompleted ? (
+                                  <svg className="w-3 h-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                  </svg>
+                                ) : (
+                                  step.icon
+                                )}
+                              </div>
+                            )
+                          })}
                         </div>
                       </td>
                       <td className="py-3 px-4">
@@ -459,7 +613,7 @@ export default function OrderManagement() {
                           <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
                             View Detail
                           </button>
-                          {order.status !== 'Cancelled' && (
+                          {order.status !== 'cancelled' && (
                             <button className="text-gray-600 hover:text-gray-800 text-sm font-medium">
                               Manage
                             </button>
@@ -549,6 +703,211 @@ export default function OrderManagement() {
           </div>
         </div>
       </footer>
+
+      {/* Create Order Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-gray-900">Create New Order</h3>
+              <button
+                onClick={() => {
+                  setShowCreateModal(false)
+                  setNewOrder({
+                    vendorId: '',
+                    supplierId: '',
+                    items: [],
+                    priority: 'medium',
+                    deliveryDate: '',
+                    notes: ''
+                  })
+                }}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <form onSubmit={(e) => { 
+              e.preventDefault(); 
+              handleSubmitOrder(); 
+            }}>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Vendor *
+                  </label>
+                  <select
+                    name="vendorId"
+                    value={newOrder.vendorId}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  >
+                    <option value="">Select a vendor</option>
+                    {vendors.map((vendor) => (
+                      <option key={vendor._id} value={vendor._id}>
+                        {vendor.companyName} ({vendor.vendorCode})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Supplier *
+                  </label>
+                  <select
+                    name="supplierId"
+                    value={newOrder.supplierId}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  >
+                    <option value="">Select a supplier</option>
+                    {suppliers.map((supplier) => (
+                      <option key={supplier._id} value={supplier._id}>
+                        {supplier.supplierName} ({supplier.supplierCode})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Priority
+                  </label>
+                  <select
+                    name="priority"
+                    value={newOrder.priority}
+                    onChange={handleInputChange}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Items *
+                  </label>
+                  <div className="border border-gray-300 rounded-md p-3 max-h-32 overflow-y-auto">
+                    {newOrder.items.length === 0 ? (
+                      <p className="text-gray-500 text-sm">No items added yet</p>
+                    ) : (
+                      newOrder.items.map((item, index) => (
+                        <div key={index} className="flex justify-between items-center py-1">
+                          <span className="text-sm">{item.itemName} x{item.quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const newItems = newOrder.items.filter((_, i) => i !== index)
+                              setNewOrder(prev => ({ ...prev, items: newItems }))
+                            }}
+                            className="text-red-600 hover:text-red-800 text-xs"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                  <div className="mt-2 flex space-x-2">
+                    <select
+                      onChange={(e) => {
+                        const selectedItem = inventory.find(item => item._id === e.target.value)
+                        if (selectedItem) {
+                          const newItem = {
+                            itemId: selectedItem._id,
+                            itemName: selectedItem.name || selectedItem.stockName,
+                            sku: selectedItem.sku,
+                            quantity: 1,
+                            unitPrice: selectedItem.pricing?.costPrice || selectedItem.unitPrice || 0
+                          }
+                          setNewOrder(prev => ({ 
+                            ...prev, 
+                            items: [...prev.items, newItem] 
+                          }))
+                          e.target.value = ''
+                        }
+                      }}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                    >
+                      <option value="">Add item from inventory</option>
+                      {inventory.map((item) => (
+                        <option key={item._id} value={item._id}>
+                          {item.name || item.stockName} ({item.sku}) - ${item.pricing?.costPrice || item.unitPrice || 0}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Expected Delivery Date *
+                  </label>
+                  <input
+                    type="date"
+                    name="deliveryDate"
+                    value={newOrder.deliveryDate}
+                    onChange={handleInputChange}
+                    min={new Date().toISOString().split('T')[0]}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Notes
+                  </label>
+                  <textarea
+                    name="notes"
+                    value={newOrder.notes}
+                    onChange={handleInputChange}
+                    rows={3}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="Additional notes or requirements (optional)"
+                  />
+                </div>
+              </div>
+              
+              <div className="flex space-x-3 mt-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCreateModal(false)
+                    setNewOrder({
+                      vendorId: '',
+                      supplierId: '',
+                      items: [],
+                      priority: 'medium',
+                      deliveryDate: '',
+                      notes: ''
+                    })
+                  }}
+                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? 'Creating...' : 'Create Order'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

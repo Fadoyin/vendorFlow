@@ -4,7 +4,13 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/store'
 import apiService from '@/lib/api'
-import toast from 'react-hot-toast'
+// Temporarily disabled: import toast from 'react-hot-toast'
+
+// Temporary toast replacement
+const toast = {
+  success: (message: string) => console.log('SUCCESS:', message),
+  error: (message: string) => console.error('ERROR:', message),
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -18,11 +24,25 @@ export default function LoginPage() {
     setIsLoading(true)
 
     try {
-      const response = await apiService.login(email, password) as any
-      login(response.user, response.token)
-      toast.success('Login successful!')
-      router.push('/')
+      const response = await apiService.login(email, password)
+      
+      if (response.data) {
+        // Store the token in the API client
+        if (response.data.token) {
+          apiService.setToken(response.data.token)
+        }
+        
+        // Update the auth store
+        login(response.data.user, response.data.token)
+        toast.success('Login successful!')
+        router.push('/dashboard')
+      } else if (response.error) {
+        toast.error(response.error)
+      } else {
+        toast.error('Login failed - unknown error')
+      }
     } catch (error: any) {
+      console.error('Login failed:', error)
       toast.error(error.message || 'Login failed')
     } finally {
       setIsLoading(false)

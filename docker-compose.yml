@@ -7,7 +7,7 @@ services:
     container_name: vendor-mgmt-mongodb-new
     restart: unless-stopped
     ports:
-      - "27018:27017"
+      - "27019:27017"
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: password123
@@ -24,7 +24,7 @@ services:
     container_name: vendor-mgmt-redis-new
     restart: unless-stopped
     ports:
-      - "6380:6379"
+      - "6381:6379"
     volumes:
       - redis_data:/data
     networks:
@@ -38,7 +38,7 @@ services:
     container_name: vendor-mgmt-backend-new
     restart: unless-stopped
     ports:
-      - "3002:3001"
+      - "3004:3001"
     environment:
       NODE_ENV: development
       MONGODB_URI: mongodb://admin:password123@mongodb:27017/vendor_management?authSource=admin
@@ -64,7 +64,7 @@ services:
     container_name: vendor-mgmt-ml-new
     restart: unless-stopped
     ports:
-      - "8001:8000"
+      - "8002:8000"
     environment:
       MONGODB_URI: mongodb://admin:password123@mongodb:27017/vendor_management?authSource=admin
       REDIS_URL: redis://redis:6379
@@ -86,10 +86,11 @@ services:
     container_name: vendor-mgmt-frontend-new
     restart: unless-stopped
     ports:
-      - "3003:3000"
+      - "3005:3000"
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:3002
-      NEXT_PUBLIC_ML_URL: http://localhost:8001
+      NEXT_PUBLIC_API_URL: http://localhost:3004
+      NEXT_INTERNAL_API_URL: http://backend:3001
+      NEXT_PUBLIC_ML_URL: http://localhost:8002
       NEXT_PUBLIC_COGNITO_REGION: us-east-1
       NEXT_PUBLIC_COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID}
       NEXT_PUBLIC_COGNITO_CLIENT_ID: ${COGNITO_CLIENT_ID}

@@ -99,18 +99,25 @@ describe('InventoryService', () => {
       const createItemDto: CreateItemDto = {
         sku: 'TEST-SKU-001',
         name: 'Test Item',
-        category: 'raw_materials',
+        description: 'A test item for testing',
+        category: 'equipment',
         unitOfMeasure: 'piece',
-        pricing: {
-          costPrice: 10.99,
-          currency: 'USD',
-        },
-        inventory: {
-          currentStock: 100,
-          reorderPoint: 20,
-          reorderQuantity: 50,
-          stockUnit: 'piece',
-        },
+        tags: ['test', 'sample'],
+        brand: 'Test Brand',
+        model: 'Test Model',
+        manufacturer: 'Test Manufacturer',
+        countryOfOrigin: 'Test Country',
+        barcode: '123456789',
+        // Flattened pricing fields
+        costPrice: 100.50,
+        currency: 'USD',
+        // Flattened inventory fields
+        currentStock: 50,
+        reorderPoint: 10,
+        reorderQuantity: 25,
+        stockUnit: 'piece',
+        isSerialized: false,
+        isLotTracked: false,
       };
 
       const tenantId = new Types.ObjectId().toString();
@@ -134,20 +141,27 @@ describe('InventoryService', () => {
 
     it('should throw ConflictException if SKU already exists', async () => {
       const createItemDto: CreateItemDto = {
-        sku: 'EXISTING-SKU',
-        name: 'Test Item',
-        category: 'raw_materials',
-        unitOfMeasure: 'piece',
-        pricing: {
-          costPrice: 10.99,
-          currency: 'USD',
-        },
-        inventory: {
-          currentStock: 100,
-          reorderPoint: 20,
-          reorderQuantity: 50,
-          stockUnit: 'piece',
-        },
+        sku: 'TEST-SKU-002',
+        name: 'Another Test Item',
+        description: 'Another test item for testing',
+        category: 'supplies',
+        unitOfMeasure: 'box',
+        tags: ['test', 'another'],
+        brand: 'Another Brand',
+        model: 'Another Model',
+        manufacturer: 'Another Manufacturer',
+        countryOfOrigin: 'Another Country',
+        barcode: '987654321',
+        // Flattened pricing fields
+        costPrice: 75.25,
+        currency: 'EUR',
+        // Flattened inventory fields
+        currentStock: 30,
+        reorderPoint: 5,
+        reorderQuantity: 15,
+        stockUnit: 'box',
+        isSerialized: true,
+        isLotTracked: true,
       };
 
       const tenantId = new Types.ObjectId().toString();

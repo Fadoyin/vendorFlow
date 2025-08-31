@@ -53,18 +53,46 @@ export class InventoryService {
         }
       }
 
-      const item = new this.itemModel({
-        ...createItemDto,
-        // Temporarily commented out for development
-        // tenantId: new Types.ObjectId(tenantId),
-        // createdBy: new Types.ObjectId(userId),
-        // updatedBy: new Types.ObjectId(userId),
+      // Transform flattened DTO to nested schema format
+      const itemData = {
+        sku: createItemDto.sku,
+        name: createItemDto.name,
+        description: createItemDto.description,
+        category: createItemDto.category,
+        unitOfMeasure: createItemDto.unitOfMeasure,
+        tags: createItemDto.tags || [],
+        brand: createItemDto.brand,
+        model: createItemDto.model,
+        manufacturer: createItemDto.manufacturer,
+        countryOfOrigin: createItemDto.countryOfOrigin,
+        barcode: createItemDto.barcode,
+        isSerialized: createItemDto.isSerialized,
+        isLotTracked: createItemDto.isLotTracked,
         expiryDate: createItemDto.expiryDate
           ? new Date(createItemDto.expiryDate)
           : undefined,
-        'inventory.availableStock': createItemDto.inventory.currentStock,
-        'inventory.remainingQuantity': createItemDto.inventory.currentStock,
-      });
+        // Transform pricing fields to nested object
+        pricing: {
+          costPrice: createItemDto.costPrice,
+          currency: createItemDto.currency || 'USD',
+        },
+        // Transform inventory fields to nested object
+        inventory: {
+          currentStock: createItemDto.currentStock,
+          availableStock: createItemDto.currentStock,
+          remainingQuantity: createItemDto.currentStock,
+          reorderPoint: createItemDto.reorderPoint || 20,
+          reorderQuantity: createItemDto.reorderQuantity || 50,
+          stockUnit: createItemDto.stockUnit || 'piece',
+        },
+        // Use default tenantId for development
+        tenantId: new Types.ObjectId(tenantId || '507f1f77bcf86cd799439011'),
+        // Temporarily commented out for development
+        // createdBy: new Types.ObjectId(userId),
+        // updatedBy: new Types.ObjectId(userId),
+      };
+
+      const item = new this.itemModel(itemData);
 
       const savedItem = await item.save();
       this.logger.log(`Item created: ${savedItem._id}`);
@@ -144,8 +172,8 @@ export class InventoryService {
           .sort(sort)
           .skip(skip)
           .limit(limit)
-          .populate('primarySupplier', 'name vendorCode')
-          .populate('suppliers.vendorId', 'name vendorCode')
+          // .populate('primarySupplier', 'name vendorCode') // Temporarily disabled
+          // .populate('suppliers.vendorId', 'name vendorCode') // Temporarily disabled
           .exec(),
         this.itemModel.countDocuments(filter),
       ]);

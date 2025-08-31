@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Order, OrderStatus, OrderItem } from '@/common/schemas/order.schema';
+import { Order, OrderStatus, OrderItem } from '../../common/schemas/order.schema';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderDto } from './dto/update-order.dto';
 
@@ -29,11 +29,15 @@ export class OrdersService {
         );
       }
 
-      // Calculate totals
+      // Calculate totals and map item fields to match schema
       const items = createOrderDto.items.map((item) => ({
-        ...item,
-        itemId: new Types.ObjectId(item.itemId),
+        inventoryId: new Types.ObjectId(item.itemId),
+        stockName: item.itemName,
+        sku: item.sku,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
         totalPrice: item.quantity * item.unitPrice,
+        notes: item.notes,
       }));
 
       const subtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
@@ -43,24 +47,30 @@ export class OrdersService {
         (createOrderDto.shippingCost || 0) -
         (createOrderDto.discountAmount || 0);
 
-      // Set default values
+      // Set default values and map fields to match schema
       const orderData = {
-        ...createOrderDto,
+        orderId: createOrderDto.orderId,
         vendorId: new Types.ObjectId(createOrderDto.vendorId),
         supplierId: new Types.ObjectId(createOrderDto.supplierId),
-        createdBy: new Types.ObjectId(userId),
-        items,
-        subtotal,
-        totalAmount,
         status: createOrderDto.status || OrderStatus.PLACED,
         priority: createOrderDto.priority || 'medium',
-        currency: createOrderDto.currency || 'USD',
-        isUrgent: createOrderDto.isUrgent || false,
-        requiresApproval: createOrderDto.requiresApproval || false,
         orderDate: new Date(createOrderDto.orderDate),
-        expectedDeliveryDate: createOrderDto.expectedDeliveryDate
+        expectedArrivalDate: createOrderDto.expectedDeliveryDate
           ? new Date(createOrderDto.expectedDeliveryDate)
           : undefined,
+        items,
+        subtotal,
+        tax: createOrderDto.taxAmount || 0,
+        shipping: createOrderDto.shippingCost || 0,
+        discount: createOrderDto.discountAmount || 0,
+        totalAmount,
+        currency: createOrderDto.currency || 'USD',
+        paymentTerms: createOrderDto.paymentTerms,
+        shippingAddress: createOrderDto.shippingAddress,
+        billingAddress: createOrderDto.billingAddress,
+        notes: createOrderDto.notes,
+        internalNotes: createOrderDto.internalNotes,
+        isActive: true,
         statusHistory: [
           {
             status: OrderStatus.PLACED,
@@ -69,7 +79,6 @@ export class OrdersService {
             notes: 'Order created',
           },
         ],
-        lastStatusUpdate: new Date(),
       };
 
       const createdOrder = new this.orderModel(orderData);
@@ -148,9 +157,9 @@ export class OrdersService {
       // Execute query with pagination
       const orders = await this.orderModel
         .find(filter)
-        .populate('vendorId', 'companyName vendorCode')
-        .populate('supplierId', 'supplierName supplierCode')
-        .populate('createdBy', 'firstName lastName email')
+        // .populate('vendorId', 'companyName vendorCode') // Temporarily disabled
+        // .populate('supplierId', 'supplierName supplierCode') // Temporarily disabled
+        // .populate('createdBy', 'firstName lastName email') // Temporarily disabled
         .sort(sort)
         .limit(limit * 1)
         .skip((page - 1) * limit)
@@ -242,9 +251,13 @@ export class OrdersService {
       // Recalculate totals if items are updated
       if (updateOrderDto.items) {
         const items = updateOrderDto.items.map((item) => ({
-          ...item,
-          itemId: new Types.ObjectId(item.itemId),
+          inventoryId: new Types.ObjectId(item.itemId),
+          stockName: item.itemName,
+          sku: item.sku,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
           totalPrice: item.quantity * item.unitPrice,
+          notes: item.notes,
         }));
 
         const subtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
@@ -257,6 +270,22 @@ export class OrdersService {
         updateData.items = items;
         updateData.subtotal = subtotal;
         updateData.totalAmount = totalAmount;
+      }
+
+      // Map field names to match schema
+      if (updateOrderDto.taxAmount !== undefined) {
+        updateData.tax = updateOrderDto.taxAmount;
+      }
+      if (updateOrderDto.shippingCost !== undefined) {
+        updateData.shipping = updateOrderDto.shippingCost;
+      }
+      if (updateOrderDto.discountAmount !== undefined) {
+        updateData.discount = updateOrderDto.discountAmount;
+      }
+      if (updateOrderDto.expectedDeliveryDate !== undefined) {
+        updateData.expectedArrivalDate = updateOrderDto.expectedDeliveryDate
+          ? new Date(updateOrderDto.expectedDeliveryDate)
+          : undefined;
       }
 
       // Convert string IDs to ObjectIds

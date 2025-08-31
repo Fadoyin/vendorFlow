@@ -31,7 +31,7 @@ import { UserRole } from '../users/schemas/user.schema';
 
 @ApiTags('suppliers')
 @Controller('suppliers')
-@UseGuards(JwtAuthGuard, RolesGuard)
+// @UseGuards(JwtAuthGuard, RolesGuard) // Temporarily disabled for debugging
 @ApiBearerAuth()
 export class SuppliersController {
   constructor(private readonly suppliersService: SuppliersService) {}

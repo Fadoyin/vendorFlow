@@ -2,13 +2,16 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module';
 import { InventoryService } from '../modules/inventory/inventory.service';
 import { VendorsService } from '../modules/vendors/vendors.service';
+import { SuppliersService } from '../modules/suppliers/suppliers.service';
 import { UsersService } from '../modules/users/users.service';
+import { SupplierCategory, SupplierStatus } from '../common/schemas/supplier.schema';
 
 async function seedData() {
   const app = await NestFactory.createApplicationContext(AppModule);
 
   const inventoryService = app.get(InventoryService);
   const vendorsService = app.get(VendorsService);
+  const suppliersService = app.get(SuppliersService);
   const usersService = app.get(UsersService);
 
   console.log('🌱 Starting data seeding...');
@@ -39,7 +42,7 @@ async function seedData() {
         },
       ],
       rating: 4.5,
-      status: 'active',
+      status: SupplierStatus.ACTIVE,
     },
     {
       name: 'Quality Meats Ltd.',
@@ -61,7 +64,7 @@ async function seedData() {
         },
       ],
       rating: 4.8,
-      status: 'active',
+      status: SupplierStatus.ACTIVE,
     },
     {
       name: 'Dairy Best Suppliers',
@@ -83,7 +86,65 @@ async function seedData() {
         },
       ],
       rating: 4.2,
-      status: 'active',
+      status: SupplierStatus.ACTIVE,
+    },
+  ];
+
+  // Sample suppliers
+  const suppliers = [
+    {
+      supplierName: 'Global Supply Chain Ltd',
+      supplierCode: 'GSC001',
+      category: SupplierCategory.EQUIPMENT,
+      contactPerson: 'Alice Wilson',
+      email: 'alice@globalsupply.com',
+      phone: '555-1001',
+      website: 'https://globalsupply.com',
+      address: '100 Supply Chain Ave',
+      city: 'Commerce City',
+      state: 'CO',
+      zipCode: '80022',
+      country: 'USA',
+      paymentTerms: 'Net 30',
+      qualityRating: 4.5,
+      reliabilityScore: 4.8,
+      status: SupplierStatus.ACTIVE,
+    },
+    {
+      supplierName: 'Tech Components Inc',
+      supplierCode: 'TCI002',
+      category: SupplierCategory.EQUIPMENT,
+      contactPerson: 'David Chen',
+      email: 'david@techcomponents.com',
+      phone: '555-1002',
+      website: 'https://techcomponents.com',
+      address: '250 Tech Park Dr',
+      city: 'Silicon Valley',
+      state: 'CA',
+      zipCode: '94043',
+      country: 'USA',
+      paymentTerms: 'Net 15',
+      qualityRating: 4.7,
+      reliabilityScore: 4.6,
+      status: SupplierStatus.ACTIVE,
+    },
+    {
+      supplierName: 'Material Masters Corp',
+      supplierCode: 'MMC003',
+      category: SupplierCategory.OTHER,
+      contactPerson: 'Sarah Thompson',
+      email: 'sarah@materialmasters.com',
+      phone: '555-1003',
+      website: 'https://materialmasters.com',
+      address: '500 Industrial Blvd',
+      city: 'Manufacturing City',
+      state: 'OH',
+      zipCode: '44102',
+      country: 'USA',
+      paymentTerms: 'Net 45',
+      qualityRating: 4.3,
+      reliabilityScore: 4.4,
+      status: SupplierStatus.ACTIVE,
     },
   ];
 
@@ -91,98 +152,63 @@ async function seedData() {
   const items = [
     {
       sku: 'PROD-001',
-      name: 'Fresh Tomatoes',
-      category: 'raw_materials',
-      unitOfMeasure: 'kg',
-      description: 'Fresh red tomatoes for cooking',
-      pricing: {
-        costPrice: 2.5,
-        sellingPrice: 4.0,
-        currency: 'USD',
-      },
-      inventory: {
-        currentStock: 500,
-        reorderPoint: 100,
-        reorderQuantity: 200,
-        stockUnit: 'kg',
-        location: 'Warehouse A',
-      },
+      name: 'Laptop Computer',
+      category: SupplierCategory.EQUIPMENT,
+      description: 'High-performance laptop computer',
+      unitOfMeasure: 'piece',
+      costPrice: 899.99,
+      currency: 'USD',
+      currentStock: 50,
+      reorderPoint: 10,
+      reorderQuantity: 25,
     },
     {
       sku: 'PROD-002',
-      name: 'Ground Beef',
-      category: 'raw_materials',
-      unitOfMeasure: 'kg',
-      description: 'Premium ground beef, 80/20 blend',
-      pricing: {
-        costPrice: 8.0,
-        sellingPrice: 12.0,
-        currency: 'USD',
-      },
-      inventory: {
-        currentStock: 200,
-        reorderPoint: 50,
-        reorderQuantity: 100,
-        stockUnit: 'kg',
-        location: 'Cold Storage B',
-      },
+      name: 'Office Chair',
+      category: SupplierCategory.EQUIPMENT,
+      description: 'Ergonomic office chair with lumbar support',
+      unitOfMeasure: 'piece',
+      costPrice: 249.99,
+      currency: 'USD',
+      currentStock: 30,
+      reorderPoint: 8,
+      reorderQuantity: 20,
     },
     {
       sku: 'PROD-003',
-      name: 'Mozzarella Cheese',
-      category: 'raw_materials',
-      unitOfMeasure: 'kg',
-      description: 'Fresh mozzarella cheese',
-      pricing: {
-        costPrice: 6.5,
-        sellingPrice: 10.0,
-        currency: 'USD',
-      },
-      inventory: {
-        currentStock: 150,
-        reorderPoint: 30,
-        reorderQuantity: 60,
-        stockUnit: 'kg',
-        location: 'Cold Storage A',
-      },
+      name: 'Wireless Mouse',
+      category: SupplierCategory.EQUIPMENT,
+      description: 'Ergonomic wireless mouse with long battery life',
+      unitOfMeasure: 'piece',
+      costPrice: 29.99,
+      currency: 'USD',
+      currentStock: 150,
+      reorderPoint: 30,
+      reorderQuantity: 100,
     },
     {
       sku: 'PROD-004',
-      name: 'Olive Oil',
-      category: 'raw_materials',
-      unitOfMeasure: 'liter',
-      description: 'Extra virgin olive oil',
-      pricing: {
-        costPrice: 12.0,
-        sellingPrice: 18.0,
-        currency: 'USD',
-      },
-      inventory: {
-        currentStock: 100,
-        reorderPoint: 20,
-        reorderQuantity: 40,
-        stockUnit: 'liter',
-        location: 'Warehouse A',
-      },
+      name: 'Notebook Set',
+      category: 'supplies',
+      description: 'Set of 5 professional notebooks',
+      unitOfMeasure: 'set',
+      costPrice: 15.99,
+      currency: 'USD',
+      currentStock: 200,
+      reorderPoint: 40,
+      reorderQuantity: 150,
     },
     {
       sku: 'PROD-005',
-      name: 'All-Purpose Flour',
-      category: 'raw_materials',
-      unitOfMeasure: 'kg',
-      description: 'High-quality all-purpose flour',
-      pricing: {
-        costPrice: 1.2,
-        sellingPrice: 2.0,
-        currency: 'USD',
-      },
-      inventory: {
-        currentStock: 300,
-        reorderPoint: 60,
-        reorderQuantity: 120,
-        stockUnit: 'kg',
-        location: 'Warehouse B',
-      },
+      name: 'Coffee Machine',
+      category: SupplierCategory.EQUIPMENT,
+      description: 'Automatic coffee machine for office use',
+      unitOfMeasure: 'piece',
+      costPrice: 199.99,
+      currency: 'USD',
+      currentStock: 20,
+      reorderPoint: 5,
+      reorderQuantity: 15,
     },
   ];
 
@@ -195,6 +221,17 @@ async function seedData() {
         console.log(`✅ Created vendor: ${vendor.name}`);
       } catch (error) {
         console.log(`⚠️  Vendor ${vendor.name} might already exist`);
+      }
+    }
+
+    // Create suppliers
+    console.log('\nCreating suppliers...');
+    for (const supplier of suppliers) {
+      try {
+        await suppliersService.create(supplier);
+        console.log(`✅ Created supplier: ${supplier.supplierName}`);
+      } catch (error) {
+        console.log(`⚠️  Supplier ${supplier.supplierName} might already exist`);
       }
     }
 

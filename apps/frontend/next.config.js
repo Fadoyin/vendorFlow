@@ -1,9 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Explicitly set the app directory to avoid conflicts
-  experimental: {
-    appDir: true,
-  },
   // Disable src directory to avoid conflicts
   distDir: '.next',
   images: {
@@ -16,18 +12,19 @@ const nextConfig = {
     NEXT_PUBLIC_COGNITO_USER_POOL_ID: process.env.NEXT_PUBLIC_COGNITO_USER_POOL_ID,
     NEXT_PUBLIC_COGNITO_CLIENT_ID: process.env.NEXT_PUBLIC_COGNITO_CLIENT_ID,
   },
-  async rewrites() {
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'}/api/:path*`,
-      },
-      {
-        source: '/ml/:path*',
-        destination: `${process.env.NEXT_PUBLIC_ML_URL || 'http://localhost:8000'}/api/v1/:path*`,
-      },
-    ];
-  },
+  // Temporarily disabled rewrites to debug API issues
+  // async rewrites() {
+  //   return [
+  //     {
+  //       source: '/api/:path*',
+  //       destination: `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3002'}/api/:path*`,
+  //     },
+  //     {
+  //       source: '/ml/:path*',
+  //       destination: `${process.env.NEXT_PUBLIC_ML_URL || 'http://localhost:8000'}/api/v1/:path*`,
+  //     },
+  //   ];
+  // },
   async headers() {
     return [
       {

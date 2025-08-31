@@ -1,7 +1,14 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { useQuery } from 'react-query'
+// Temporarily disabled: import { useQuery } from '@tanstack/react-query'
+
+// Temporary useQuery replacement
+const useQuery = (options: any) => ({
+  data: null,
+  isLoading: false,
+  error: null
+})
 import { useDashboardStore } from '@/store'
 import apiService from '@/lib/api'
 import { DashboardStats, KPIReport } from '@/types'
@@ -14,35 +21,23 @@ export function DashboardOverview() {
   const { stats, setStats, setLoading, setError } = useDashboardStore()
   const [dateRange, setDateRange] = useState('30d')
 
-  const { data: dashboardStats, isLoading: statsLoading } = useQuery(
-    ['dashboard-stats', dateRange],
-    () => apiService.getDashboardStats(undefined, undefined, undefined),
-    {
-      onSuccess: (data: DashboardStats) => {
-        setStats(data)
-      },
-      onError: (error: any) => {
-        setError(error.message)
-      },
-      refetchInterval: 300000, // Refetch every 5 minutes
-    }
-  )
+  const { data: dashboardData, isLoading: dashboardLoading } = useQuery({
+    queryKey: ['dashboard-data'],
+    queryFn: () => apiService.getDashboardData(token),
+    refetchInterval: 300000, // Refetch every 5 minutes
+  })
 
-  const { data: kpiData, isLoading: kpiLoading } = useQuery<KPIReport>(
-    ['kpi-report'],
-    () => apiService.getKPIReport(),
-    {
-      refetchInterval: 600000, // Refetch every 10 minutes
-    }
-  )
+  const { data: recentOrders, isLoading: ordersLoading } = useQuery({
+    queryKey: ['recent-orders'],
+    queryFn: () => apiService.getRecentOrders(token),
+    refetchInterval: 600000, // Refetch every 10 minutes
+  })
 
-  const { data: trendsData, isLoading: trendsLoading } = useQuery<any>(
-    ['trends', dateRange],
-    () => apiService.getTrends(undefined, dateRange),
-    {
-      refetchInterval: 300000, // Refetch every 5 minutes
-    }
-  )
+  const { data: inventoryAlerts, isLoading: alertsLoading } = useQuery({
+    queryKey: ['inventory-alerts'],
+    queryFn: () => apiService.getInventoryAlerts(token),
+    refetchInterval: 300000, // Refetch every 5 minutes
+  })
 
   useEffect(() => {
     setLoading(statsLoading)

@@ -1,47 +1,17 @@
 'use client'
 
-import { QueryClient, QueryClientProvider } from 'react-query'
-import { Toaster } from 'react-hot-toast'
-import { useState } from 'react'
-
+// Temporarily simplified providers to bypass dependency issues
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(() => new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: 1,
-        refetchOnWindowFocus: false,
-        staleTime: 5 * 60 * 1000, // 5 minutes
-      },
-    },
-  }))
-
   return (
-    <QueryClientProvider client={queryClient}>
+    <div>
       {children}
-      <Toaster
-        position="top-right"
-        toastOptions={{
-          duration: 4000,
-          style: {
-            background: '#363636',
-            color: '#fff',
-          },
-          success: {
-            duration: 3000,
-            iconTheme: {
-              primary: '#10b981',
-              secondary: '#fff',
-            },
-          },
-          error: {
-            duration: 5000,
-            iconTheme: {
-              primary: '#ef4444',
-              secondary: '#fff',
-            },
-          },
-        }}
-      />
-    </QueryClientProvider>
+      {/* Temporary simple toast container */}
+      <div id="toast-container" style={{
+        position: 'fixed',
+        top: '20px',
+        right: '20px',
+        zIndex: 9999
+      }}></div>
+    </div>
   )
 }

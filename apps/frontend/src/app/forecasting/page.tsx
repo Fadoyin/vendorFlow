@@ -1,11 +1,26 @@
 'use client'
 
-import React, { useState } from 'react'
-import { useQuery } from 'react-query'
+import { useState } from 'react'
+// Temporarily disabled: import { useQuery } from '@tanstack/react-query'
 import { useForecastStore } from '@/store'
 import apiService from '@/lib/api'
 import { ForecastType, ForecastModel } from '@/types'
-import toast from 'react-hot-toast'
+// Temporarily disabled: import toast from 'react-hot-toast'
+
+// Temporary toast replacement
+const toast = {
+  success: (message: string) => console.log('SUCCESS:', message),
+  error: (message: string) => console.error('ERROR:', message),
+  loading: (message: string) => console.log('LOADING:', message),
+}
+
+// Temporary useQuery replacement
+const useQuery = (options: any) => ({
+  data: null,
+  isLoading: false,
+  error: null
+})
+import React from 'react'
 
 export default function ForecastingPage() {
   const [forecastType, setForecastType] = useState<ForecastType>(ForecastType.COST)
@@ -15,27 +30,30 @@ export default function ForecastingPage() {
   
   const { forecasts, setForecasts, addForecast, setLoading, setError } = useForecastStore()
 
-  const { data: forecastStats, isLoading: statsLoading } = useQuery<any>(
-    ['forecast-stats'],
-    () => apiService.getForecastStats(),
-    {
-      refetchInterval: 300000, // Refetch every 5 minutes
-    }
-  )
+  const { data: forecastStats, isLoading: statsLoading } = useQuery({
+    queryKey: ['forecast-stats'],
+    queryFn: () => apiService.getForecastStats(''),
+    refetchInterval: 300000, // Refetch every 5 minutes
+  })
 
-  const { data: forecastList, isLoading: listLoading } = useQuery<any[]>(
-    ['forecasts'],
-    () => apiService.getForecasts(),
-    {
-      onSuccess: (data) => {
-        setForecasts(data as any)
-      },
-      onError: (error: any) => {
-        setError(error.message)
-      },
-      refetchInterval: 300000, // Refetch every 5 minutes
+  const { data: forecastList, isLoading: listLoading } = useQuery({
+    queryKey: ['forecasts'],
+    queryFn: () => apiService.getForecasts(''),
+    refetchInterval: 300000, // Refetch every 5 minutes
+  })
+
+  // Handle success and error effects separately
+  React.useEffect(() => {
+    if (forecastList) {
+      setForecasts(forecastList as any)
     }
-  )
+  }, [forecastList, setForecasts])
+
+  React.useEffect(() => {
+    if (forecastList === null && !listLoading) {
+      setError('Failed to load forecasts')
+    }
+  }, [forecastList, listLoading, setError])
 
   const handleGenerateForecast = async () => {
     try {

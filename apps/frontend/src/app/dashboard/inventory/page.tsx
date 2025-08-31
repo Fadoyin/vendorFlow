@@ -726,7 +726,7 @@ export default function InventoryManagement() {
             <div className="mb-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-2">Current Inventory Overview</h2>
               <div className="flex items-center justify-between">
-                <p className="text-sm text-gray-600">Manage and monitor all your inventory items.</p>
+              <p className="text-sm text-gray-600">Manage and monitor all your inventory items.</p>
                 <p className="text-sm text-gray-500">
                   {searchQuery || categoryFilter !== 'all' ? (
                     <>
@@ -835,8 +835,8 @@ export default function InventoryManagement() {
             
             {/* Pagination */}
             {filteredItems.length > 0 && (
-              <div className="flex items-center justify-between mt-6">
-                <div className="text-sm text-gray-600">
+            <div className="flex items-center justify-between mt-6">
+              <div className="text-sm text-gray-600">
                   Showing {startIndex + 1}-{Math.min(endIndex, filteredItems.length)} of {filteredItems.length} items
               </div>
               
@@ -1245,7 +1245,7 @@ export default function InventoryManagement() {
             </form>
           </div>
         </div>
-      )}
+          )}
         </>
       )}
     </div>
