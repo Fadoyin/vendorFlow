@@ -377,7 +377,6 @@ export class OrdersService {
         .findByIdAndUpdate(id, updateData, { new: true })
         .populate('vendorId', 'companyName vendorCode')
         .populate('supplierId', 'supplierName supplierCode')
-        .populate('createdBy', 'firstName lastName email')
         .exec();
 
       this.logger.log(

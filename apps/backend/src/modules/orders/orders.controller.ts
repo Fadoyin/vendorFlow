@@ -405,9 +405,11 @@ export class OrdersController {
   async updateStatus(
     @Param('id') id: string,
     @Body('status') status: OrderStatus,
+    @Request() req: any,
     @Body('notes') notes?: string,
   ) {
-    return this.ordersService.updateStatus(id, status, notes);
+    const userId = req.user?.userId || '66b5f5e1c45e123456789012'; // Default user ID for now
+    return this.ordersService.updateStatus(id, status, userId, notes);
   }
 
   @Delete(':id')

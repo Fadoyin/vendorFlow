@@ -133,12 +133,21 @@ export default function OrderManagement() {
 
   const handleStatusUpdate = async (orderId: string, newStatus: string, notes?: string) => {
     try {
-      await ordersApi.updateStatus(orderId, newStatus, notes)
-      // Reload orders to reflect changes
-      loadOrders()
-      setShowManageModal(false)
+      console.log('Updating order status:', { orderId, newStatus, notes })
+      const response = await ordersApi.updateStatus(orderId, newStatus, notes)
+      console.log('Status update response:', response)
+      
+      if (response.data) {
+        // Reload orders to reflect changes
+        await loadOrders()
+        setShowManageModal(false)
+        alert(`Order status updated to ${newStatus} successfully!`)
+      } else {
+        throw new Error(response.error || 'Failed to update order status')
+      }
     } catch (error) {
       console.error('Error updating order status:', error)
+      alert(`Failed to update order status: ${error.message || error}`)
     }
   }
 
@@ -147,12 +156,60 @@ export default function OrderManagement() {
     setCurrentPage(1)
   }
 
+  // Get valid status transitions based on current status
+  const getValidStatusTransitions = (currentStatus: string): string[] => {
+    const transitions: Record<string, string[]> = {
+      'placed': ['confirmed', 'rejected', 'cancelled'],
+      'confirmed': ['dispatched', 'cancelled'],
+      'dispatched': ['enroute', 'cancelled'],
+      'enroute': ['arrived', 'cancelled'],
+      'arrived': [],
+      'rejected': [],
+      'cancelled': [],
+    };
+    return transitions[currentStatus] || [];
+  }
+
   const handleClearFilters = () => {
     setOrderIdFilter('')
     setStatusFilter('')
     setVendorFilter('')
     setDateRangeFilter('')
     setCurrentPage(1)
+  }
+
+  const handleExportData = () => {
+    try {
+      // Convert orders to CSV format
+      const headers = ['Order ID', 'Order Date', 'Vendor/Supplier', 'Items', 'Total Amount', 'Status', 'Priority', 'Notes']
+      const csvData = [
+        headers.join(','),
+        ...filteredOrders.map(order => [
+          order.orderId || '',
+          order.orderDate ? new Date(order.orderDate).toLocaleDateString() : '',
+          order.vendorId ? getVendorName(order.vendorId.toString()) : (order.supplierId ? getSupplierName(order.supplierId.toString()) : ''),
+          order.items?.length || 0,
+          `$${order.totalAmount?.toFixed(2) || '0.00'}`,
+          order.status || '',
+          order.priority || '',
+          (order.notes || '').replace(/,/g, ';') // Replace commas to avoid CSV issues
+        ].join(','))
+      ].join('\n')
+
+      // Create and download CSV file
+      const blob = new Blob([csvData], { type: 'text/csv;charset=utf-8;' })
+      const link = document.createElement('a')
+      const url = URL.createObjectURL(blob)
+      link.setAttribute('href', url)
+      link.setAttribute('download', `orders_export_${new Date().toISOString().split('T')[0]}.csv`)
+      link.style.visibility = 'hidden'
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    } catch (error) {
+      console.error('Error exporting data:', error)
+      alert('Failed to export data. Please try again.')
+    }
   }
 
   const getStatusColor = (status: string) => {
@@ -336,20 +393,22 @@ export default function OrderManagement() {
   // Calculate order statistics
   const totalOrders = orders.length
   const pendingConfirmationOrders = orders.filter(order => 
-    order.status?.toLowerCase() === 'placed' || order.status?.toLowerCase() === 'pending'
+    order.status?.toLowerCase() === 'placed' || order.status?.toLowerCase() === 'confirmed'
   ).length
   const inTransitOrders = orders.filter(order => 
-    order.status?.toLowerCase() === 'shipped' || order.status?.toLowerCase() === 'in_transit'
+    order.status?.toLowerCase() === 'dispatched' || order.status?.toLowerCase() === 'enroute'
   ).length
   
-  // Calculate delivered today (orders delivered in the last 24 hours)
+  // Calculate delivered today (orders with arrived status from today)
   const today = new Date()
-  const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000)
   const deliveredTodayOrders = orders.filter(order => {
-    if (order.status?.toLowerCase() !== 'delivered') return false
-    if (!order.orderDate) return false
-    const orderDate = new Date(order.orderDate)
-    return orderDate >= yesterday && orderDate <= today
+    if (order.status?.toLowerCase() !== 'arrived') return false
+    if (!order.updatedAt && !order.orderDate) return false
+    // Check if the order was updated to 'arrived' today or was created today
+    const checkDate = new Date(order.updatedAt || order.orderDate)
+    return checkDate >= todayStart && checkDate < todayEnd
   }).length
 
   const itemsPerPage = 8
@@ -576,8 +635,10 @@ export default function OrderManagement() {
                   <option value="">Select Status</option>
                   <option value="placed">Placed</option>
                   <option value="confirmed">Confirmed</option>
-                  <option value="shipped">Shipped</option>
-                  <option value="delivered">Delivered</option>
+                  <option value="dispatched">Dispatched</option>
+                  <option value="enroute">En Route</option>
+                  <option value="arrived">Arrived</option>
+                  <option value="rejected">Rejected</option>
                   <option value="cancelled">Cancelled</option>
                 </select>
               </div>
@@ -631,7 +692,10 @@ export default function OrderManagement() {
           <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
             <div className="flex items-center justify-between mb-6">
               <h3 className="text-lg font-semibold text-gray-900">All Orders</h3>
-              <button className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2">
+              <button 
+                onClick={handleExportData}
+                className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors flex items-center space-x-2"
+              >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
@@ -1098,20 +1162,18 @@ export default function OrderManagement() {
                 <div>
                   <label className="text-sm font-medium text-gray-700">Update Status</label>
                   <div className="mt-2 space-y-2">
-                    {['placed', 'confirmed', 'shipped', 'delivered', 'cancelled'].map((status) => (
+                    {getValidStatusTransitions(selectedOrder.status).map((status) => (
                       <button
                         key={status}
                         onClick={() => handleStatusUpdate(selectedOrder._id, status)}
-                        className={`w-full text-left px-3 py-2 rounded border ${
-                          selectedOrder.status === status
-                            ? 'bg-blue-50 border-blue-200 text-blue-700'
-                            : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
-                        }`}
-                        disabled={selectedOrder.status === status}
+                        className="w-full text-left px-3 py-2 rounded border bg-white border-gray-200 text-gray-700 hover:bg-green-50 hover:border-green-200"
                       >
                         {status.charAt(0).toUpperCase() + status.slice(1)}
                       </button>
                     ))}
+                    {getValidStatusTransitions(selectedOrder.status).length === 0 && (
+                      <p className="text-sm text-gray-500 italic">No valid status transitions available</p>
+                    )}
                   </div>
                 </div>
               </div>
