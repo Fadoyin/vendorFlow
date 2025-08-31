@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { DashboardSidebar } from '@/components/ui/DashboardSidebar'
 
 export default function Dashboard() {
   const [activeTab, setActiveTab] = useState('dashboard')
@@ -16,10 +17,15 @@ export default function Dashboard() {
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
       </svg>
-    ), href: '/dashboard/users' },
+    ), href: '/dashboard/vendors' },
     { id: 'suppliers', name: 'Supplier Management', icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+      </svg>
+    ), href: '/dashboard/suppliers' },
+    { id: 'users', name: 'User Management', icon: (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
       </svg>
     ), href: '/dashboard/users' },
     { id: 'inventory', name: 'Inventory', icon: (
@@ -103,36 +109,7 @@ export default function Dashboard() {
       </header>
 
       <div className="flex">
-        {/* Left Sidebar */}
-        <aside className="w-64 bg-white shadow-sm min-h-screen border-r border-revtrack-border">
-          <div className="p-6">
-            <div className="flex items-center space-x-3 mb-8">
-              <div className="w-8 h-8 bg-revtrack-primary rounded-lg flex items-center justify-center">
-                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <span className="text-revtrack-text-primary text-xl font-semibold">RevTrack</span>
-            </div>
-          </div>
-          
-          <nav>
-            {navigationItems.map((item) => (
-              <Link
-                key={item.id}
-                href={item.href}
-                className={`flex items-center space-x-3 px-6 py-3 transition-colors ${
-                  item.active 
-                    ? 'revtrack-nav-item-active' 
-                    : 'revtrack-nav-item'
-                }`}
-              >
-                <span className="text-lg">{item.icon}</span>
-                <span className="font-medium">{item.name}</span>
-              </Link>
-            ))}
-          </nav>
-        </aside>
+        <DashboardSidebar />
 
         {/* Main Content */}
         <main className="flex-1 p-8">

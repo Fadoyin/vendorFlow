@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { DashboardSidebar } from '@/components/ui/DashboardSidebar'
 
 export default function UserManagement() {
   const [activeTab, setActiveTab] = useState('users')
@@ -155,39 +156,7 @@ export default function UserManagement() {
       </header>
 
       <div className="flex">
-        {/* Left Sidebar */}
-        <aside className="w-64 bg-white shadow-sm min-h-screen border-r border-gray-200">
-          <div className="p-6">
-            <div className="flex items-center space-x-3 mb-8">
-              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <span className="text-gray-900 text-xl font-semibold">RevTrack</span>
-            </div>
-          </div>
-          
-          <nav>
-            {navigationItems.map((item) => (
-              <Link
-                key={item.id}
-                href={item.href}
-                onClick={() => setActiveTab(item.id)}
-                className={`flex items-center space-x-3 px-6 py-3 text-left hover:bg-blue-50 transition-colors ${
-                  item.id === activeTab 
-                    ? 'bg-blue-50 text-blue-600 border-l-4 border-blue-600' 
-                    : 'text-gray-700'
-                }`}
-              >
-                <span className={`text-lg ${item.id === activeTab ? 'text-blue-600' : 'text-gray-600'}`}>
-                  {item.icon}
-                </span>
-                <span className="font-medium">{item.name}</span>
-              </Link>
-            ))}
-          </nav>
-        </aside>
+        <DashboardSidebar />
 
         {/* Main Content */}
         <main className="flex-1 p-8">
