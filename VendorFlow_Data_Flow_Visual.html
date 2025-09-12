@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VendorFlow Platform - Data Flow</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        .mermaid {
+            text-align: center;
+        }
+        .flow-description {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #28a745;
+        }
+        .flow-description h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .flow-step {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            border-left: 3px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 VendorFlow Platform - Data Flow</h1>
+        <div class="mermaid">
+sequenceDiagram
+    participant U as 👤 User
+    participant F as 🎨 Frontend (Next.js)
+    participant A as 🔧 API Gateway (NestJS)
+    participant M as 🤖 ML Service (FastAPI)
+    participant D as 💾 MongoDB
+    participant R as ⚡ Redis
+    participant E as 🌐 External Services
+
+    Note over U,E: 🔐 User Authentication Flow
+    U->>F: Login Request
+    F->>A: POST /auth/login
+    A->>D: Validate Credentials
+    D-->>A: User Data
+    A->>R: Store Session
+    A-->>F: JWT Token + User Info
+    F-->>U: Redirect to Dashboard
+
+    Note over U,E: 📦 Order Creation Flow
+    U->>F: Create Order
+    F->>A: POST /orders
+    A->>A: Validate & Authorize
+    A->>D: Save Order
+    A->>E: Send Notifications
+    A-->>F: Order Created
+    F-->>U: Success Message
+
+    Note over U,E: 📈 Forecasting Flow
+    U->>F: Request Forecast
+    F->>A: GET /forecasting/generate
+    A->>M: POST /forecast
+    M->>D: Fetch Historical Data
+    D-->>M: Time Series Data
+    M->>E: AWS Forecast API
+    E-->>M: ML Predictions
+    M->>D: Save Forecast Results
+    M-->>A: Forecast Data
+    A-->>F: Forecast Response
+    F-->>U: Display Forecast
+
+    Note over U,E: 💳 Payment Processing Flow
+    U->>F: Process Payment
+    F->>A: POST /payments/process
+    A->>E: Stripe API Call
+    E-->>A: Payment Result
+    A->>D: Update Payment Status
+    A->>E: Send Receipt Email
+    A-->>F: Payment Confirmation
+    F-->>U: Success Notification
+        </div>
+        
+        <div class="flow-description">
+            <h3>🔄 Data Flow Overview</h3>
+            <div class="flow-step">
+                <strong>🔐 Authentication Flow:</strong> User credentials are validated, JWT tokens are generated, and sessions are stored in Redis for fast access.
+            </div>
+            <div class="flow-step">
+                <strong>📦 Order Management:</strong> Orders are created, validated, stored in MongoDB, and notifications are sent to relevant parties.
+            </div>
+            <div class="flow-step">
+                <strong>📈 Forecasting:</strong> Historical data is processed by ML service, predictions are generated using AWS Forecast, and results are stored and displayed.
+            </div>
+            <div class="flow-step">
+                <strong>💳 Payment Processing:</strong> Payments are processed through Stripe, status is updated in database, and confirmation emails are sent.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            sequence: {
+                diagramMarginX: 50,
+                diagramMarginY: 10,
+                actorMargin: 50,
+                width: 150,
+                height: 65,
+                boxMargin: 10,
+                boxTextMargin: 5,
+                noteMargin: 10,
+                messageMargin: 35
+            }
+        });
+    </script>
+</body>
+</html>
